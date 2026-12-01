@@ -1,5 +1,5 @@
 # SonarCloud analysis of the backend (sonar-project.properties at the repository root).
-# Until task SONAR-SETUP adds the SONAR_TOKEN secret and the project key, the job only prints a notice.
+# Without the SONAR_TOKEN secret (e.g. on a fork) the job only prints a notice.
 name: sonar
 
 on:
