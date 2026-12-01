@@ -172,6 +172,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-01 13:30 · S0-API · DONE: contratti REST e API pubbliche congelati su `develop`
+- **Cosa:** PR #61 mergiata con squash su `develop` (`960b336`) dopo l'approvazione di Vincenzo del 28/11 e i 5 check verdi; chiusa la issue #5 (`status:done`). Con S0-API si chiude lo Sprint 0: la milestone M1 non ha più issue aperte.
+- **Perché:** S0-API bloccava DOC-ARCH-DRAFT e R10. La scadenza era il 29/11: il merge è avvenuto due giorni dopo, perché dopo l'ultimo push (`93557f5`, lista d'attesa per i team) serviva una nuova approvazione. I tre punti di Matteo (review del 24/11) sono applicati in `93557f5`; la sua riconferma non era richiesta dalla protezione del branch.
+- **File:** nessuno in questo passo (registro del merge).
+- **Come verificare:** `git log --oneline -1 960b336`; `npm run deps -- S0-API` → DONE; `npm run deps -- DOC-ARCH-DRAFT` → READY.
+- **Prossimi passi:** SONAR-SETUP (#8) e DOC-ARCH-DRAFT, entrambi entro il 6/12; R10 aspetta R01.
+- **Commit/PR:** #61 (`960b336`).
+
 ### 2026-11-24 19:00 · S0-API · docs(design): lista d'attesa per i team e codici di errore della lista d'attesa
 - **Cosa:** nuovo endpoint `POST /teams/{id}/waitlist-entries` nel modulo `teams` (team admin, involucro della lista d'attesa di `participations`); l'offerta di una voce TEAM la reclama il team admin con `/waitlist-entries/{id}/claim`. Aggiunti i codici 409 proposti da Matteo: `MISSION_NOT_OPEN`, `OWN_MISSION`, `NO_ATTEMPTS_LEFT` sull'ingresso in lista e i controlli ripetuti sotto lock su `/claim`. Fatto di nuovo il merge di `develop` (dopo #73, #74, #75), voci di `PROGRESS.md` in ordine di ora.
 - **Perché:** il data model congelato (W1) prevede voci di lista d'attesa TEAM, ma mancava il percorso REST. Decisione del coordinatore su proposta di Matteo nella review della #61: endpoint in `teams`, come `/teams/{id}/participations`, così i controlli di team restano in R11 e la coda FIFO resta in un solo posto (R09). Aggiunto prima del merge della #61, quindi senza contract-change.
