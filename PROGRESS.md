@@ -172,6 +172,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
+- **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.
+- **Perché:** dimostra che il token è valido e che l'analisi automatica è spenta (con l'analisi automatica accesa la scansione dal workflow fallisce). I numeri attuali del branch principale su SonarCloud (5 code smell, 25 vulnerabilità, 0 bug, ~5100 righe) vengono dall'analisi automatica fatta all'import, che legge tutto il repository e senza copertura: dopo il merge, la prima analisi da `develop` li sostituisce con quelli del solo backend (`sonar.sources=backend/src`) con la copertura dei test.
+- **File:** nessuno (verifica della CI).
+- **Come verificare:** `gh pr checks 76`; https://sonarcloud.io/dashboard?id=Mynamesdsuper_sidequest-group40&pullRequest=76
+- **Prossimi passi:** approvazione di Vincenzo e merge; dopo il merge controllare la prima analisi di `develop` (copertura e problemi reali, base per DOC-SONAR).
+- **Commit/PR:** #76.
+
 ### 2026-12-01 13:41 · SONAR-SETUP · ci(sonar): progetto SonarCloud collegato e token nei secret
 - **Cosa:** creato il progetto SonarCloud `Mynamesdsuper_sidequest-group40` nell'organizzazione `mynamesdsuper` (import da GitHub, piano Free, nuovo codice = "Previous version"), analisi automatica disattivata, token di analisi salvato nel secret `SONAR_TOKEN` del repository. In `sonar-project.properties` messe la chiave dell'organizzazione e del progetto al posto dei segnaposto; aggiornato il commento di `sonar.yml`.
 - **Perché:** il capitolo di processo INGSW chiede un report SonarCloud sul backend con commento (DOC-SONAR). Il workflow `sonar.yml` dello scaffold saltava la scansione finché mancava il token. L'analisi automatica di SonarCloud va spenta perché non legge la copertura dei test: la fa il workflow dopo `npm run test:coverage` (`backend/coverage/lcov.info`), e le due analisi insieme vanno in errore. Il token sta solo nei secret di GitHub, mai nel repository, che è pubblico.
