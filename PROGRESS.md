@@ -172,6 +172,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-01 13:41 · SONAR-SETUP · ci(sonar): progetto SonarCloud collegato e token nei secret
+- **Cosa:** creato il progetto SonarCloud `Mynamesdsuper_sidequest-group40` nell'organizzazione `mynamesdsuper` (import da GitHub, piano Free, nuovo codice = "Previous version"), analisi automatica disattivata, token di analisi salvato nel secret `SONAR_TOKEN` del repository. In `sonar-project.properties` messe la chiave dell'organizzazione e del progetto al posto dei segnaposto; aggiornato il commento di `sonar.yml`.
+- **Perché:** il capitolo di processo INGSW chiede un report SonarCloud sul backend con commento (DOC-SONAR). Il workflow `sonar.yml` dello scaffold saltava la scansione finché mancava il token. L'analisi automatica di SonarCloud va spenta perché non legge la copertura dei test: la fa il workflow dopo `npm run test:coverage` (`backend/coverage/lcov.info`), e le due analisi insieme vanno in errore. Il token sta solo nei secret di GitHub, mai nel repository, che è pubblico.
+- **File:** `sonar-project.properties`, `.github/workflows/sonar.yml`.
+- **Come verificare:** nella PR il job `sonarcloud` esegue i passi "Backend tests with coverage" e "SonarCloud scan" (non più "Not configured yet"); il progetto su https://sonarcloud.io/project/overview?id=Mynamesdsuper_sidequest-group40 mostra l'analisi con la copertura.
+- **Prossimi passi:** prima analisi verde sulla PR, approvazione di Vincenzo, merge (DONE di SONAR-SETUP).
+- **Commit/PR:** questo commit.
+
 ### 2026-12-01 13:30 · S0-API · DONE: contratti REST e API pubbliche congelati su `develop`
 - **Cosa:** PR #61 mergiata con squash su `develop` (`960b336`) dopo l'approvazione di Vincenzo del 28/11 e i 5 check verdi; chiusa la issue #5 (`status:done`). Con S0-API si chiude lo Sprint 0: la milestone M1 non ha più issue aperte.
 - **Perché:** S0-API bloccava DOC-ARCH-DRAFT e R10. La scadenza era il 29/11: il merge è avvenuto due giorni dopo, perché dopo l'ultimo push (`93557f5`, lista d'attesa per i team) serviva una nuova approvazione. I tre punti di Matteo (review del 24/11) sono applicati in `93557f5`; la sua riconferma non era richiesta dalla protezione del branch.
