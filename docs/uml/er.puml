@@ -1,0 +1,247 @@
+@startuml er
+' ER diagram of SideQuest (DOC-ARCH-DRAFT, owner P3).
+' Source of truth: docs/design/data-model.md (FROZEN by S0-DATAMODEL). Redraw in Visual Paradigm for the INGSW PDF.
+' Every table also has createdAt/updatedAt, except the append-only ones (createdAt only).
+' <<PK>> primary key, <<FK>> foreign key, * not null.
+
+hide circle
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "users / missions (P1)" {
+  entity "Users" as User {
+    *id : uuid <<PK>>
+    --
+    *email : varchar(254) <<unique lower()>>
+    *passwordHash : varchar(100)
+    *nickname : varchar(30) <<unique lower()>>
+    fullName : varchar(100)
+    bio : varchar(500)
+    city : varchar(80)
+    avatarUrl : varchar(500)
+    *role : USER | ADMIN
+    *status : ACTIVE | SUSPENDED
+    *tokenVersion : int
+  }
+
+  entity "Categories" as Category {
+    *id : uuid <<PK>>
+    --
+    *name : varchar(50) <<unique>>
+  }
+
+  entity "Missions" as Mission {
+    *id : uuid <<PK>>
+    --
+    *authorId : uuid <<FK>>
+    *categoryId : uuid <<FK>>
+    *title : varchar(100)
+    *teaser : varchar(280)
+    *description : text
+    *mode : ORDINARY | SECRET_TIMED
+    timeLimitSec : int
+    lat, lng : double
+    placeName : varchar(120)
+    conditions : varchar(1000)
+    *status : DRAFT | PUBLISHED | CLOSED | ARCHIVED
+    *visibility : PUBLIC | RESTRICTED
+    *participationType : INDIVIDUAL | TEAM
+    minTeamSize, maxTeamSize, minContributors : int
+    maxParticipants : int
+    *maxAttempts : int
+    publishedAt : timestamp
+    *version : int
+  }
+
+  entity "Objectives" as Objective {
+    *id : uuid <<PK>>
+    --
+    *missionId : uuid <<FK, CASCADE>>
+    *position : int
+    *title : varchar(120)
+    *description : varchar(2000)
+    *verificationType : SELF | ANSWER | TEXT_PROOF | IMAGE_PROOF
+    answerHash : varchar(100)
+    *points : int
+  }
+
+  entity "MissionAccesses" as MissionAccess {
+    *missionId : uuid <<PK, FK>>
+    *userId : uuid <<PK, FK>>
+    *source : MANUAL | INVITE <<PK>>
+    --
+    *grantedAt : timestamp
+  }
+}
+
+package "participations / notifications (P2)" {
+  entity "Participations" as Participation {
+    *id : uuid <<PK>>
+    --
+    *missionId : uuid <<FK>>
+    *participantType : USER | TEAM
+    userId : uuid <<FK>>
+    teamId : uuid <<FK>>
+    *acceptedById : uuid <<FK>>
+    *status : ACTIVE | SUBMITTED | COMPLETED | FAILED | ABANDONED | EXPIRED
+    *acceptedAt : timestamp
+    deadlineAt : timestamp
+    endedAt : timestamp
+    *attemptNo : int
+    *version : int
+  }
+
+  entity "ObjectiveProgresses" as ObjectiveProgress {
+    *id : uuid <<PK>>
+    --
+    *participationId : uuid <<FK>>
+    *objectiveId : uuid <<FK>>
+    *status : PENDING | SUBMITTED | APPROVED | REJECTED
+    contributorUserId : uuid <<FK>>
+    *wrongAnswers : int
+    submittedAt, reviewedAt : timestamp
+    reviewerId : uuid <<FK>>
+    rejectionReason : varchar(500)
+    *version : int
+  }
+
+  entity "Proofs" as Proof {
+    *id : uuid <<PK>>
+    --
+    *objectiveProgressId : uuid <<FK>>
+    *submittedById : uuid <<FK>>
+    *type : TEXT | IMAGE
+    text : varchar(2000)
+    filePath : varchar(255)
+    mimeType : varchar
+    sizeBytes : int
+    *receivedAt : timestamp
+  }
+
+  entity "PointsLedgers" as PointsLedger {
+    *id : uuid <<PK>>
+    --
+    *userId : uuid <<FK>>
+    *participationId : uuid <<FK>>
+    *points : int
+    *reason : varchar(100)
+  }
+
+  entity "WaitlistEntries" as WaitlistEntry {
+    *id : uuid <<PK>>
+    --
+    *missionId : uuid <<FK>>
+    *participantType : USER | TEAM
+    userId : uuid <<FK>>
+    teamId : uuid <<FK>>
+    *status : WAITING | OFFERED | CLAIMED | EXPIRED | LEFT
+    offerExpiresAt : timestamp
+  }
+
+  entity "Notifications" as Notification {
+    *id : uuid <<PK>>
+    --
+    *userId : uuid <<FK>>
+    *type : varchar
+    *payload : jsonb
+    readAt : timestamp
+  }
+}
+
+package "invitations / teams (P3)" {
+  entity "MissionInvitations" as MissionInvitation {
+    *id : uuid <<PK>>
+    --
+    *missionId : uuid <<FK>>
+    *inviterId : uuid <<FK>>
+    *inviteeId : uuid <<FK>>
+    *status : PENDING | ACCEPTED | DECLINED | REVOKED
+    respondedAt : timestamp
+  }
+
+  entity "Teams" as Team {
+    *id : uuid <<PK>>
+    --
+    *name : varchar(30) <<unique lower() among active>>
+    *createdById : uuid <<FK>>
+    disbandedAt : timestamp
+  }
+
+  entity "TeamMemberships" as TeamMembership {
+    *id : uuid <<PK>>
+    --
+    *teamId : uuid <<FK>>
+    *userId : uuid <<FK>>
+    *role : TEAM_ADMIN | MEMBER
+    *joinedAt : timestamp
+    leftAt : timestamp
+  }
+
+  entity "TeamInvitations" as TeamInvitation {
+    *id : uuid <<PK>>
+    --
+    *teamId : uuid <<FK>>
+    *inviterId : uuid <<FK>>
+    *inviteeId : uuid <<FK>>
+    *status : PENDING | ACCEPTED | DECLINED | REVOKED
+    respondedAt : timestamp
+  }
+
+  entity "TeamProgressEvents" as TeamProgressEvent {
+    *id : uuid <<PK>>
+    --
+    *participationId : uuid <<FK>>
+    *seq : int
+    *type : varchar(50)
+    actorId : uuid <<FK>>
+    *payload : jsonb
+  }
+}
+
+' One line per foreign key, from the parent to the child.
+User ||--o{ Mission : authors
+Category ||--o{ Mission : classifies
+Mission ||--o{ Objective : has
+Mission ||--o{ MissionAccess : grants
+User ||--o{ MissionAccess : "allowed in"
+
+Mission ||--o{ Participation : "is taken in"
+User |o--o{ Participation : "takes (USER)"
+Team |o--o{ Participation : "takes (TEAM)"
+User ||--o{ Participation : "accepted by"
+Participation ||--o{ ObjectiveProgress : tracks
+Objective ||--o{ ObjectiveProgress : "progress of"
+User |o--o{ ObjectiveProgress : "contributed by"
+User |o--o{ ObjectiveProgress : "reviewed by"
+ObjectiveProgress ||--o{ Proof : "supported by"
+User ||--o{ Proof : submits
+Participation ||--o{ PointsLedger : awards
+User ||--o{ PointsLedger : earns
+User ||--o{ Notification : receives
+Mission ||--o{ WaitlistEntry : queues
+User |o--o{ WaitlistEntry : "waits (USER)"
+Team |o--o{ WaitlistEntry : "waits (TEAM)"
+
+Mission ||--o{ MissionInvitation : invites
+User ||--o{ MissionInvitation : "invited as"
+User ||--o{ MissionInvitation : "invites (inviter)"
+User ||--o{ Team : creates
+Team ||--o{ TeamMembership : has
+User ||--o{ TeamMembership : joins
+Team ||--o{ TeamInvitation : invites
+User ||--o{ TeamInvitation : "invited as"
+User ||--o{ TeamInvitation : "invites (inviter)"
+Participation ||--o{ TeamProgressEvent : logs
+User |o--o{ TeamProgressEvent : "acts in"
+
+note bottom of Participation
+  Partial unique indexes: one ACTIVE/SUBMITTED participation
+  per (missionId, userId) and per (missionId, teamId).
+  CHECK: exactly one of userId / teamId, matching participantType.
+end note
+
+note bottom of TeamProgressEvent
+  UNIQUE (participationId, seq): strictly increasing per
+  participation, appended in the same transaction (A-21).
+end note
+@enduml
