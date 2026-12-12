@@ -122,13 +122,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-12 21:01 · DOC-STATE · docs(ingsw): PNG dei diagrammi di stato e apertura della PR
+- **Cosa:** aggiunti `mission-state.png` e `participation-state.png` in `docs/ingsw/img/`, esportati dalle bozze in `docs/uml/participation-state.puml`, e aperta la PR verso `develop`.
+- **Perché:** `docs/ingsw/README.md` indica `docs/ingsw/img/` come cartella delle immagini del PDF INGSW; P3 le userà nel capitolo `02-design/dynamic-diagrams.md` (DOC-ARCH). I PNG sono l'export di PlantUML e non un ridisegno in Visual Paradigm: concordato con P3 (Domenico).
+- **File:** `docs/ingsw/img/mission-state.png`, `docs/ingsw/img/participation-state.png`.
+- **Come verificare:** aprire i due PNG e confrontarli con i blocchi `mission-state` e `participation-state` del `.puml`.
+- **Prossimi passi:** review di P3 e merge; poi voce "DONE" e passaggio a DOC-UC01-DRAFT.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-11-28 13:26 · DOC-STATE · docs(uml): bozza PlantUML del diagramma di stato di Participation
 - **Cosa:** completato il secondo diagramma in `docs/uml/participation-state.puml`, il ciclo di vita di Participation: ingresso in ACTIVE (accettazione o claim di un'offerta della waitlist), SUBMITTED, i quattro stati finali COMPLETED, FAILED, ABANDONED ed EXPIRED, con eventi, guardie e azioni `entry`.
 - **Perché:** è la seconda metà di DOC-STATE. Le frecce sono esattamente quelle della tabella "State transitions" di `docs/design/data-model.md` (A-08…A-14, A-18, A-20): ogni altra transizione è rifiutata con 409. `endedAt` è un'azione di `entry` degli stati finali e COMPLETED scrive il `PointsLedger` nella stessa transazione (A-12). FAILED ha due cause distinte: il rifiuto di una prova dopo la deadline (da SUBMITTED) e la quinta risposta sbagliata (da ACTIVE). EXPIRED scatta con `tick()` (sweeper ogni 30 s o lettura/scrittura) solo dopo `deadlineAt + 10 s` (A-08, A-09). Un nuovo tentativo non è una freccia ma una nuova riga con `attemptNo + 1` (A-13).
 - **File:** `docs/uml/participation-state.puml`.
 - **Come verificare:** `Alt+D` in VS Code con il cursore nel blocco `participation-state`; la sintassi di entrambi i blocchi passa `java -jar plantuml.jar -checkonly`.
 - **Prossimi passi:** ridisegno dei due diagrammi in Visual Paradigm con PNG in `docs/ingsw/img/`, poi PR verso `develop` con P3 come reviewer.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `56ead67`.
 
 ### 2026-11-27 19:02 · DOC-STATE · docs(uml): bozza PlantUML del diagramma di stato di Mission
 - **Cosa:** creato `docs/uml/participation-state.puml` con il primo dei due diagrammi, il ciclo di vita di Mission (DRAFT → PUBLISHED → CLOSED → ARCHIVED, più la cancellazione della DRAFT) con eventi, guardie e azioni, e il blocco ancora vuoto per Participation.
