@@ -128,7 +128,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `docs/ingsw/img/mission-state.png`, `docs/ingsw/img/participation-state.png`.
 - **Come verificare:** aprire i due PNG e confrontarli con i blocchi `mission-state` e `participation-state` del `.puml`.
 - **Prossimi passi:** review di P3 e merge; poi voce "DONE" e passaggio a DOC-UC01-DRAFT.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `081a297`, #78.
 
 ### 2026-11-28 13:26 · DOC-STATE · docs(uml): bozza PlantUML del diagramma di stato di Participation
 - **Cosa:** completato il secondo diagramma in `docs/uml/participation-state.puml`, il ciclo di vita di Participation: ingresso in ACTIVE (accettazione o claim di un'offerta della waitlist), SUBMITTED, i quattro stati finali COMPLETED, FAILED, ABANDONED ed EXPIRED, con eventi, guardie e azioni `entry`.
