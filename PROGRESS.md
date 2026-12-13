@@ -172,6 +172,30 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
+- **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.
+- **Perché:** dimostra che il token è valido e che l'analisi automatica è spenta (con l'analisi automatica accesa la scansione dal workflow fallisce). I numeri attuali del branch principale su SonarCloud (5 code smell, 25 vulnerabilità, 0 bug, ~5100 righe) vengono dall'analisi automatica fatta all'import, che legge tutto il repository e senza copertura: dopo il merge, la prima analisi da `develop` li sostituisce con quelli del solo backend (`sonar.sources=backend/src`) con la copertura dei test.
+- **File:** nessuno (verifica della CI).
+- **Come verificare:** `gh pr checks 76`; https://sonarcloud.io/dashboard?id=Mynamesdsuper_sidequest-group40&pullRequest=76
+- **Prossimi passi:** approvazione di Vincenzo e merge; dopo il merge controllare la prima analisi di `develop` (copertura e problemi reali, base per DOC-SONAR).
+- **Commit/PR:** #76.
+
+### 2026-12-01 13:41 · SONAR-SETUP · ci(sonar): progetto SonarCloud collegato e token nei secret
+- **Cosa:** creato il progetto SonarCloud `Mynamesdsuper_sidequest-group40` nell'organizzazione `mynamesdsuper` (import da GitHub, piano Free, nuovo codice = "Previous version"), analisi automatica disattivata, token di analisi salvato nel secret `SONAR_TOKEN` del repository. In `sonar-project.properties` messe la chiave dell'organizzazione e del progetto al posto dei segnaposto; aggiornato il commento di `sonar.yml`.
+- **Perché:** il capitolo di processo INGSW chiede un report SonarCloud sul backend con commento (DOC-SONAR). Il workflow `sonar.yml` dello scaffold saltava la scansione finché mancava il token. L'analisi automatica di SonarCloud va spenta perché non legge la copertura dei test: la fa il workflow dopo `npm run test:coverage` (`backend/coverage/lcov.info`), e le due analisi insieme vanno in errore. Il token sta solo nei secret di GitHub, mai nel repository, che è pubblico.
+- **File:** `sonar-project.properties`, `.github/workflows/sonar.yml`.
+- **Come verificare:** nella PR il job `sonarcloud` esegue i passi "Backend tests with coverage" e "SonarCloud scan" (non più "Not configured yet"); il progetto su https://sonarcloud.io/project/overview?id=Mynamesdsuper_sidequest-group40 mostra l'analisi con la copertura.
+- **Prossimi passi:** prima analisi verde sulla PR, approvazione di Vincenzo, merge (DONE di SONAR-SETUP).
+- **Commit/PR:** questo commit.
+
+### 2026-12-01 13:30 · S0-API · DONE: contratti REST e API pubbliche congelati su `develop`
+- **Cosa:** PR #61 mergiata con squash su `develop` (`960b336`) dopo l'approvazione di Vincenzo del 28/11 e i 5 check verdi; chiusa la issue #5 (`status:done`). Con S0-API si chiude lo Sprint 0: la milestone M1 non ha più issue aperte.
+- **Perché:** S0-API bloccava DOC-ARCH-DRAFT e R10. La scadenza era il 29/11: il merge è avvenuto due giorni dopo, perché dopo l'ultimo push (`93557f5`, lista d'attesa per i team) serviva una nuova approvazione. I tre punti di Matteo (review del 24/11) sono applicati in `93557f5`; la sua riconferma non era richiesta dalla protezione del branch.
+- **File:** nessuno in questo passo (registro del merge).
+- **Come verificare:** `git log --oneline -1 960b336`; `npm run deps -- S0-API` → DONE; `npm run deps -- DOC-ARCH-DRAFT` → READY.
+- **Prossimi passi:** SONAR-SETUP (#8) e DOC-ARCH-DRAFT, entrambi entro il 6/12; R10 aspetta R01.
+- **Commit/PR:** #61 (`960b336`).
+
 ### 2026-11-24 19:00 · S0-API · docs(design): lista d'attesa per i team e codici di errore della lista d'attesa
 - **Cosa:** nuovo endpoint `POST /teams/{id}/waitlist-entries` nel modulo `teams` (team admin, involucro della lista d'attesa di `participations`); l'offerta di una voce TEAM la reclama il team admin con `/waitlist-entries/{id}/claim`. Aggiunti i codici 409 proposti da Matteo: `MISSION_NOT_OPEN`, `OWN_MISSION`, `NO_ATTEMPTS_LEFT` sull'ingresso in lista e i controlli ripetuti sotto lock su `/claim`. Fatto di nuovo il merge di `develop` (dopo #73, #74, #75), voci di `PROGRESS.md` in ordine di ora.
 - **Perché:** il data model congelato (W1) prevede voci di lista d'attesa TEAM, ma mancava il percorso REST. Decisione del coordinatore su proposta di Matteo nella review della #61: endpoint in `teams`, come `/teams/{id}/participations`, così i controlli di team restano in R11 e la coda FIFO resta in un solo posto (R09). Aggiunto prima del merge della #61, quindi senza contract-change.
