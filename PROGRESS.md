@@ -172,6 +172,15 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-13 17:15 · SONAR-SETUP · DONE: SonarCloud collegato, prima analisi di `develop` con copertura
+- **Cosa:** PR #76 mergiata con squash su `develop` (`455afd3`) dopo l'approvazione di Matteo e i 6 check verdi; la issue #8 si è chiusa con `Closes #8`. La workflow `sonar` su `develop` ha eseguito test con copertura e scansione: prima analisi del branch principale `develop` alle 16:13 UTC, quality gate **OK**. Numeri (solo `backend/src`): 1169 righe, copertura 93,5%, 0 vulnerabilità, 0 hotspot, 0% duplicazioni, 1 bug, 2 code smell. Aggiornata la PR #77 con `develop` (conflitto in `PROGRESS.md` risolto tenendo tutte le voci in ordine di ora).
+- **Perché:** l'analisi di `develop` sostituisce quella automatica dell'import (tutto il repository, senza copertura: 25 vulnerabilità e 5 code smell finti) ed è la base di DOC-SONAR. Serviva anche perché il controllo `sonarcloud` delle PR aperte (#77, #78) confronta il codice nuovo con il branch principale: senza un'analisi di `develop` falliva. Il merge era fermo dal 1/12 in attesa di un'approvazione.
+- **Problemi trovati (per DOC-SONAR, tutti in file condivisi, quindi da correggere con una contract-change):** bug S9383 in `backend/src/server.ts:20` (promise non attesa né con `.catch`); code smell S8786 in `backend/src/shared/validation/validator.ts:68` (regex con backtracking super-lineare); code smell S2187 in `backend/tests/unit/module-boundaries.test.ts` (Sonar non riconosce test nel file).
+- **File:** `PROGRESS.md` (questa voce e la risoluzione del conflitto).
+- **Come verificare:** `gh run list --branch develop --workflow sonar`; https://sonarcloud.io/summary/overall?id=Mynamesdsuper_sidequest-group40&branch=develop ; `npm run deps -- SONAR-SETUP` → DONE.
+- **Prossimi passi:** controllo `sonarcloud` verde su #77 e #78; i tre problemi in una contract-change prima di DOC-SONAR.
+- **Commit/PR:** #76 (`455afd3`); questa voce nella PR #77.
+
 ### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
 - **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.
 - **Perché:** dimostra che il token è valido e che l'analisi automatica è spenta (con l'analisi automatica accesa la scansione dal workflow fallisce). I numeri attuali del branch principale su SonarCloud (5 code smell, 25 vulnerabilità, 0 bug, ~5100 righe) vengono dall'analisi automatica fatta all'import, che legge tutto il repository e senza copertura: dopo il merge, la prima analisi da `develop` li sostituisce con quelli del solo backend (`sonar.sources=backend/src`) con la copertura dei test.
