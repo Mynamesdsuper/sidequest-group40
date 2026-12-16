@@ -196,6 +196,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-16 21:16 · CLEANUP · chore(repo): seconda pulizia parziale delle tracce AI e stato del README
+- **Cosa:** riformulate senza il nome dell'assistente AI le frasi che non servono al lavoro quotidiano: albero del repository e "How to get started" in `docs/plan/PLAN.md` (ora rimanda al §2 della guida, `npm run setup:dev` e `npm run deps -- --mine Px`), la riga sulle direttive in `docs/plan/START-HERE.md`, la riga sulle guide in `docs/history/overview.md`; rigenerati i PDF del Master Plan e di Start Here. Aggiornata la riga di stato di `README.md` (scaffold e Sprint 0 conclusi, contratti congelati, SonarCloud collegato con link alla dashboard, R01–R12 in sviluppo) e quella di `CLAUDE.md`.
+- **Perché:** decisione del coordinatore, come nella prima pulizia (#70): si toglie subito quello che non serve, senza aspettare il CLEANUP (#48), che resta bloccato da STABILIZE, DOC-TRACE e DOC-GIT. Restano di proposito, fino al CLEANUP: `CLAUDE.md` e i rimandi a esso, gli starter prompt delle guide (il team li usa ancora), le voci già scritte di `PROGRESS.md` (sono la storia del progetto), la descrizione del task CLEANUP e la history git (riscriverla ora richiederebbe force-push e un nuovo clone per tutti, con R01, #77 e #80 aperti). La riga "scaffold ready" del README era ferma al 24/11.
+- **File:** `README.md`, `CLAUDE.md`, `docs/plan/PLAN.md`, `docs/plan/START-HERE.md`, `docs/history/overview.md`, `docs/plan/SideQuest_Group40_Master_Plan.pdf`, `docs/plan/SideQuest_Group40_Start_Here.pdf`.
+- **Come verificare:** `git grep -i "claude code" -- . ':!docs/guides' ':!PROGRESS.md' ':!CLAUDE.md'` trova solo la descrizione del task CLEANUP; `git grep -i -c claude -- . ':!PROGRESS.md'` → 55 menzioni (erano 58); `npm run plan:validate` → "Plan OK".
+- **Prossimi passi:** review e merge; il resto delle tracce nel CLEANUP (#48).
+- **Commit/PR:** `072919b`, #81.
+
 ### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
 - **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.
 - **Perché:** dimostra che il token è valido e che l'analisi automatica è spenta (con l'analisi automatica accesa la scansione dal workflow fallisce). I numeri attuali del branch principale su SonarCloud (5 code smell, 25 vulnerabilità, 0 bug, ~5100 righe) vengono dall'analisi automatica fatta all'import, che legge tutto il repository e senza copertura: dopo il merge, la prima analisi da `develop` li sostituisce con quelli del solo backend (`sonar.sources=backend/src`) con la copertura dei test.
