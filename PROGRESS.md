@@ -202,7 +202,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `README.md`, `CLAUDE.md`, `docs/plan/PLAN.md`, `docs/plan/START-HERE.md`, `docs/history/overview.md`, `docs/plan/SideQuest_Group40_Master_Plan.pdf`, `docs/plan/SideQuest_Group40_Start_Here.pdf`.
 - **Come verificare:** `git grep -i "claude code" -- . ':!docs/guides' ':!PROGRESS.md' ':!CLAUDE.md'` trova solo la descrizione del task CLEANUP; `git grep -i -c claude -- . ':!PROGRESS.md'` → 55 menzioni (erano 58); `npm run plan:validate` → "Plan OK".
 - **Prossimi passi:** review e merge; il resto delle tracce nel CLEANUP (#48).
-- **Commit/PR:** da aggiungere all'apertura della PR.
+- **Commit/PR:** `072919b`, #81.
 
 ### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
 - **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.
