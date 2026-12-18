@@ -124,7 +124,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
   - `cd e2e && npx playwright test`: 10 verdi, cioè E2E-01 ed E2E-01b su desktop e mobile, più lo smoke test.
   - `cd backend && npm test`: 153 verdi.
 - **Prossimi passi:** merge in ordine #82 → #84 → questa PR, dopo l'approvazione della contract-change #83. Poi R02.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** 906b03d · #85 (bozza); parti precedenti #82, #84
 
 ### 2026-12-18 14:46 · R01 · feat(users): profilo, profilo pubblico, funzioni admin e cambio password (R01, parte 2)
 - **Cosa:** backend completo di `users`: `GET/PATCH /me`, `GET /users/{id}` (profilo pubblico), `GET /users` (lista e ricerca admin), `PATCH /users/{id}/status` e `/role`, più l'API pubblica del contratto (`getPublicProfile`, `findByNickname`, `getSummaries`). In `auth`: `PUT /me/password` e la pubblicazione dell'evento `user.registered`, che mancava nella parte 1.
