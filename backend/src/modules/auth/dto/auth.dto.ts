@@ -20,6 +20,13 @@ export const loginBody = v.object({
 });
 export type LoginBody = Infer<typeof loginBody>;
 
+/** PUT /me/password. The full rule for the new password is PasswordPolicy, in the service. */
+export const changePasswordBody = v.object({
+  currentPassword: v.string({ min: 1, max: 200 }),
+  newPassword: v.string({ min: 8, max: 72 }),
+});
+export type ChangePasswordBody = Infer<typeof changePasswordBody>;
+
 /** The user returned with the token: what the client needs to show who is logged in and which menus. */
 export interface SessionUserDto {
   id: string;
