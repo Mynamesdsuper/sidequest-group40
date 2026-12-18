@@ -62,7 +62,8 @@ export class Authenticator {
     const header = req.headers.authorization;
     if (header === undefined) return null;
     const match = BEARER.exec(header);
-    if (!match) throw new UnauthorizedError('The Authorization header must be "Bearer <token>"', 'INVALID_TOKEN');
+    if (!match)
+      throw new UnauthorizedError('The Authorization header must be "Bearer <token>"', 'INVALID_TOKEN');
     return match[1];
   }
 

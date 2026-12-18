@@ -45,7 +45,7 @@ function register(ctx: ModuleContext): void {
   const config = getConfig();
   const tokens = new TokenService(config.TOKEN_SECRET, config.TOKEN_EXPIRES_IN, ctx.clock);
   authenticator = new Authenticator(tokens, users);
-  const service = new AuthService(users, new BcryptPasswordHasher(), tokens, users.NICKNAME_PATTERN);
+  const service = new AuthService(users, new BcryptPasswordHasher(), tokens, users.NICKNAME_PATTERN, ctx.bus);
   ctx.router.use(createAuthRouter(new AuthController(service), createAuthRateLimits(), requireAuth));
 }
 
