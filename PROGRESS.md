@@ -118,7 +118,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/modules/users/{index.ts,users.routes.ts,users.controller.ts,users.openapi.yaml,README.md}`, `users/domain/profile-policy.ts`, `users/dto/user.dto.ts`, `users/services/{user.service.ts,user.repository.ts}`, `backend/src/modules/auth/{auth.routes.ts,auth.controller.ts,index.ts,README.md}`, `auth/dto/auth.dto.ts`, `auth/services/auth.service.ts`, `backend/tests/unit/users-domain.test.ts`, `backend/tests/integration/users.test.ts`.
 - **Come verificare:** `cd backend && npm test`: 153 test verdi, di cui 46 nuovi (unitari di `ProfilePolicy`; di integrazione per ogni endpoint, con i casi 401, 403, 404 e 409 e i campi `role` e `status` inviati dal client e ignorati). Poi `npm run dev` e `http://localhost:3000/api/docs`: tutti i 10 path di R01 risultano `done`.
 - **Prossimi passi:** parte 3 (frontend, fixture `loginAs`, E2E-01, "Closes #7") entro il 30/12; merge delle parti 1 e 2 dopo l'approvazione della #83.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** d8027b1 · #84 (bozza)
 
 ### 2026-12-18 14:31 · R01 · chore: contract-change #83, risposta alla direttiva #79, review della #77
 - **Cosa:** pubblicata la contract-change #83 (funzioni account di `users` usate da `auth`). Risposto alla direttiva #79 con lo stato reale di R01 e il piano in tre PR (parte 2 entro il 22/12, parte 3 entro il 30/12), poi chiusa. Approvata la PR #77 (DOC-ARCH-DRAFT) con quattro note non bloccanti. D'accordo sulla contract-change #80, dopo aver verificato che la nuova regex email accetta tutte le email dei test di R01.
