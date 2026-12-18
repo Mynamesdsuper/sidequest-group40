@@ -118,7 +118,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/modules/{auth,users,missions}/*.openapi.yaml`, `backend/src/modules/{auth,users}/README.md`.
 - **Come verificare:** `npm test` (il test "API docs" valida il documento unito come OpenAPI 3.1); `npm run dev` e poi `http://localhost:3000/api/docs`.
 - **Prossimi passi:** PR in bozza del primo blocco di R01.
-- **Commit/PR:** (da aggiungere)
+- **Commit/PR:** 1550d12 · #82 (bozza)
 
 ### 2026-12-18 14:20 · R01 · feat(auth): middleware requireAuth, optionalAuth, requireRole e logout lato server
 - **Cosa:** classe `Authenticator` con i tre middleware del contratto (decisione 6 di S0-API), esportati da `auth/index.ts`; mettono `{ id, role }` in `res.locals.viewer`. Un token è accettato solo se firma e scadenza sono valide, l'utente è ACTIVE e il `tv` del token è uguale al `tokenVersion` nel database; il ruolo viene letto dal database. `POST /api/v1/auth/logout` incrementa `tokenVersion` (204).
@@ -126,7 +126,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/modules/auth/services/authenticator.ts`, `auth/index.ts`, `auth.routes.ts`, `auth.controller.ts`, `services/auth.service.ts`; test `backend/tests/integration/auth-middleware.test.ts` (20 casi).
 - **Come verificare:** `cd backend && npx jest tests/integration/auth-middleware.test.ts`: dopo il logout lo stesso token riceve 401; token scaduto (orologio di test +2 h), utente sospeso, admin declassato e USER su route admin (403) sono rifiutati.
 - **Prossimi passi:** nessuno per questo pezzo.
-- **Commit/PR:** (da aggiungere)
+- **Commit/PR:** 1550d12 · #82 (bozza)
 
 ### 2026-12-18 14:15 · R01 · feat(auth): registrazione e login, con limite di tentativi
 - **Cosa:** `POST /api/v1/auth/register` (201 `{ user, token }`, sempre USER; 409 `EMAIL_TAKEN` / `NICKNAME_TAKEN`) e `POST /api/v1/auth/login` (200; 401 `INVALID_CREDENTIALS` uguale per email inesistente, password sbagliata e account sospeso, con un hash finto per avere anche lo stesso tempo di risposta). Limiti con `express-rate-limit`: 10 login falliti in 15 minuti (quelli riusciti non contano), 20 registrazioni all'ora per IP. Classi di dominio: `PasswordHasher` (Strategy, bcrypt), `PasswordPolicy` (da 8 caratteri a 72 byte, il limite di bcrypt), `TokenService` (JWT HS256, ora dal `Clock` del server, solo `sub`, `role`, `tv`). In `users`: `UserRepository` (pattern Repository) con le funzioni account per `auth`.
@@ -134,7 +134,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/modules/auth/` (`domain/`, `dto/`, `services/auth.service.ts`, `auth.rate-limits.ts`, `auth.controller.ts`, `auth.routes.ts`, `index.ts`), `backend/src/modules/users/services/user.repository.ts`, `users/index.ts`; test `tests/unit/auth-domain.test.ts` (13) e `tests/integration/auth.test.ts` (12).
 - **Come verificare:** `cd backend && npm test`; tra i casi: `"role": "ADMIN"` nel body dà comunque un USER, `ALICE@sidequest.test` dà 409, l'11° login sbagliato dà 429.
 - **Prossimi passi:** pubblicare la contract-change sulla public API di `users`.
-- **Commit/PR:** (da aggiungere)
+- **Commit/PR:** 1550d12 · #82 (bozza)
 
 ### 2026-12-18 14:05 · R01 · feat(users): tabella Users, account demo e librerie di autenticazione
 - **Cosa:** iniziato R01 sul branch `feature/R01-auth`. Installate `bcryptjs`, `jsonwebtoken`, `express-rate-limit` (già approvate negli ADR 0001 e 0006; `backend/package.json` è condiviso, lo segnalo nella PR). Migration `202612181402-users-create-users` (`CHECK` su ruolo, stato e formato del nickname; indici unici su `lower(email)` e `lower(nickname)`, G4), modello `User`, seed `01-users` con i 6 account demo di `scaffold-spec.md` §7.6 (ID fissi in `DEMO_USER_IDS`, hash bcrypt precalcolati, idempotente).
@@ -142,7 +142,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/package.json`, `backend/package-lock.json`, `backend/src/db/migrations/202612181402-users-create-users.ts`, `backend/src/modules/users/models/`, `backend/src/db/seeds/01-users.ts`; test `tests/integration/users-table.test.ts` e `users-seed.test.ts`.
 - **Come verificare:** `cd backend && npm run db:migrate && npm run db:migrate:undo && npm run db:migrate` (la migration va in entrambe le direzioni); `npm run db:seed` due volte non crea doppioni; `npm test`.
 - **Prossimi passi:** classi di dominio e route di autenticazione.
-- **Commit/PR:** (da aggiungere)
+- **Commit/PR:** 1550d12 · #82 (bozza)
 
 ### 2026-11-28 09:07 · S0-API · review: PR #61 approvata (voce scritta il 18/12)
 - **Cosa:** approvata di nuovo la PR #61 (contratti REST e public API) dopo il merge di `develop` e il commit `93557f5` sulla waitlist. Le tabelle di `auth`, `users` e `missions` erano invariate.
