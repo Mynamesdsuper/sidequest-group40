@@ -112,6 +112,62 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-18 14:24 · R01 · docs(auth, users, missions): frammenti OpenAPI e README dei moduli
+- **Cosa:** compilati i tre frammenti OpenAPI di P1, che erano vuoti: `auth` completo con schemi di richiesta e risposta (`x-status: done`), `users` (7 path) e `missions` (13 path) come `planned`. In testa a `missions` le due regole concordate nella #61: 404 prima di 403 e posizione approssimata delle SECRET_TIMED in lista e sulla mappa. Aggiornati i README di `auth` (con esempi d'uso dei middleware per P2 e P3) e `users`.
+- **Perché:** azione del kickoff del 23/11 (scadenza 29/11, in ritardo); il bando chiede API documentate. I 23 path corrispondono uno a uno alle tabelle congelate di `module-contracts.md`.
+- **File:** `backend/src/modules/{auth,users,missions}/*.openapi.yaml`, `backend/src/modules/{auth,users}/README.md`.
+- **Come verificare:** `npm test` (il test "API docs" valida il documento unito come OpenAPI 3.1); `npm run dev` e poi `http://localhost:3000/api/docs`.
+- **Prossimi passi:** PR in bozza del primo blocco di R01.
+- **Commit/PR:** (da aggiungere)
+
+### 2026-12-18 14:20 · R01 · feat(auth): middleware requireAuth, optionalAuth, requireRole e logout lato server
+- **Cosa:** classe `Authenticator` con i tre middleware del contratto (decisione 6 di S0-API), esportati da `auth/index.ts`; mettono `{ id, role }` in `res.locals.viewer`. Un token è accettato solo se firma e scadenza sono valide, l'utente è ACTIVE e il `tv` del token è uguale al `tokenVersion` nel database; il ruolo viene letto dal database. `POST /api/v1/auth/logout` incrementa `tokenVersion` (204).
+- **Perché:** A-02 chiede un logout vero lato server senza tabella delle sessioni: con il `tokenVersion` tutti i token precedenti smettono di valere, su ogni dispositivo. Leggere il ruolo dal database fa perdere subito i permessi a un admin declassato. Sono i middleware che P2 e P3 aspettano per R06A e R10.
+- **File:** `backend/src/modules/auth/services/authenticator.ts`, `auth/index.ts`, `auth.routes.ts`, `auth.controller.ts`, `services/auth.service.ts`; test `backend/tests/integration/auth-middleware.test.ts` (20 casi).
+- **Come verificare:** `cd backend && npx jest tests/integration/auth-middleware.test.ts`: dopo il logout lo stesso token riceve 401; token scaduto (orologio di test +2 h), utente sospeso, admin declassato e USER su route admin (403) sono rifiutati.
+- **Prossimi passi:** nessuno per questo pezzo.
+- **Commit/PR:** (da aggiungere)
+
+### 2026-12-18 14:15 · R01 · feat(auth): registrazione e login, con limite di tentativi
+- **Cosa:** `POST /api/v1/auth/register` (201 `{ user, token }`, sempre USER; 409 `EMAIL_TAKEN` / `NICKNAME_TAKEN`) e `POST /api/v1/auth/login` (200; 401 `INVALID_CREDENTIALS` uguale per email inesistente, password sbagliata e account sospeso, con un hash finto per avere anche lo stesso tempo di risposta). Limiti con `express-rate-limit`: 10 login falliti in 15 minuti (quelli riusciti non contano), 20 registrazioni all'ora per IP. Classi di dominio: `PasswordHasher` (Strategy, bcrypt), `PasswordPolicy` (da 8 caratteri a 72 byte, il limite di bcrypt), `TokenService` (JWT HS256, ora dal `Clock` del server, solo `sub`, `role`, `tv`). In `users`: `UserRepository` (pattern Repository) con le funzioni account per `auth`.
+- **Perché:** A-02 e le tabelle REST di `auth`. Le regole stanno nel service, non nelle route; il ruolo inviato dal client è ignorato; i doppioni li blocca il database (indici unici), così due registrazioni simultanee non passano entrambe. La public API congelata di `users` non permetteva ad `auth` di creare account né di leggere il `tokenVersion`: ho preparato una contract-change per aggiungere `createAccount`, `findAuthByEmail`, `getAuthState`, `incrementTokenVersion` (usate solo da `auth`, moduli entrambi miei). La PR non va mergiata prima della sua approvazione.
+- **File:** `backend/src/modules/auth/` (`domain/`, `dto/`, `services/auth.service.ts`, `auth.rate-limits.ts`, `auth.controller.ts`, `auth.routes.ts`, `index.ts`), `backend/src/modules/users/services/user.repository.ts`, `users/index.ts`; test `tests/unit/auth-domain.test.ts` (13) e `tests/integration/auth.test.ts` (12).
+- **Come verificare:** `cd backend && npm test`; tra i casi: `"role": "ADMIN"` nel body dà comunque un USER, `ALICE@sidequest.test` dà 409, l'11° login sbagliato dà 429.
+- **Prossimi passi:** pubblicare la contract-change sulla public API di `users`.
+- **Commit/PR:** (da aggiungere)
+
+### 2026-12-18 14:05 · R01 · feat(users): tabella Users, account demo e librerie di autenticazione
+- **Cosa:** iniziato R01 sul branch `feature/R01-auth`. Installate `bcryptjs`, `jsonwebtoken`, `express-rate-limit` (già approvate negli ADR 0001 e 0006; `backend/package.json` è condiviso, lo segnalo nella PR). Migration `202612181402-users-create-users` (`CHECK` su ruolo, stato e formato del nickname; indici unici su `lower(email)` e `lower(nickname)`, G4), modello `User`, seed `01-users` con i 6 account demo di `scaffold-spec.md` §7.6 (ID fissi in `DEMO_USER_IDS`, hash bcrypt precalcolati, idempotente).
+- **Perché:** R01 era in ritardo dal 6/12 e blocca R02, R06A e R10 (direttiva #79). I vincoli nel database sono una rete di sicurezza anche se un service dimentica un controllo; gli hash precalcolati evitano di rallentare i test, perché il seed gira prima di ogni test. Le vulnerabilità segnalate da `npm audit` sono le stesse 29 di prima dell'installazione.
+- **File:** `backend/package.json`, `backend/package-lock.json`, `backend/src/db/migrations/202612181402-users-create-users.ts`, `backend/src/modules/users/models/`, `backend/src/db/seeds/01-users.ts`; test `tests/integration/users-table.test.ts` e `users-seed.test.ts`.
+- **Come verificare:** `cd backend && npm run db:migrate && npm run db:migrate:undo && npm run db:migrate` (la migration va in entrambe le direzioni); `npm run db:seed` due volte non crea doppioni; `npm test`.
+- **Prossimi passi:** classi di dominio e route di autenticazione.
+- **Commit/PR:** (da aggiungere)
+
+### 2026-11-28 09:07 · S0-API · review: PR #61 approvata (voce scritta il 18/12)
+- **Cosa:** approvata di nuovo la PR #61 (contratti REST e public API) dopo il merge di `develop` e il commit `93557f5` sulla waitlist. Le tabelle di `auth`, `users` e `missions` erano invariate.
+- **Perché:** il push di P3 aveva annullato le approvazioni; ero il revisore designato delle PR di P3 e la #61 bloccava R02, R06A, R10 e DOC-ARCH-DRAFT.
+- **File:** nessuno (review su GitHub).
+- **Come verificare:** review del 28/11 nella #61, mergiata il 1/12.
+- **Prossimi passi:** frammenti OpenAPI (fatti il 18/12).
+- **Commit/PR:** #61
+
+### 2026-11-24 17:05 · S0-API · docs: commenti su #4 e #61, direttiva #65 chiusa (voce scritta il 18/12)
+- **Cosa:** commentato #4 (d'accordo con tutti i punti P1 del data model: U1, U2, M1–M6, O1, O2, MA1, G4) e #61 (tabelle di `auth`, `users`, `missions` approvate, con tre precisazioni: 404 prima di 403, posizione approssimata delle SECRET_TIMED in lista e sulla mappa, evento `user.suspended` invece di un import da `users` a `missions`). Chiusa la direttiva #65.
+- **Perché:** azione del kickoff (commenti entro il 25/11). Il punto su `user.suspended` evita una dipendenza circolare tra `users` e `missions` (pattern Observer); P3 ha accettato tutti e tre i punti e aprirà la contract-change dell'evento.
+- **File:** nessuno (commenti su GitHub).
+- **Come verificare:** i commenti del 24/11 in #4, #61 e #65.
+- **Prossimi passi:** contract-change per `user.suspended` (non ancora aperta al 18/12).
+- **Commit/PR:** nessuno
+
+### 2026-11-24 17:01 · S0-ASSUMPTIONS · DONE: assunzioni ratificate e mergiate su `develop` (voce scritta il 18/12)
+- **Cosa:** PR #75 approvata da P2 e mergiata; #3 (S0-ASSUMPTIONS) e #72 (contract-change su A-20) chiuse.
+- **Perché:** chiude il task, come chiede la regola del registro.
+- **File:** `docs/decisions/assumptions.md`.
+- **Come verificare:** `npm run deps -- --mine P1` mostra S0-ASSUMPTIONS in DONE.
+- **Prossimi passi:** R01.
+- **Commit/PR:** 1a97b51 · #75
+
 ### 2026-11-24 16:54 · S0-ASSUMPTIONS · docs(decisions): assunzioni A-01..A-26 ratificate (ACCEPTED)
 - **Cosa:** tutte le 26 assunzioni passano da PROPOSED ad ACCEPTED. Sei righe sono state aggiornate con le decisioni del kickoff: A-11 (limite di tempo facoltativo anche per le ORDINARY, da 1 minuto a 7 giorni), A-12 (punti solo dal `PointsLedger`), A-15 (niente promemoria "5 minuti"), A-19 (squadra sciolta conservata con `disbandedAt`, nome unico solo tra le squadre attive), A-20 (significato di `maxTeamSize` dalla contract-change #72; giocano i membri attuali), A-26 (limiti di lunghezza nel data model). In testa al file c'è una tabella con le modifiche e le loro fonti.
 - **Perché:** al kickoff del 23/11 (`docs/meetings/2026-11-23.md`) il team ha approvato tutte le proposte. Le assunzioni devono dire la stessa cosa del data model congelato (#73), altrimenti ogni modulo le interpreterebbe a modo suo. Da ora ogni modifica passa da una contract-change.
