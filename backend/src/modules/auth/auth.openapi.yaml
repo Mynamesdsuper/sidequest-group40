@@ -1,8 +1,110 @@
 # OpenAPI fragment of the `auth` module, merged at boot into /api/docs (shared/openapi/merge.ts).
-# Every path: x-owner, x-requirement, x-status (planned -> done). Paths are filled in S0-API.
+# Every path: x-owner, x-requirement, x-status (planned -> done). Surface frozen by S0-API
+# (docs/design/module-contracts.md, "auth").
 x-module: auth
 x-owner: P1
 tags:
   - name: Auth
-    description: Register, login, logout with JWT (tokenVersion, A-02) and the authentication middleware exported to every module - requireAuth, optionalAuth, requireRole(role).
-paths: {}
+    description: >-
+      Register, login, logout with JWT (A-02). The token goes in the header `Authorization: Bearer <token>`,
+      expires after 2 h, and carries the user's tokenVersion: logout, password change and suspension increment
+      it, so every token issued before stops working. The middleware exported to every module (requireAuth,
+      optionalAuth, requireRole) answers 401 INVALID_TOKEN for a forged, expired or revoked token.
+
+x-templates:
+  error: &error { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  session: &session { application/json: { schema: { $ref: '#/components/schemas/AuthSession' } } }
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create a USER account and log in
+      description: >-
+        The role is always USER: a `role` field in the body is ignored. Rate limit: 20 registrations per hour
+        from the same address.
+      x-owner: P1
+      x-requirement: R01
+      x-status: done
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AuthRegisterRequest' }
+      responses:
+        '201': { description: Account created, content: *session }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { description: EMAIL_TAKEN or NICKNAME_TAKEN (case-insensitive), content: *error }
+        '429': { $ref: '#/components/responses/AuthRateLimited' }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with email and password
+      description: >-
+        Unknown email, wrong password and suspended account all give the same 401 INVALID_CREDENTIALS, so
+        login does not reveal which accounts exist. Rate limit: 10 failed logins in 15 minutes from the same
+        address (successful logins are not counted).
+      x-owner: P1
+      x-requirement: R01
+      x-status: done
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AuthLoginRequest' }
+      responses:
+        '200': { description: Logged in, content: *session }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { description: INVALID_CREDENTIALS, content: *error }
+        '429': { $ref: '#/components/responses/AuthRateLimited' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out everywhere (server side)
+      description: Increments the user's tokenVersion, so this token and every other token of the user stop working (A-02).
+      x-owner: P1
+      x-requirement: R01
+      x-status: done
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Logged out }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  schemas:
+    AuthRegisterRequest:
+      type: object
+      required: [email, password, nickname]
+      properties:
+        email: { type: string, format: email, maxLength: 254, description: Stored in lower case }
+        password: { type: string, minLength: 8, description: '8 characters to 72 bytes in UTF-8 (bcrypt ignores the rest)' }
+        nickname: { type: string, pattern: '^[A-Za-z0-9_]{3,30}$', description: Unique, case-insensitive (U2) }
+    AuthLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 1, maxLength: 200 }
+    AuthSessionUser:
+      type: object
+      required: [id, email, nickname, role, avatarUrl]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        nickname: { type: string }
+        role: { type: string, enum: [USER, ADMIN] }
+        avatarUrl: { type: [string, 'null'] }
+    AuthSession:
+      type: object
+      required: [user, token]
+      properties:
+        user: { $ref: '#/components/schemas/AuthSessionUser' }
+        token: { type: string, description: 'JWT (HS256) with the claims sub, role, tv, iat, exp' }
+  responses:
+    AuthRateLimited:
+      description: Too many attempts from this address (429 RATE_LIMITED)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
