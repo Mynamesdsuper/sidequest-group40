@@ -30,6 +30,11 @@ export function createAuthRateLimits(): AuthRateLimits {
       handler: tooMany,
     }),
     // Every registration counts: at most 20 accounts per hour from the same address.
-    register: rateLimit({ ...REGISTER_LIMIT, standardHeaders: 'draft-8', legacyHeaders: false, handler: tooMany }),
+    register: rateLimit({
+      ...REGISTER_LIMIT,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      handler: tooMany,
+    }),
   };
 }

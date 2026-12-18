@@ -112,6 +112,22 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-18 14:46 · R01 · feat(users): profilo, profilo pubblico, funzioni admin e cambio password (R01, parte 2)
+- **Cosa:** backend completo di `users`: `GET/PATCH /me`, `GET /users/{id}` (profilo pubblico), `GET /users` (lista e ricerca admin), `PATCH /users/{id}/status` e `/role`, più l'API pubblica del contratto (`getPublicProfile`, `findByNickname`, `getSummaries`). In `auth`: `PUT /me/password` e la pubblicazione dell'evento `user.registered`, che mancava nella parte 1.
+- **Perché:** A-03 (email e nome completo visibili solo all'utente e agli admin; il mapper DTO copia solo i campi permessi) e A-04. La sospensione e il cambio password fanno +1 a `tokenVersion`, quindi l'utente viene disconnesso subito ovunque (A-02). Un admin non può sospendere o declassare se stesso (409 `CANNOT_CHANGE_SELF`), così la piattaforma non resta senza admin per errore. Il ruolo è ricontrollato anche nel service, non solo nella route (CLAUDE.md §4). Il cambio password sta in `auth` perché hash e token sono lì; per questo `users` espone anche `getPasswordHash` e `updatePasswordHash` (aggiunte alla contract-change #83). I punti totali del profilo vengono da una strategia `PointsReader`, che vale 0 finché R05 (P2) non fornisce la somma del `PointsLedger`. La chiusura delle missioni di un utente sospeso arriverà con R02, tramite l'evento `user.suspended` (contract-change ancora da aprire).
+- **File:** `backend/src/modules/users/{index.ts,users.routes.ts,users.controller.ts,users.openapi.yaml,README.md}`, `users/domain/profile-policy.ts`, `users/dto/user.dto.ts`, `users/services/{user.service.ts,user.repository.ts}`, `backend/src/modules/auth/{auth.routes.ts,auth.controller.ts,index.ts,README.md}`, `auth/dto/auth.dto.ts`, `auth/services/auth.service.ts`, `backend/tests/unit/users-domain.test.ts`, `backend/tests/integration/users.test.ts`.
+- **Come verificare:** `cd backend && npm test`: 153 test verdi, di cui 46 nuovi (unitari di `ProfilePolicy`; di integrazione per ogni endpoint, con i casi 401, 403, 404 e 409 e i campi `role` e `status` inviati dal client e ignorati). Poi `npm run dev` e `http://localhost:3000/api/docs`: tutti i 10 path di R01 risultano `done`.
+- **Prossimi passi:** parte 3 (frontend, fixture `loginAs`, E2E-01, "Closes #7") entro il 30/12; merge delle parti 1 e 2 dopo l'approvazione della #83.
+- **Commit/PR:** da aggiungere
+
+### 2026-12-18 14:31 · R01 · chore: contract-change #83, risposta alla direttiva #79, review della #77
+- **Cosa:** pubblicata la contract-change #83 (funzioni account di `users` usate da `auth`). Risposto alla direttiva #79 con lo stato reale di R01 e il piano in tre PR (parte 2 entro il 22/12, parte 3 entro il 30/12), poi chiusa. Approvata la PR #77 (DOC-ARCH-DRAFT) con quattro note non bloccanti. D'accordo sulla contract-change #80, dopo aver verificato che la nuova regex email accetta tutte le email dei test di R01.
+- **Perché:** l'API pubblica congelata di `users` non permetteva ad `auth` di creare account o di gestire `tokenVersion`; senza la #83 la PR #82 non può essere mergiata. La #79 chiedeva lo stato, una nuova data e la review della #77. Nella review ho segnalato che il controllo del token su Socket.IO deve verificare anche `tokenVersion`: per farlo, propongo che `auth` esponga `authenticate(token)`.
+- **File:** nessuno (solo GitHub).
+- **Come verificare:** issue #83, commenti su #79 e #80, review su #77.
+- **Prossimi passi:** attendere l'approvazione della #83 e la review di Matteo sulla #82.
+- **Commit/PR:** #83 · #79 · #77
+
 ### 2026-12-18 14:24 · R01 · docs(auth, users, missions): frammenti OpenAPI e README dei moduli
 - **Cosa:** compilati i tre frammenti OpenAPI di P1, che erano vuoti: `auth` completo con schemi di richiesta e risposta (`x-status: done`), `users` (7 path) e `missions` (13 path) come `planned`. In testa a `missions` le due regole concordate nella #61: 404 prima di 403 e posizione approssimata delle SECRET_TIMED in lista e sulla mappa. Aggiornati i README di `auth` (con esempi d'uso dei middleware per P2 e P3) e `users`.
 - **Perché:** azione del kickoff del 23/11 (scadenza 29/11, in ritardo); il bando chiede API documentate. I 23 path corrispondono uno a uno alle tabelle congelate di `module-contracts.md`.

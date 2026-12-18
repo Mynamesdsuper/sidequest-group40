@@ -1,6 +1,14 @@
-import { UniqueConstraintError, col, fn, where } from 'sequelize';
+import { Op, UniqueConstraintError, col, fn, where, type WhereOptions } from 'sequelize';
 import { ConflictError } from '../../../shared/errors';
+import type { ProfileUpdate } from '../domain/profile-policy';
 import { User, type UserRole, type UserStatus } from '../models';
+
+export interface UserListFilter {
+  q?: string;
+  status?: UserStatus;
+  limit: number;
+  offset: number;
+}
 
 // Repository pattern: the only place of the `users` module that reads and writes the Users table for the
 // account data. Callers get plain objects, never the Sequelize model, so the password hash cannot leak by
@@ -51,12 +59,7 @@ export class UserRepository {
     try {
       return toAuthUser(await User.create(input));
     } catch (e) {
-      if (e instanceof UniqueConstraintError) {
-        const constraint = (e.parent as { constraint?: string } | undefined)?.constraint ?? '';
-        const known = UNIQUE_INDEX_CODES[constraint];
-        if (known) throw new ConflictError(known.message, known.code);
-      }
-      throw e;
+      throw toConflict(e);
     }
   }
 
@@ -66,18 +69,113 @@ export class UserRepository {
    */
   async findAuthByEmail(email: string): Promise<AuthCredentials | null> {
     const user = await User.findOne({ where: where(fn('lower', col('email')), email.toLowerCase()) });
-    return user ? { ...toAuthUser(user), passwordHash: user.passwordHash, tokenVersion: user.tokenVersion } : null;
+    return user
+      ? { ...toAuthUser(user), passwordHash: user.passwordHash, tokenVersion: user.tokenVersion }
+      : null;
   }
 
   async getAuthState(id: string): Promise<AuthState | null> {
     const user = await User.findByPk(id, { attributes: ['id', 'role', 'status', 'tokenVersion'] });
-    return user ? { id: user.id, role: user.role, status: user.status, tokenVersion: user.tokenVersion } : null;
+    return user
+      ? { id: user.id, role: user.role, status: user.status, tokenVersion: user.tokenVersion }
+      : null;
   }
 
   /** tokenVersion + 1 in one UPDATE: every token issued before stops working (A-02). */
   async incrementTokenVersion(id: string): Promise<void> {
     await User.increment('tokenVersion', { by: 1, where: { id } });
   }
+
+  // --- Profile and admin (R01, part 2) -----------------------------------------------------------------
+
+  /** The Sequelize model is returned only inside the module: the service maps it to a DTO. */
+  findById(id: string): Promise<User | null> {
+    return User.findByPk(id);
+  }
+
+  findByNicknameCi(nickname: string): Promise<User | null> {
+    return User.findOne({ where: where(fn('lower', col('nickname')), nickname.toLowerCase()) });
+  }
+
+  findByIds(ids: string[]): Promise<User[]> {
+    return ids.length ? User.findAll({ where: { id: { [Op.in]: ids } } }) : Promise.resolve([]);
+  }
+
+  /** Same uniqueness rule as createAccount: a taken nickname is refused by the database index (G4). */
+  async updateProfile(id: string, changes: ProfileUpdate): Promise<User | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+    try {
+      return await user.update(changes);
+    } catch (e) {
+      throw toConflict(e);
+    }
+  }
+
+  /** Admin search: part of the nickname or of the email (ILIKE, A-24 style), optional status, newest first. */
+  async list(filter: UserListFilter): Promise<{ rows: User[]; count: number }> {
+    const conditions: WhereOptions[] = [];
+    if (filter.q) {
+      const pattern = `%${escapeLike(filter.q)}%`;
+      conditions.push({
+        [Op.or]: [{ nickname: { [Op.iLike]: pattern } }, { email: { [Op.iLike]: pattern } }],
+      });
+    }
+    if (filter.status) conditions.push({ status: filter.status });
+    return User.findAndCountAll({
+      where: { [Op.and]: conditions },
+      order: [
+        ['createdAt', 'DESC'],
+        ['nickname', 'ASC'],
+      ],
+      limit: filter.limit,
+      offset: filter.offset,
+    });
+  }
+
+  /**
+   * Suspension also increments tokenVersion in the same UPDATE, so the user is logged out everywhere at
+   * once (A-02, A-04). Reactivation does not: the user simply logs in again.
+   */
+  async setStatus(id: string, status: UserStatus): Promise<User | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+    const changes: Partial<Pick<User, 'status' | 'tokenVersion'>> = { status };
+    if (status === 'SUSPENDED' && user.status !== 'SUSPENDED') changes.tokenVersion = user.tokenVersion + 1;
+    return user.update(changes);
+  }
+
+  async setRole(id: string, role: UserRole): Promise<User | null> {
+    const user = await User.findByPk(id);
+    return user ? user.update({ role }) : null;
+  }
+
+  async getPasswordHash(id: string): Promise<string | null> {
+    const user = await User.findByPk(id, { attributes: ['id', 'passwordHash'] });
+    return user?.passwordHash ?? null;
+  }
+
+  /** New password hash and tokenVersion + 1 together: a password change logs out every session (A-02). */
+  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+    await User.update(
+      { passwordHash, tokenVersion: User.sequelize!.literal('"tokenVersion" + 1') as unknown as number },
+      { where: { id } },
+    );
+  }
+}
+
+/** The % and _ typed by the user are searched as plain characters, not as LIKE wildcards. */
+function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+function toConflict(e: unknown): unknown {
+  if (e instanceof UniqueConstraintError) {
+    const constraint = (e.parent as { constraint?: string } | undefined)?.constraint ?? '';
+    const known = UNIQUE_INDEX_CODES[constraint];
+    if (known) return new ConflictError(known.message, known.code);
+  }
+  return e;
 }
 
 function toAuthUser(user: User): AuthUser {

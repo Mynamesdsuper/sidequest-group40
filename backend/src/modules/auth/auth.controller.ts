@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import type { Viewer } from '../../shared/ports';
 import { validated } from '../../shared/validation';
-import type { LoginBody, RegisterBody } from './dto/auth.dto';
+import type { ChangePasswordBody, LoginBody, RegisterBody } from './dto/auth.dto';
 import type { AuthService } from './services/auth.service';
 
 // Controller of the `auth` module (MVC): reads the request already checked by validate(), calls the service,
@@ -23,6 +23,15 @@ export class AuthController {
   /** Behind requireAuth, so res.locals.viewer is always set here. */
   logout = async (_req: Request, res: Response): Promise<void> => {
     await this.service.logout(res.locals.viewer as Viewer);
+    res.status(204).end();
+  };
+
+  /** 204: the password is changed and every session (this one too) is logged out. */
+  changePassword = async (_req: Request, res: Response): Promise<void> => {
+    await this.service.changePassword(
+      res.locals.viewer as Viewer,
+      validated<ChangePasswordBody>(res, 'body'),
+    );
     res.status(204).end();
   };
 }

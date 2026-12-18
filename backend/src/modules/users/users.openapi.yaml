@@ -1,16 +1,20 @@
 # OpenAPI fragment of the `users` module, merged at boot into /api/docs (shared/openapi/merge.ts).
 # Every path: x-owner, x-requirement, x-status (planned -> done). Surface frozen by S0-API
-# (docs/design/module-contracts.md, "users"); request and response schemas are added by R01.
+# (docs/design/module-contracts.md, "users").
 x-module: users
 x-owner: P1
 tags:
   - name: Users
-    description: Own profile, public profile (A-03) and admin user management (A-04).
+    description: >-
+      Own profile, public profile (A-03) and admin user management (A-04). Email and full name are visible only
+      to the user and to admins; the password hash and tokenVersion never leave the server.
 
 x-templates:
   id: &id { name: id, in: path, required: true, schema: { type: string, format: uuid } }
   auth: &auth [{ bearerAuth: [] }]
   error: &error { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  private: &private { application/json: { schema: { $ref: '#/components/schemas/UsersPrivateProfile' } } }
+  adminUser: &adminUser { application/json: { schema: { $ref: '#/components/schemas/UsersAdminUser' } } }
 
 paths:
   /me:
@@ -19,52 +23,79 @@ paths:
       summary: Own private profile (also email and full name, A-03)
       x-owner: P1
       x-requirement: R01
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: Private profile }
+        '200': { description: Private profile, content: *private }
         '401': { $ref: '#/components/responses/Unauthorized' }
     patch:
       tags: [Users]
       summary: Edit the own profile (nickname, full name, bio, city, avatar URL)
+      description: >-
+        Only the fields sent change; an empty string clears an optional field. Role, status, email and id in the
+        body are ignored. The avatar must be an http(s) URL.
       x-owner: P1
       x-requirement: R01
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/UsersUpdateMeRequest' } }
       responses:
-        '200': { description: Profile updated }
+        '200': { description: Profile updated, content: *private }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '409': { description: NICKNAME_TAKEN, content: *error }
+        '409': { description: NICKNAME_TAKEN (case-insensitive), content: *error }
 
   /me/password:
     put:
       tags: [Users]
       summary: Change the own password; logs out every session (increments tokenVersion, A-02)
+      description: >-
+        Served by the `auth` module, which owns passwords and tokens. After 204 every token of the user, the one
+        used for this request included, answers 401: the client logs in again with the new password.
       x-owner: P1
       x-requirement: R01
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/UsersChangePasswordRequest' } }
       responses:
         '204': { description: Password changed }
         '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { description: INVALID_CREDENTIALS (wrong old password) or not logged in, content: *error }
+        '401': { description: INVALID_CREDENTIALS (wrong current password) or not logged in, content: *error }
 
   /users:
     get:
       tags: [Users]
       summary: List and search users (admin)
+      description: Newest accounts first. `q` matches part of the nickname or of the email, case-insensitive.
       x-owner: P1
       x-requirement: R01
-      x-status: planned
+      x-status: done
       security: *auth
       parameters:
-        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Part of the nickname or email }
+        - { name: q, in: query, schema: { type: string, minLength: 1, maxLength: 100 }, description: Part of the nickname or email }
         - { name: status, in: query, schema: { type: string, enum: [ACTIVE, SUSPENDED] } }
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
-        '200': { description: Page of users }
+        '200':
+          description: Page of users
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, pageSize, total]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/UsersAdminUser' } }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+                  total: { type: integer }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not an admin, content: *error }
 
@@ -73,11 +104,19 @@ paths:
     get:
       tags: [Users]
       summary: Public profile (nickname, avatar, bio, city, total points; A-03)
+      description: >-
+        Guests allowed. Email and full name are added only when the caller is the user or an admin.
+        totalPoints is 0 until R05 provides the points ledger.
       x-owner: P1
       x-requirement: R01
-      x-status: planned
+      x-status: done
+      security: [{}, { bearerAuth: [] }]
       responses:
-        '200': { description: Public profile }
+        '200':
+          description: Public profile
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/UsersPublicProfile' } }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /users/{id}/status:
@@ -86,14 +125,23 @@ paths:
       tags: [Users]
       summary: Suspend or reactivate a user (admin, never yourself)
       description: >-
-        Suspension increments the user's tokenVersion (logged out at once) and publishes the domain event
-        user.suspended, on which `missions` closes the user's PUBLISHED missions (A-04; contract-change pending).
+        Suspension increments the user's tokenVersion, so they are logged out at once, and login answers 401
+        INVALID_CREDENTIALS. Closing the user's PUBLISHED missions (A-04) comes with R02, through the domain event
+        user.suspended (contract-change pending).
       x-owner: P1
       x-requirement: R01
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties: { status: { type: string, enum: [ACTIVE, SUSPENDED] } }
       responses:
-        '200': { description: 'New status: ACTIVE or SUSPENDED' }
+        '200': { description: The user with the new status, content: *adminUser }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not an admin, content: *error }
@@ -105,14 +153,83 @@ paths:
     patch:
       tags: [Users]
       summary: Promote or demote an admin (admin, never yourself)
+      description: The role is read from the database on every request, so the change applies at the next request.
       x-owner: P1
       x-requirement: R01
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties: { role: { type: string, enum: [USER, ADMIN] } }
       responses:
-        '200': { description: 'New role: USER or ADMIN' }
+        '200': { description: The user with the new role, content: *adminUser }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not an admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: CANNOT_CHANGE_SELF, content: *error }
+
+components:
+  schemas:
+    UsersUpdateMeRequest:
+      type: object
+      properties:
+        nickname: { type: string, pattern: '^[A-Za-z0-9_]{3,30}$' }
+        fullName: { type: string, maxLength: 100 }
+        bio: { type: string, maxLength: 500 }
+        city: { type: string, maxLength: 80 }
+        avatarUrl: { type: string, maxLength: 500, description: 'http(s) URL; empty string removes the avatar' }
+    UsersChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, minLength: 1, maxLength: 200 }
+        newPassword: { type: string, minLength: 8, description: '8 characters to 72 bytes in UTF-8' }
+    UsersSummary:
+      type: object
+      required: [id, nickname, avatarUrl]
+      properties:
+        id: { type: string, format: uuid }
+        nickname: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+    UsersPublicProfile:
+      allOf:
+        - $ref: '#/components/schemas/UsersSummary'
+        - type: object
+          required: [bio, city, totalPoints, memberSince]
+          properties:
+            bio: { type: [string, 'null'] }
+            city: { type: [string, 'null'] }
+            totalPoints: { type: integer }
+            memberSince: { type: string, format: date-time }
+            email: { type: string, format: email, description: Only for the user and for admins }
+            fullName: { type: [string, 'null'], description: Only for the user and for admins }
+    UsersPrivateProfile:
+      allOf:
+        - $ref: '#/components/schemas/UsersSummary'
+        - type: object
+          required: [email, fullName, bio, city, role, totalPoints, memberSince]
+          properties:
+            email: { type: string, format: email }
+            fullName: { type: [string, 'null'] }
+            bio: { type: [string, 'null'] }
+            city: { type: [string, 'null'] }
+            role: { type: string, enum: [USER, ADMIN] }
+            totalPoints: { type: integer }
+            memberSince: { type: string, format: date-time }
+    UsersAdminUser:
+      allOf:
+        - $ref: '#/components/schemas/UsersSummary'
+        - type: object
+          required: [email, fullName, role, status, memberSince]
+          properties:
+            email: { type: string, format: email }
+            fullName: { type: [string, 'null'] }
+            role: { type: string, enum: [USER, ADMIN] }
+            status: { type: string, enum: [ACTIVE, SUSPENDED] }
+            memberSince: { type: string, format: date-time }
