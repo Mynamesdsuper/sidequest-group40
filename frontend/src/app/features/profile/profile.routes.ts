@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
-import { PlaceholderPage } from '../../shared/ui/placeholder-page';
+import { MyProfilePage } from './my-profile-page';
+import { PublicProfilePage } from './public-profile-page';
 
-// Routes of the feature (owner P1, R01), lazy-loaded from app.routes.ts.
-// TODO(R01, P1): replace the placeholder with the real pages.
+// Routes of the feature (owner P1, R01), lazy-loaded from app.routes.ts under /profile (behind authGuard).
 export const PROFILE_ROUTES: Routes = [
-  { path: '', component: PlaceholderPage, data: { feature: 'Profile', requirement: 'R01', owner: 'P1' } },
+  { path: '', component: MyProfilePage, title: 'My profile · SideQuest' },
+  { path: ':id', component: PublicProfilePage, title: 'Profile · SideQuest' },
 ];

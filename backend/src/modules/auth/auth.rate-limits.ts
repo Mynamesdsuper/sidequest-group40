@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { AppError } from '../../shared/errors';
 
 // Brute-force protection on login and register (A-02, ADR 0006: express-rate-limit). Counted per client IP,

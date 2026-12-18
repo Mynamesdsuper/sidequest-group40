@@ -112,6 +112,20 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-18 14:57 · R01 · feat(auth, profile, admin): frontend di R01 ed E2E-01 (R01, parte 3) — DONE
+- **Cosa:** frontend completo di R01.
+  - `core/auth`: `AuthService` con token e utente in signal e in `localStorage`, ripristinati al reload; `authInterceptor`, che su un 401 chiude la sessione e porta al login con `returnUrl`; `authGuard` e `adminGuard`.
+  - Pagine: login, registrazione, "il mio profilo" (modifica, cambio password, logout), profilo pubblico, area admin (ricerca, filtro per stato, paginazione, sospendi/riattiva e promuovi/declassa con dialog di conferma).
+  - E2E: implementata la fixture `loginAs` ed è stato aggiunto il test E2E-01.
+- **Perché:** chiude R01 (issue #7). Gli errori del backend compaiono accanto ai campi: `details.fields` viene mappato sui nomi dei controlli. Il `returnUrl` accetta solo percorsi interni all'app, per evitare un open redirect dopo il login. Guard e menu nascondono solo le pagine: il backend ricontrolla sempre il ruolo, e lo verifica anche l'E2E (403 dall'API). Il profilo pubblico sta sotto `/profile`, che lo scaffold protegge con `authGuard`: nell'interfaccia serve quindi il login, mentre l'API resta aperta agli ospiti come da contratto. Corretto anche l'import deprecato di `express-rate-limit` (parte 1).
+- **File:** `frontend/src/app/core/auth/*`, `frontend/src/app/features/{auth,profile,admin}/*`, `e2e/fixtures/auth.ts` (file condiviso: implementato solo il `TODO(R01, P1)` dello scaffold, firma invariata), `e2e/tests/p1-e2e-01-account-lifecycle.spec.ts`, `backend/src/modules/auth/auth.rate-limits.ts`.
+- **Come verificare:**
+  - `cd frontend && npm test` (32 test verdi), `npx ng lint`, `npx ng build`.
+  - `cd e2e && npx playwright test`: 10 verdi, cioè E2E-01 ed E2E-01b su desktop e mobile, più lo smoke test.
+  - `cd backend && npm test`: 153 verdi.
+- **Prossimi passi:** merge in ordine #82 → #84 → questa PR, dopo l'approvazione della contract-change #83. Poi R02.
+- **Commit/PR:** 906b03d · #85 (bozza); parti precedenti #82, #84
+
 ### 2026-12-18 14:46 · R01 · feat(users): profilo, profilo pubblico, funzioni admin e cambio password (R01, parte 2)
 - **Cosa:** backend completo di `users`: `GET/PATCH /me`, `GET /users/{id}` (profilo pubblico), `GET /users` (lista e ricerca admin), `PATCH /users/{id}/status` e `/role`, più l'API pubblica del contratto (`getPublicProfile`, `findByNickname`, `getSummaries`). In `auth`: `PUT /me/password` e la pubblicazione dell'evento `user.registered`, che mancava nella parte 1.
 - **Perché:** A-03 (email e nome completo visibili solo all'utente e agli admin; il mapper DTO copia solo i campi permessi) e A-04. La sospensione e il cambio password fanno +1 a `tokenVersion`, quindi l'utente viene disconnesso subito ovunque (A-02). Un admin non può sospendere o declassare se stesso (409 `CANNOT_CHANGE_SELF`), così la piattaforma non resta senza admin per errore. Il ruolo è ricontrollato anche nel service, non solo nella route (CLAUDE.md §4). Il cambio password sta in `auth` perché hash e token sono lì; per questo `users` espone anche `getPasswordHash` e `updatePasswordHash` (aggiunte alla contract-change #83). I punti totali del profilo vengono da una strategia `PointsReader`, che vale 0 finché R05 (P2) non fornisce la somma del `PointsLedger`. La chiusura delle missioni di un utente sospeso arriverà con R02, tramite l'evento `user.suspended` (contract-change ancora da aprire).
