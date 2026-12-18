@@ -1,0 +1,100 @@
+<app-page-header
+  title="Users"
+  subtitle="Search accounts, suspend or reactivate them, manage the administrators."
+/>
+
+<form class="card cluster filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label for="admin-q"
+    >Search
+    <input id="admin-q" type="search" formControlName="q" placeholder="Nickname or email" maxlength="100" />
+  </label>
+  <label for="admin-status"
+    >Status
+    <select id="admin-status" formControlName="status">
+      <option value="">All</option>
+      <option value="ACTIVE">Active</option>
+      <option value="SUSPENDED">Suspended</option>
+    </select>
+  </label>
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+@if (error()) {
+  <app-error-banner [message]="error()!" [retryable]="true" (retry)="load()" />
+} @else if (loading() && !result()) {
+  <app-loading-spinner label="Loading the users…" />
+} @else if (result(); as r) {
+  @if (r.items.length === 0) {
+    <app-empty-state title="No users found" message="Try another search or status." />
+  } @else {
+    <div class="table-wrap">
+      <table [attr.aria-busy]="loading()">
+        <caption class="visually-hidden">
+          Users, newest first
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Nickname</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of r.items; track user.id) {
+            <tr [attr.data-user]="user.nickname">
+              <td>
+                <a [routerLink]="['/profile', user.id]">{{ user.nickname }}</a>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.role === 'ADMIN' ? 'Admin' : 'Player' }}</td>
+              <td>
+                <span class="badge" [class.suspended]="user.status === 'SUSPENDED'">{{
+                  user.status === 'ACTIVE' ? 'Active' : 'Suspended'
+                }}</span>
+              </td>
+              <td>
+                @if (user.id === me()?.id) {
+                  <span class="text-muted">You</span>
+                } @else {
+                  <div class="cluster">
+                    <button
+                      class="btn"
+                      type="button"
+                      [class.btn-danger]="user.status === 'ACTIVE'"
+                      (click)="toggleStatus(user)"
+                    >
+                      {{ user.status === 'ACTIVE' ? 'Suspend' : 'Reactivate' }}
+                      <span class="visually-hidden">{{ user.nickname }}</span>
+                    </button>
+                    <button class="btn" type="button" (click)="toggleRole(user)">
+                      {{ user.role === 'USER' ? 'Make admin' : 'Remove admin' }}
+                      <span class="visually-hidden">{{ user.nickname }}</span>
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="cluster pager" aria-label="Pages">
+      <button class="btn" type="button" [disabled]="page() <= 1" (click)="goTo(page() - 1)">Previous</button>
+      <span>Page {{ page() }} of {{ lastPage() }} · {{ r.total }} users</span>
+      <button class="btn" type="button" [disabled]="page() >= lastPage()" (click)="goTo(page() + 1)">
+        Next
+      </button>
+    </nav>
+  }
+}
+
+<app-confirm-dialog
+  #confirm
+  [title]="pending()?.title ?? ''"
+  [message]="pending()?.message"
+  [confirmLabel]="pending()?.confirmLabel ?? 'Confirm'"
+  [danger]="pending()?.danger ?? false"
+/>
