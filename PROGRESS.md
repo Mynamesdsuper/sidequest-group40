@@ -122,6 +122,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-18 12:15 · DOC-STATE · DONE: diagrammi di stato di Mission e Participation mergiati in develop
+- **Cosa:** la PR #78 (bozze PlantUML in `docs/uml/participation-state.puml` e PNG in `docs/ingsw/img/`) è stata approvata da P3 e mergiata in `develop` il 13/12; la issue #10 è chiusa.
+- **Perché:** chiude DOC-STATE entro la scadenza del 13/12; P3 inserirà i PNG nel capitolo `02-design/dynamic-diagrams.md` (DOC-ARCH).
+- **File:** nessuno di nuovo (solo questa voce).
+- **Come verificare:** `npm run deps -- --mine P2` mostra DOC-STATE tra i DONE.
+- **Prossimi passi:** DOC-UC01-DRAFT (scadenza 20/12) su questo branch.
+- **Commit/PR:** #78 (`f5ac9f6`).
+
 ### 2026-12-12 21:01 · DOC-STATE · docs(ingsw): PNG dei diagrammi di stato e apertura della PR
 - **Cosa:** aggiunti `mission-state.png` e `participation-state.png` in `docs/ingsw/img/`, esportati dalle bozze in `docs/uml/participation-state.puml`, e aperta la PR verso `develop`.
 - **Perché:** `docs/ingsw/README.md` indica `docs/ingsw/img/` come cartella delle immagini del PDF INGSW; P3 le userà nel capitolo `02-design/dynamic-diagrams.md` (DOC-ARCH). I PNG sono l'export di PlantUML e non un ridisegno in Visual Paradigm: concordato con P3 (Domenico).
