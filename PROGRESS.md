@@ -122,6 +122,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-19 18:49 · DOC-UC01-DRAFT · docs(ingsw): bozza di UC-01 in stile Cockburn e mockup low-fi
+- **Cosa:** scritto il caso d'uso UC-01 "Accept and complete a secret timed mission" (scenario principale di 12 passi, estensioni, garanzie minime e di successo) e 8 wireframe low-fi delle schermate, collegati ai passi.
+- **Perché:** l'Appendice C chiede un caso d'uso Cockburn strutturato, diverso da login e registrazione, con i mockup. UC-01 copre il cuore di R04 e R05. Le regole vengono da A-07…A-15 e A-25; le estensioni corrispondono alle transizioni del diagramma di stato di Participation. Posti liberi e tentativi non sono precondizioni perché possono cambiare mentre l'utente legge: il sistema li controlla all'accettazione. I wireframe sono in PlantUML Salt, così non serve un nuovo strumento. Scelte di interfaccia introdotte qui, da realizzare in R04/R05: conferma prima di accettare e numero di tentativi rimasti dopo una risposta sbagliata.
+- **File:** `docs/ingsw/01-srs/uc-01-accept-and-complete-secret-timed-mission.md`, `docs/ingsw/01-srs/mockups.md`, `docs/ingsw/img/uc01-m*.png`.
+- **Come verificare:** aprire i due file su GitHub; le immagini si rigenerano con `java -jar plantuml.jar -o ../img docs/ingsw/01-srs/mockups.md`.
+- **Prossimi passi:** review di P3; confronto dei campi con le slide del corso; DOC-UC01 sostituirà i wireframe con gli screenshot dell'app.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-18 12:15 · DOC-STATE · DONE: diagrammi di stato di Mission e Participation mergiati in develop
 - **Cosa:** la PR #78 (bozze PlantUML in `docs/uml/participation-state.puml` e PNG in `docs/ingsw/img/`) è stata approvata da P3 e mergiata in `develop` il 13/12; la issue #10 è chiusa.
 - **Perché:** chiude DOC-STATE entro la scadenza del 13/12; P3 inserirà i PNG nel capitolo `02-design/dynamic-diagrams.md` (DOC-ARCH).
