@@ -1,0 +1,143 @@
+<app-page-header title="My profile" subtitle="Your details, your password and your session.">
+  <button class="btn" type="button" (click)="logout()">Log out</button>
+</app-page-header>
+
+@if (loadError()) {
+  <app-error-banner [message]="loadError()!" [retryable]="true" (retry)="load()" />
+} @else if (!profile()) {
+  <app-loading-spinner label="Loading your profile…" />
+} @else {
+  <div class="layout">
+    <section class="card stack" aria-labelledby="summary-title">
+      <h2 id="summary-title" class="visually-hidden">Summary</h2>
+      <div class="cluster">
+        @if (profile()!.avatarUrl) {
+          <img class="avatar" [src]="profile()!.avatarUrl" alt="" />
+        }
+        <div>
+          <p class="nickname">
+            <strong>{{ profile()!.nickname }}</strong>
+          </p>
+          <p class="text-muted">
+            {{ profile()!.role === 'ADMIN' ? 'Administrator' : 'Player' }} · member since
+            {{ profile()!.memberSince | date: 'mediumDate' }}
+          </p>
+        </div>
+      </div>
+      <dl class="facts">
+        <dt>Email</dt>
+        <dd>{{ profile()!.email }}</dd>
+        <dt>Total points</dt>
+        <dd>{{ profile()!.totalPoints }}</dd>
+        <dt>Public page</dt>
+        <dd><a [routerLink]="['/profile', profile()!.id]">How others see you</a></dd>
+      </dl>
+    </section>
+
+    <form
+      class="card stack"
+      [formGroup]="profileForm"
+      (ngSubmit)="saveProfile()"
+      novalidate
+      aria-labelledby="edit-title"
+    >
+      <h2 id="edit-title">Edit profile</h2>
+      <p class="text-muted">Email and full name are visible only to you and to the administrators.</p>
+      @if (profileError()) {
+        <app-error-banner [message]="profileError()!" />
+      }
+      <app-form-field label="Nickname" fieldId="profile-nickname" [error]="profileFieldError('nickname')">
+        <input
+          id="profile-nickname"
+          formControlName="nickname"
+          autocomplete="username"
+          aria-describedby="profile-nickname-error"
+        />
+      </app-form-field>
+      <app-form-field label="Full name" fieldId="profile-fullName" [error]="profileFieldError('fullName')">
+        <input
+          id="profile-fullName"
+          formControlName="fullName"
+          autocomplete="name"
+          aria-describedby="profile-fullName-error"
+        />
+      </app-form-field>
+      <app-form-field label="City" fieldId="profile-city" [error]="profileFieldError('city')">
+        <input
+          id="profile-city"
+          formControlName="city"
+          autocomplete="address-level2"
+          aria-describedby="profile-city-error"
+        />
+      </app-form-field>
+      <app-form-field label="Bio" fieldId="profile-bio" [error]="profileFieldError('bio')">
+        <textarea
+          id="profile-bio"
+          formControlName="bio"
+          rows="3"
+          aria-describedby="profile-bio-error"
+        ></textarea>
+      </app-form-field>
+      <app-form-field
+        label="Avatar URL"
+        fieldId="profile-avatarUrl"
+        hint="A link to an image (https://…). Leave it empty for no avatar."
+        [error]="profileFieldError('avatarUrl')"
+      >
+        <input
+          id="profile-avatarUrl"
+          type="url"
+          formControlName="avatarUrl"
+          aria-describedby="profile-avatarUrl-hint profile-avatarUrl-error"
+        />
+      </app-form-field>
+      <button class="btn btn-primary" type="submit" [disabled]="savingProfile()">
+        {{ savingProfile() ? 'Saving…' : 'Save profile' }}
+      </button>
+    </form>
+
+    <form
+      class="card stack"
+      [formGroup]="passwordForm"
+      (ngSubmit)="changePassword()"
+      novalidate
+      aria-labelledby="password-title"
+    >
+      <h2 id="password-title">Change password</h2>
+      <p class="text-muted">You will be logged out on every device and log in again with the new password.</p>
+      @if (passwordError()) {
+        <app-error-banner [message]="passwordError()!" />
+      }
+      <app-form-field
+        label="Current password"
+        fieldId="password-current"
+        [error]="passwordFieldError('currentPassword')"
+      >
+        <input
+          id="password-current"
+          type="password"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+          aria-describedby="password-current-error"
+        />
+      </app-form-field>
+      <app-form-field
+        label="New password"
+        fieldId="password-new"
+        hint="At least 8 characters."
+        [error]="passwordFieldError('newPassword')"
+      >
+        <input
+          id="password-new"
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          aria-describedby="password-new-hint password-new-error"
+        />
+      </app-form-field>
+      <button class="btn" type="submit" [disabled]="savingPassword()">
+        {{ savingPassword() ? 'Changing…' : 'Change password' }}
+      </button>
+    </form>
+  </div>
+}
