@@ -128,7 +128,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `docs/ingsw/01-srs/uc-01-accept-and-complete-secret-timed-mission.md`, `docs/ingsw/01-srs/mockups.md`, `docs/ingsw/img/uc01-m*.png`.
 - **Come verificare:** aprire i due file su GitHub; le immagini si rigenerano con `java -jar plantuml.jar -o ../img docs/ingsw/01-srs/mockups.md`.
 - **Prossimi passi:** review di P3; confronto dei campi con le slide del corso; DOC-UC01 sostituirà i wireframe con gli screenshot dell'app.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `ca11988`, #87.
 
 ### 2026-12-18 12:15 · DOC-STATE · DONE: diagrammi di stato di Mission e Participation mergiati in develop
 - **Cosa:** la PR #78 (bozze PlantUML in `docs/uml/participation-state.puml` e PNG in `docs/ingsw/img/`) è stata approvata da P3 e mergiata in `develop` il 13/12; la issue #10 è chiusa.
