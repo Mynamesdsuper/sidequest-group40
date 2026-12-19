@@ -1,8 +1,118 @@
 # OpenAPI fragment of the `users` module, merged at boot into /api/docs (shared/openapi/merge.ts).
-# Every path: x-owner, x-requirement, x-status (planned -> done). Paths are filled in S0-API.
+# Every path: x-owner, x-requirement, x-status (planned -> done). Surface frozen by S0-API
+# (docs/design/module-contracts.md, "users"); request and response schemas are added by R01.
 x-module: users
 x-owner: P1
 tags:
   - name: Users
     description: Own profile, public profile (A-03) and admin user management (A-04).
-paths: {}
+
+x-templates:
+  id: &id { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  auth: &auth [{ bearerAuth: [] }]
+  error: &error { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+paths:
+  /me:
+    get:
+      tags: [Users]
+      summary: Own private profile (also email and full name, A-03)
+      x-owner: P1
+      x-requirement: R01
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: Private profile }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Users]
+      summary: Edit the own profile (nickname, full name, bio, city, avatar URL)
+      x-owner: P1
+      x-requirement: R01
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: Profile updated }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: NICKNAME_TAKEN, content: *error }
+
+  /me/password:
+    put:
+      tags: [Users]
+      summary: Change the own password; logs out every session (increments tokenVersion, A-02)
+      x-owner: P1
+      x-requirement: R01
+      x-status: planned
+      security: *auth
+      responses:
+        '204': { description: Password changed }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { description: INVALID_CREDENTIALS (wrong old password) or not logged in, content: *error }
+
+  /users:
+    get:
+      tags: [Users]
+      summary: List and search users (admin)
+      x-owner: P1
+      x-requirement: R01
+      x-status: planned
+      security: *auth
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Part of the nickname or email }
+        - { name: status, in: query, schema: { type: string, enum: [ACTIVE, SUSPENDED] } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: Page of users }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not an admin, content: *error }
+
+  /users/{id}:
+    parameters: [*id]
+    get:
+      tags: [Users]
+      summary: Public profile (nickname, avatar, bio, city, total points; A-03)
+      x-owner: P1
+      x-requirement: R01
+      x-status: planned
+      responses:
+        '200': { description: Public profile }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /users/{id}/status:
+    parameters: [*id]
+    patch:
+      tags: [Users]
+      summary: Suspend or reactivate a user (admin, never yourself)
+      description: >-
+        Suspension increments the user's tokenVersion (logged out at once) and publishes the domain event
+        user.suspended, on which `missions` closes the user's PUBLISHED missions (A-04; contract-change pending).
+      x-owner: P1
+      x-requirement: R01
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: 'New status: ACTIVE or SUSPENDED' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not an admin, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: CANNOT_CHANGE_SELF, content: *error }
+
+  /users/{id}/role:
+    parameters: [*id]
+    patch:
+      tags: [Users]
+      summary: Promote or demote an admin (admin, never yourself)
+      x-owner: P1
+      x-requirement: R01
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: 'New role: USER or ADMIN' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not an admin, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: CANNOT_CHANGE_SELF, content: *error }
