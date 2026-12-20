@@ -282,6 +282,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-20 02:59 · COORD · chore: barra di avanzamento nel README
+- **Cosa:** nuovo script `npm run progress` (`scripts/progress.mjs`) che riscrive nel README, tra i marker `<!-- progress:start -->` e `<!-- progress:end -->`, le barre di avanzamento: task del piano chiusi (13/50, 26%), requisiti R01–R12 (1/14, 7%) e task per persona. Self-check con `node:test` in `scripts/progress.test.mjs`.
+- **Perché:** chi apre il repository vede subito a che punto siamo senza lanciare `npm run deps -- --all`. I numeri vengono dalle stesse fonti di `deps` (piano in `tasks.json` + issue `task:<ID>` chiuse = DONE), quindi non si possono scrivere a mano sbagliati. La percentuale conta i task e non i giorni: pesata sulla durata pianificata sarebbe il 17%, perché i task chiusi finora sono soprattutto quelli brevi di setup.
+- **File:** `scripts/progress.mjs`, `scripts/progress.test.mjs`, `package.json`, `README.md`.
+- **Come verificare:** `node --test scripts/progress.test.mjs` (3 test verdi); `npm run progress` aggiorna il blocco nel README.
+- **Prossimi passi:** il coordinatore rilancia `npm run progress` a ogni task chiuso o milestone (la CI non può pushare su `develop`, quindi non è automatico).
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-20 01:46 · DOC-ARCH-DRAFT · DONE: bozze di architettura, tecnologie e diagramma ER su `develop`
 - **Cosa:** la PR #77 è stata mergiata con squash su `develop` il 18/12 (`0eb4aa3`) dopo l'approvazione di Vincenzo; la issue #9 si è chiusa con `Closes #9`. Entrano `docs/ingsw/02-design/architecture.md` (stile, moduli, strati, comunicazione tra moduli, aspetti trasversali, deployment), `docs/ingsw/02-design/technologies-and-communication.md` (tecnologie, REST, Socket.IO, ordine e riconnessione di R12) e `docs/uml/er.puml` (16 tabelle).
 - **Perché:** sono la base del capitolo di progettazione del documento INGSW e sbloccano DOC-DESIGN-DRAFT. Vincenzo ha lasciato quattro note non bloccanti da riprendere in DOC-ARCH: l'handshake Socket.IO deve controllare anche `tokenVersion` e lo stato dell'utente (proposta `auth.authenticate(token)`, contract-change da decidere con Matteo); usare sul socket gli stessi codici del REST (`UNAUTHORIZED` e `INVALID_TOKEN`); descrivere il Repository come classi sopra i modelli Sequelize (`UserRepository` in `users`); la riga di `auth` deve dire che passa dalle funzioni account di `users` (#83) e non tocca la tabella.
