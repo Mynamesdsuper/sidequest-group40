@@ -282,6 +282,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-20 02:23 · R10 · contract-change #89: transizioni degli inviti di team
+- **Cosa:** aperta la contract-change #89 per aggiungere alla tabella "State transitions" di `docs/design/data-model.md` due transizioni degli inviti di team: `ACCEPTED → PENDING` (nuovo invito a un ex membro) e `PENDING → REVOKED` quando la squadra si scioglie. Collegata alla #88 con un commento.
+- **Perché:** con `UNIQUE (teamId, inviteeId)` (TI1) un ex membro ha ancora la sua riga in `ACCEPTED`; la tabella congelata permette la riapertura solo da `DECLINED`/`REVOKED`, quindi senza la modifica non potrebbe rientrare, contro TM1. La revoca allo scioglimento era una decisione del piano sulla #14 ma mancava nella tabella. Cambia solo la documentazione, non schema, API o eventi; tocca solo P3.
+- **File:** nessuno nel repo (issue #89); dopo l'accordo, PR `docs(design)` su `data-model.md`.
+- **Come verificare:** `gh issue view 89`; il comportamento è già coperto dai test di integrazione della #88 (reinvito dopo la rimozione, scioglimento).
+- **Prossimi passi:** accordo di Vincenzo e Matteo, poi la PR di documentazione con `Closes #89`.
+- **Commit/PR:** #89, #88.
+
 ### 2026-12-20 02:01 · R10 · feat(teams): pagine delle squadre, E2E-09 e documentazione
 - **Cosa:** frontend `features/teams`: `TeamsApi` (le 13 chiamate REST), pagina "Teams" (`/teams`: le mie squadre con ruolo e numero di membri, creazione, inviti ricevuti con accetta/rifiuta) e pagina della squadra (`/teams/:id`: membri e ruoli, esci; per l'admin invita per nickname, inviti pendenti con revoca, rimuovi, rendi admin, rinomina), con stati di caricamento, vuoto ed errore e `ConfirmDialog` per le azioni irreversibili. Spec E2E-09 `e2e/tests/p3-e2e-09-teams.spec.ts`: alice crea la squadra, invita dave ed erin, entrambi accettano, erin esce, alice passa il ruolo di admin a dave. Riga R10 nella tracciabilità (`docs/ingsw/05-traceability/P3.md`, file creato ora) e stato `done` nella tabella del README.
 - **Perché:** completa la Definition of Done di R10. Gli errori dei form (nome già usato, nickname inesistente, squadra piena, invito già pendente) sono mostrati accanto al campo con messaggi chiari, gli altri dal toast dell'interceptor. La pagina di una squadra di cui non si è membri mostra "Team not found", coerente con il 404 del backend (A-16). L'E2E usa tre contesti del browser (un utente ciascuno) e un nome di squadra unico per run e per progetto, perché desktop e mobile condividono lo stesso database.
