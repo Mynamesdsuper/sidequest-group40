@@ -282,6 +282,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-20 01:56 · R10 · feat(teams): backend di squadre, membri e inviti di squadra
+- **Cosa:** modulo `teams` lato backend: migrazione `202612200150-teams-create-teams` (`Teams`, `TeamMemberships`, `TeamInvitations` come da data model congelato), classi di dominio `TeamName`, `TeamRoster`, `TeamInvitationState`, `TeamRepository`, `TeamService` e `TeamInvitationService`, controller e le 13 rotte R10 con `validate()`, binding di `TeamMembershipPort` (`isMember`, `isAdmin`, `membersOf`, `teamsOf`), seed `04-teams` (Night Owls: alice admin, bob; Map Makers: carol admin, dave; un invito PENDING a erin), frammento OpenAPI con `x-status: done` e schemi, README del modulo.
+- **Perché:** R10 e A-19: massimo 6 membri, un solo TEAM_ADMIN attivo, l'admin trasferisce il ruolo prima di uscire, l'ultimo membro scioglie la squadra (la riga resta per le partecipazioni di R11, il nome torna libero, gli inviti pendenti diventano REVOKED). Autorizzazione nei service: chi non è membro riceve 404 (A-16), un membro non admin 403. Concorrenza: ogni modifica blocca prima la riga `Team` (`SELECT … FOR UPDATE`) e poi l'invito, sempre in quest'ordine per evitare deadlock; le risposte agli inviti sono `UPDATE … WHERE status = 'PENDING'` (I1). Gli eventi (`team.invitation.created/responded`, `team.member.joined/left`) partono solo dopo il commit; le notifiche le produce `notifications` (R06A, P2). I nickname arrivano dall'API pubblica di `users`, mai dalla tabella. Scelta da segnalare: un invito ACCEPTED viene riaperto come PENDING quando l'ex membro viene invitato di nuovo (TM1 + TI1), transizione che la tabella "State transitions" di `data-model.md` non elenca: serve una piccola contract-change sul documento.
+- **File:** `backend/src/modules/teams/`, `backend/src/db/migrations/202612200150-teams-create-teams.ts`, `backend/src/db/seeds/04-teams.ts`, `backend/tests/unit/teams-domain.test.ts`, `backend/tests/integration/teams.test.ts`.
+- **Come verificare:** `cd backend && npm test` (183 test verdi, 30 nuovi: valori limite di A-19, due accept concorrenti per l'ultimo posto con un 200 e un 409 `TEAM_FULL`, casi negativi di autorizzazione 404/403); `npm run lint`, `npm run typecheck`.
+- **Prossimi passi:** frontend `features/teams` (le mie squadre, dettaglio, inviti ricevuti), E2E-09, riga di tracciabilità, tabella del README; contract-change per la transizione ACCEPTED → PENDING.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-13 17:28 · DOC-SONAR · contract-change #80 per i 3 problemi della prima analisi di `develop`
 - **Cosa:** aperta la issue #80 (`type:contract-change`) con la proposta di correzione dei tre problemi SonarCloud nei file condivisi: S9383 in `backend/src/server.ts` (lasciare che `io.close()` chiuda anche `httpServer` e gestire la sua Promise con `.catch`/`.finally` prima di `closeDb()`), S8786 in `backend/src/shared/validation/validator.ts` (regex `EMAIL` senza ambiguità `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`), S2187 in `backend/tests/unit/module-boundaries.test.ts` (falso positivo da segnare su SonarCloud, nessuna modifica al codice).
 - **Perché:** i file sono condivisi (CODEOWNERS: tutti e tre), quindi serve l'accordo di tutti prima della PR. Correggerli ora costa meno che al freeze e lascia a DOC-SONAR (#40) un report pulito. Nel sorgente di socket.io 4.8.4 `io.close()` è `async` e chiude già il server HTTP: oggi `shutdown()` lo chiude due volte e lascia la Promise senza gestione, quindi un errore dentro `io.close()` sarebbe un rifiuto non gestito e il DB potrebbe non chiudersi. La regex attuale è ambigua perché `[^\s@]+` accetta anche il punto; il limite di 254 caratteri la rende innocua in pratica, ma la nuova è lineare e rifiuta solo domini con etichette vuote (`a@b..c`, `a@.b.c`, `a@b.c.`). `RuleTester.run` crea da solo i blocchi `describe`/`it` di Jest, per questo Sonar non vede test nel file.
@@ -306,6 +314,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `gh run list --branch develop --workflow sonar`; https://sonarcloud.io/summary/overall?id=Mynamesdsuper_sidequest-group40&branch=develop ; `npm run deps -- SONAR-SETUP` → DONE.
 - **Prossimi passi:** controllo `sonarcloud` verde su #77 e #78; i tre problemi in una contract-change prima di DOC-SONAR.
 - **Commit/PR:** #76 (`455afd3`); questa voce nella PR #77.
+
+### 2026-12-01 13:54 · R10 · piano pubblicato nella #14
+- **Cosa:** pubblicato nella issue #14 il piano di implementazione di R10, preparato mentre il task era bloccato da R01: migrazione, classi di dominio (`TeamRoster`, stato degli inviti, nome), service con autorizzazione e lock, rotte, binding di `TeamMembershipPort`, test (unitari, integrazione con accept concorrenti, E2E-09), seed e documentazione; più tre decisioni dentro A-19 (squadra sciolta = 404, inviti pendenti di una squadra sciolta diventano REVOKED, un membro rimosso può essere reinvitato).
+- **Perché:** sfruttare l'attesa di R01 e partire subito appena sbloccato; il piano rende le scelte revisionabili prima del codice.
+- **File:** nessuno nel repository; commento nella #14.
+- **Come verificare:** `gh issue view 14 --comments`.
+- **Prossimi passi:** implementazione dopo il merge di R01.
+- **Commit/PR:** registrata nel primo commit del branch di R10.
 
 ### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
 - **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.
