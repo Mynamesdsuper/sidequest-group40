@@ -208,6 +208,22 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-20 19:36 · R06A · feat(notifications): tabella e modello Notifications
+- **Cosa:** creata la migrazione della tabella `Notifications` (7 colonne, `CHECK` sugli 11 tipi, due indici) e il modello Sequelize `Notification`.
+- **Perché:** è la base di R06A: le notifiche vanno salvate per poterle consultare dopo (A-15). Il `CHECK` rifiuta i tipi non previsti dal contratto; l'indice parziale sulle non lette rende veloce il conteggio della campanella. Tutto in una transazione, così non resta una tabella a metà.
+- **File:** `backend/src/db/migrations/202612201000-notifications-create-notifications.ts`, `backend/src/modules/notifications/models/notification.model.ts`.
+- **Come verificare:** `docker compose up -d db`, poi in `backend` `npm run db:migrate` e `npm run typecheck`.
+- **Prossimi passi:** registrare il modello in `models/index.ts`, dati demo e test dei vincoli; poi le API REST.
+- **Commit/PR:** da aggiungere.
+
+### 2026-12-20 19:35 · DOC-UC01-DRAFT · DONE: bozza di UC-01 e mockup mergiati in develop
+- **Cosa:** la PR #87 (caso d'uso UC-01 e 8 wireframe) è stata approvata e mergiata in `develop`.
+- **Perché:** chiude DOC-UC01-DRAFT entro la scadenza del 20/12.
+- **File:** nessuno di nuovo (solo questa voce).
+- **Come verificare:** `npm run deps -- --mine P2` mostra DOC-UC01-DRAFT tra i DONE.
+- **Prossimi passi:** DOC-UC01 sostituirà i wireframe con gli screenshot dell'app.
+- **Commit/PR:** #87 (`717a68d`).
+
 ### 2026-12-19 18:49 · DOC-UC01-DRAFT · docs(ingsw): bozza di UC-01 in stile Cockburn e mockup low-fi
 - **Cosa:** scritto il caso d'uso UC-01 "Accept and complete a secret timed mission" (scenario principale di 12 passi, estensioni, garanzie minime e di successo) e 8 wireframe low-fi delle schermate, collegati ai passi.
 - **Perché:** l'Appendice C chiede un caso d'uso Cockburn strutturato, diverso da login e registrazione, con i mockup. UC-01 copre il cuore di R04 e R05. Le regole vengono da A-07…A-15 e A-25; le estensioni corrispondono alle transizioni del diagramma di stato di Participation. Posti liberi e tentativi non sono precondizioni perché possono cambiare mentre l'utente legge: il sistema li controlla all'accettazione. I wireframe sono in PlantUML Salt, così non serve un nuovo strumento. Scelte di interfaccia introdotte qui, da realizzare in R04/R05: conferma prima di accettare e numero di tentativi rimasti dopo una risposta sbagliata.
