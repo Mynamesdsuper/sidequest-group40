@@ -304,7 +304,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `scripts/progress.mjs`, `README.md`, `CLAUDE.md`, `.claude/skills/session-start/SKILL.md`; su GitHub le issue #95, #12, #15, #16.
 - **Come verificare:** `npm run progress -- --print` non modifica file (`git status` pulito); `node --test scripts/progress.test.mjs` → 3 test verdi; `npm run deps -- R02-BE` → READY; `npm run deps -- R04` → bloccato da R02-BE e R06A.
 - **Prossimi passi:** la cartella `.claude/` va tolta nel CLEANUP (#48) insieme a `CLAUDE.md`; controllo del 22/12 e nuove date di R04, R07 e successivi.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `8a662dd`, PR #96.
 
 ### 2026-12-20 18:48 · COORD · chore(plan): R02 diviso in backend (R02-BE) e frontend (R02)
 - **Cosa:** nel piano R02 diventa due task di Vincenzo: **R02-BE** (modello `Missions`, ciclo di vita, API REST, seed; 22/12 → 28/12) e **R02** (pagine delle missioni, mappa, E2E-02; 22/12 → 01/01, chiude il requisito). R04 e R07 ora sono bloccati solo da R02-BE; R03 e FREEZE restano bloccati da R02. Entrambi passano da M3 a M4. Aggiornati `tasks.json`, `task-details.json`, `PLAN.md` (tabella requisiti, grafo, Gantt, milestone, lista P1), le tre guide e i PDF rigenerati.
