@@ -287,8 +287,8 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Perché:** completa la Definition of Done di R10. Gli errori dei form (nome già usato, nickname inesistente, squadra piena, invito già pendente) sono mostrati accanto al campo con messaggi chiari, gli altri dal toast dell'interceptor. La pagina di una squadra di cui non si è membri mostra "Team not found", coerente con il 404 del backend (A-16). L'E2E usa tre contesti del browser (un utente ciascuno) e un nome di squadra unico per run e per progetto, perché desktop e mobile condividono lo stesso database.
 - **File:** `frontend/src/app/features/teams/`, `e2e/tests/p3-e2e-09-teams.spec.ts`, `docs/ingsw/05-traceability/P3.md`, `README.md`.
 - **Come verificare:** `cd frontend && npm run lint && npm test -- --watch=false && npx ng build`; `cd e2e && npx playwright test` (12 test verdi, E2E-09 su desktop 1280 px e mobile 390 px).
-- **Prossimi passi:** PR verso `develop` con `Closes #14`, review di Vincenzo; contract-change per la transizione ACCEPTED → PENDING in `data-model.md`.
-- **Commit/PR:** da aggiungere.
+- **Prossimi passi:** review di Vincenzo sulla #88; contract-change per la transizione ACCEPTED → PENDING in `data-model.md`.
+- **Commit/PR:** `3c51fe5`, #88.
 
 ### 2026-12-20 01:56 · R10 · feat(teams): backend di squadre, membri e inviti di squadra
 - **Cosa:** modulo `teams` lato backend: migrazione `202612200150-teams-create-teams` (`Teams`, `TeamMemberships`, `TeamInvitations` come da data model congelato), classi di dominio `TeamName`, `TeamRoster`, `TeamInvitationState`, `TeamRepository`, `TeamService` e `TeamInvitationService`, controller e le 13 rotte R10 con `validate()`, binding di `TeamMembershipPort` (`isMember`, `isAdmin`, `membersOf`, `teamsOf`), seed `04-teams` (Night Owls: alice admin, bob; Map Makers: carol admin, dave; un invito PENDING a erin), frammento OpenAPI con `x-status: done` e schemi, README del modulo.
@@ -296,7 +296,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/modules/teams/`, `backend/src/db/migrations/202612200150-teams-create-teams.ts`, `backend/src/db/seeds/04-teams.ts`, `backend/tests/unit/teams-domain.test.ts`, `backend/tests/integration/teams.test.ts`.
 - **Come verificare:** `cd backend && npm test` (183 test verdi, 30 nuovi: valori limite di A-19, due accept concorrenti per l'ultimo posto con un 200 e un 409 `TEAM_FULL`, casi negativi di autorizzazione 404/403); `npm run lint`, `npm run typecheck`.
 - **Prossimi passi:** frontend `features/teams` (le mie squadre, dettaglio, inviti ricevuti), E2E-09, riga di tracciabilità, tabella del README; contract-change per la transizione ACCEPTED → PENDING.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `fc0f78d`, #88.
 
 ### 2026-12-13 17:28 · DOC-SONAR · contract-change #80 per i 3 problemi della prima analisi di `develop`
 - **Cosa:** aperta la issue #80 (`type:contract-change`) con la proposta di correzione dei tre problemi SonarCloud nei file condivisi: S9383 in `backend/src/server.ts` (lasciare che `io.close()` chiuda anche `httpServer` e gestire la sua Promise con `.catch`/`.finally` prima di `closeDb()`), S8786 in `backend/src/shared/validation/validator.ts` (regex `EMAIL` senza ambiguità `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`), S2187 in `backend/tests/unit/module-boundaries.test.ts` (falso positivo da segnare su SonarCloud, nessuna modifica al codice).
