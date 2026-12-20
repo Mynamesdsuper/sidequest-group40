@@ -288,7 +288,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `scripts/progress.mjs`, `scripts/progress.test.mjs`, `package.json`, `README.md`.
 - **Come verificare:** `node --test scripts/progress.test.mjs` (3 test verdi); `npm run progress` aggiorna il blocco nel README.
 - **Prossimi passi:** il coordinatore rilancia `npm run progress` a ogni task chiuso o milestone (la CI non può pushare su `develop`, quindi non è automatico).
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `2d503d2`, PR #93 (revisori Vincenzo e Matteo).
 
 ### 2026-12-20 01:46 · DOC-ARCH-DRAFT · DONE: bozze di architettura, tecnologie e diagramma ER su `develop`
 - **Cosa:** la PR #77 è stata mergiata con squash su `develop` il 18/12 (`0eb4aa3`) dopo l'approvazione di Vincenzo; la issue #9 si è chiusa con `Closes #9`. Entrano `docs/ingsw/02-design/architecture.md` (stile, moduli, strati, comunicazione tra moduli, aspetti trasversali, deployment), `docs/ingsw/02-design/technologies-and-communication.md` (tecnologie, REST, Socket.IO, ordine e riconnessione di R12) e `docs/uml/er.puml` (16 tabelle).
