@@ -282,6 +282,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-20 02:56 · COORD · directive #91 (P1, R02) e #92 (P2, R06A)
+- **Cosa:** create due directive con priorità alta e scadenza 22/12: #91 a Vincenzo (avviare R02, review di #88, #89 e #90, PR `docs(design)` per la #83) e #92 a Matteo (avviare R06A, merge della #87, nuova approvazione della #81, risposta su #80 e #89). Sollecitati anche con commenti su #88, #89, #81 e #80.
+- **Perché:** R06A doveva chiudersi il 16/12 e R02 scade il 20/12, ma nessuno dei due ha un branch. Sono sul percorso critico: bloccano R04 e R07, e a cascata R08 e R11 (miei, dal 04/01 e dal 18/01).
+- **File:** `PROGRESS.md` (questa voce); su GitHub le issue #91 e #92.
+- **Come verificare:** `npm run directive -- --list`.
+- **Prossimi passi:** controllare risposte e branch il 22/12; se R02 o R06A non partono, ripianificare R08 e R11 con il team.
+- **Commit/PR:** questa voce nella #90.
+
 ### 2026-12-20 02:45 · DOC-DESIGN-DRAFT · docs(ingsw): bozze di diagramma dei componenti, diagrammi delle classi e capitolo sulla persistenza
 - **Cosa:** `docs/uml/components.puml` (diagramma UML dei componenti: SPA, gateway, 8 moduli con i port forniti e usati, core condiviso, DB). `docs/uml/domain-class.puml` con due diagrammi: modello di dominio (16 entità, associazioni con molteplicità, enumerazioni) e classi di design dei moduli già fatti (`auth`, `users`, `teams` della #88) con port, Repository, adapter ed EventBus, più le classi pianificate `TimerPolicy` e `TeamProgressReducer`. Nuovi capitoli `docs/ingsw/02-design/class-diagram.md` e `persistence.md`. In `architecture.md` applicate le note 3 e 4 di Vincenzo sulla #77 (Repository come classi sopra i modelli; `auth` non tocca `Users`); le note 1 e 2 (verifica completa del token nell'handshake Socket.IO, codici d'errore del socket) sono registrate tra i punti di DOC-ARCH, perché dipendono dalla contract-change #83 e dal contratto degli eventi di P2.
 - **Perché:** l'Appendice C chiede il diagramma delle classi di design e il modello di persistenza con entità, vincoli e relazioni. Il capitolo sulla persistenza spiega il *perché* (PostgreSQL, Repository, migrazioni, regole sia nel DB sia nel codice, tre tecniche di concorrenza dell'ADR 0005) e rimanda a `data-model.md` per le colonne, così non si duplicano. I pattern sono chiamati come nel corso (ADR 0006): Strategy, Dependency Injection, Adapter, Observer, Repository, Singleton.
