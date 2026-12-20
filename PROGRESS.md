@@ -112,6 +112,92 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-18 14:57 · R01 · feat(auth, profile, admin): frontend di R01 ed E2E-01 (R01, parte 3) — DONE
+- **Cosa:** frontend completo di R01.
+  - `core/auth`: `AuthService` con token e utente in signal e in `localStorage`, ripristinati al reload; `authInterceptor`, che su un 401 chiude la sessione e porta al login con `returnUrl`; `authGuard` e `adminGuard`.
+  - Pagine: login, registrazione, "il mio profilo" (modifica, cambio password, logout), profilo pubblico, area admin (ricerca, filtro per stato, paginazione, sospendi/riattiva e promuovi/declassa con dialog di conferma).
+  - E2E: implementata la fixture `loginAs` ed è stato aggiunto il test E2E-01.
+- **Perché:** chiude R01 (issue #7). Gli errori del backend compaiono accanto ai campi: `details.fields` viene mappato sui nomi dei controlli. Il `returnUrl` accetta solo percorsi interni all'app, per evitare un open redirect dopo il login. Guard e menu nascondono solo le pagine: il backend ricontrolla sempre il ruolo, e lo verifica anche l'E2E (403 dall'API). Il profilo pubblico sta sotto `/profile`, che lo scaffold protegge con `authGuard`: nell'interfaccia serve quindi il login, mentre l'API resta aperta agli ospiti come da contratto. Corretto anche l'import deprecato di `express-rate-limit` (parte 1).
+- **File:** `frontend/src/app/core/auth/*`, `frontend/src/app/features/{auth,profile,admin}/*`, `e2e/fixtures/auth.ts` (file condiviso: implementato solo il `TODO(R01, P1)` dello scaffold, firma invariata), `e2e/tests/p1-e2e-01-account-lifecycle.spec.ts`, `backend/src/modules/auth/auth.rate-limits.ts`.
+- **Come verificare:**
+  - `cd frontend && npm test` (32 test verdi), `npx ng lint`, `npx ng build`.
+  - `cd e2e && npx playwright test`: 10 verdi, cioè E2E-01 ed E2E-01b su desktop e mobile, più lo smoke test.
+  - `cd backend && npm test`: 153 verdi.
+- **Prossimi passi:** merge in ordine #82 → #84 → questa PR, dopo l'approvazione della contract-change #83. Poi R02.
+- **Commit/PR:** 906b03d · #85 (bozza); parti precedenti #82, #84
+
+### 2026-12-18 14:46 · R01 · feat(users): profilo, profilo pubblico, funzioni admin e cambio password (R01, parte 2)
+- **Cosa:** backend completo di `users`: `GET/PATCH /me`, `GET /users/{id}` (profilo pubblico), `GET /users` (lista e ricerca admin), `PATCH /users/{id}/status` e `/role`, più l'API pubblica del contratto (`getPublicProfile`, `findByNickname`, `getSummaries`). In `auth`: `PUT /me/password` e la pubblicazione dell'evento `user.registered`, che mancava nella parte 1.
+- **Perché:** A-03 (email e nome completo visibili solo all'utente e agli admin; il mapper DTO copia solo i campi permessi) e A-04. La sospensione e il cambio password fanno +1 a `tokenVersion`, quindi l'utente viene disconnesso subito ovunque (A-02). Un admin non può sospendere o declassare se stesso (409 `CANNOT_CHANGE_SELF`), così la piattaforma non resta senza admin per errore. Il ruolo è ricontrollato anche nel service, non solo nella route (CLAUDE.md §4). Il cambio password sta in `auth` perché hash e token sono lì; per questo `users` espone anche `getPasswordHash` e `updatePasswordHash` (aggiunte alla contract-change #83). I punti totali del profilo vengono da una strategia `PointsReader`, che vale 0 finché R05 (P2) non fornisce la somma del `PointsLedger`. La chiusura delle missioni di un utente sospeso arriverà con R02, tramite l'evento `user.suspended` (contract-change ancora da aprire).
+- **File:** `backend/src/modules/users/{index.ts,users.routes.ts,users.controller.ts,users.openapi.yaml,README.md}`, `users/domain/profile-policy.ts`, `users/dto/user.dto.ts`, `users/services/{user.service.ts,user.repository.ts}`, `backend/src/modules/auth/{auth.routes.ts,auth.controller.ts,index.ts,README.md}`, `auth/dto/auth.dto.ts`, `auth/services/auth.service.ts`, `backend/tests/unit/users-domain.test.ts`, `backend/tests/integration/users.test.ts`.
+- **Come verificare:** `cd backend && npm test`: 153 test verdi, di cui 46 nuovi (unitari di `ProfilePolicy`; di integrazione per ogni endpoint, con i casi 401, 403, 404 e 409 e i campi `role` e `status` inviati dal client e ignorati). Poi `npm run dev` e `http://localhost:3000/api/docs`: tutti i 10 path di R01 risultano `done`.
+- **Prossimi passi:** parte 3 (frontend, fixture `loginAs`, E2E-01, "Closes #7") entro il 30/12; merge delle parti 1 e 2 dopo l'approvazione della #83.
+- **Commit/PR:** d8027b1 · #84 (bozza)
+
+### 2026-12-18 14:31 · R01 · chore: contract-change #83, risposta alla direttiva #79, review della #77
+- **Cosa:** pubblicata la contract-change #83 (funzioni account di `users` usate da `auth`). Risposto alla direttiva #79 con lo stato reale di R01 e il piano in tre PR (parte 2 entro il 22/12, parte 3 entro il 30/12), poi chiusa. Approvata la PR #77 (DOC-ARCH-DRAFT) con quattro note non bloccanti. D'accordo sulla contract-change #80, dopo aver verificato che la nuova regex email accetta tutte le email dei test di R01.
+- **Perché:** l'API pubblica congelata di `users` non permetteva ad `auth` di creare account o di gestire `tokenVersion`; senza la #83 la PR #82 non può essere mergiata. La #79 chiedeva lo stato, una nuova data e la review della #77. Nella review ho segnalato che il controllo del token su Socket.IO deve verificare anche `tokenVersion`: per farlo, propongo che `auth` esponga `authenticate(token)`.
+- **File:** nessuno (solo GitHub).
+- **Come verificare:** issue #83, commenti su #79 e #80, review su #77.
+- **Prossimi passi:** attendere l'approvazione della #83 e la review di Matteo sulla #82.
+- **Commit/PR:** #83 · #79 · #77
+
+### 2026-12-18 14:24 · R01 · docs(auth, users, missions): frammenti OpenAPI e README dei moduli
+- **Cosa:** compilati i tre frammenti OpenAPI di P1, che erano vuoti: `auth` completo con schemi di richiesta e risposta (`x-status: done`), `users` (7 path) e `missions` (13 path) come `planned`. In testa a `missions` le due regole concordate nella #61: 404 prima di 403 e posizione approssimata delle SECRET_TIMED in lista e sulla mappa. Aggiornati i README di `auth` (con esempi d'uso dei middleware per P2 e P3) e `users`.
+- **Perché:** azione del kickoff del 23/11 (scadenza 29/11, in ritardo); il bando chiede API documentate. I 23 path corrispondono uno a uno alle tabelle congelate di `module-contracts.md`.
+- **File:** `backend/src/modules/{auth,users,missions}/*.openapi.yaml`, `backend/src/modules/{auth,users}/README.md`.
+- **Come verificare:** `npm test` (il test "API docs" valida il documento unito come OpenAPI 3.1); `npm run dev` e poi `http://localhost:3000/api/docs`.
+- **Prossimi passi:** PR in bozza del primo blocco di R01.
+- **Commit/PR:** 1550d12 · #82 (bozza)
+
+### 2026-12-18 14:20 · R01 · feat(auth): middleware requireAuth, optionalAuth, requireRole e logout lato server
+- **Cosa:** classe `Authenticator` con i tre middleware del contratto (decisione 6 di S0-API), esportati da `auth/index.ts`; mettono `{ id, role }` in `res.locals.viewer`. Un token è accettato solo se firma e scadenza sono valide, l'utente è ACTIVE e il `tv` del token è uguale al `tokenVersion` nel database; il ruolo viene letto dal database. `POST /api/v1/auth/logout` incrementa `tokenVersion` (204).
+- **Perché:** A-02 chiede un logout vero lato server senza tabella delle sessioni: con il `tokenVersion` tutti i token precedenti smettono di valere, su ogni dispositivo. Leggere il ruolo dal database fa perdere subito i permessi a un admin declassato. Sono i middleware che P2 e P3 aspettano per R06A e R10.
+- **File:** `backend/src/modules/auth/services/authenticator.ts`, `auth/index.ts`, `auth.routes.ts`, `auth.controller.ts`, `services/auth.service.ts`; test `backend/tests/integration/auth-middleware.test.ts` (20 casi).
+- **Come verificare:** `cd backend && npx jest tests/integration/auth-middleware.test.ts`: dopo il logout lo stesso token riceve 401; token scaduto (orologio di test +2 h), utente sospeso, admin declassato e USER su route admin (403) sono rifiutati.
+- **Prossimi passi:** nessuno per questo pezzo.
+- **Commit/PR:** 1550d12 · #82 (bozza)
+
+### 2026-12-18 14:15 · R01 · feat(auth): registrazione e login, con limite di tentativi
+- **Cosa:** `POST /api/v1/auth/register` (201 `{ user, token }`, sempre USER; 409 `EMAIL_TAKEN` / `NICKNAME_TAKEN`) e `POST /api/v1/auth/login` (200; 401 `INVALID_CREDENTIALS` uguale per email inesistente, password sbagliata e account sospeso, con un hash finto per avere anche lo stesso tempo di risposta). Limiti con `express-rate-limit`: 10 login falliti in 15 minuti (quelli riusciti non contano), 20 registrazioni all'ora per IP. Classi di dominio: `PasswordHasher` (Strategy, bcrypt), `PasswordPolicy` (da 8 caratteri a 72 byte, il limite di bcrypt), `TokenService` (JWT HS256, ora dal `Clock` del server, solo `sub`, `role`, `tv`). In `users`: `UserRepository` (pattern Repository) con le funzioni account per `auth`.
+- **Perché:** A-02 e le tabelle REST di `auth`. Le regole stanno nel service, non nelle route; il ruolo inviato dal client è ignorato; i doppioni li blocca il database (indici unici), così due registrazioni simultanee non passano entrambe. La public API congelata di `users` non permetteva ad `auth` di creare account né di leggere il `tokenVersion`: ho preparato una contract-change per aggiungere `createAccount`, `findAuthByEmail`, `getAuthState`, `incrementTokenVersion` (usate solo da `auth`, moduli entrambi miei). La PR non va mergiata prima della sua approvazione.
+- **File:** `backend/src/modules/auth/` (`domain/`, `dto/`, `services/auth.service.ts`, `auth.rate-limits.ts`, `auth.controller.ts`, `auth.routes.ts`, `index.ts`), `backend/src/modules/users/services/user.repository.ts`, `users/index.ts`; test `tests/unit/auth-domain.test.ts` (13) e `tests/integration/auth.test.ts` (12).
+- **Come verificare:** `cd backend && npm test`; tra i casi: `"role": "ADMIN"` nel body dà comunque un USER, `ALICE@sidequest.test` dà 409, l'11° login sbagliato dà 429.
+- **Prossimi passi:** pubblicare la contract-change sulla public API di `users`.
+- **Commit/PR:** 1550d12 · #82 (bozza)
+
+### 2026-12-18 14:05 · R01 · feat(users): tabella Users, account demo e librerie di autenticazione
+- **Cosa:** iniziato R01 sul branch `feature/R01-auth`. Installate `bcryptjs`, `jsonwebtoken`, `express-rate-limit` (già approvate negli ADR 0001 e 0006; `backend/package.json` è condiviso, lo segnalo nella PR). Migration `202612181402-users-create-users` (`CHECK` su ruolo, stato e formato del nickname; indici unici su `lower(email)` e `lower(nickname)`, G4), modello `User`, seed `01-users` con i 6 account demo di `scaffold-spec.md` §7.6 (ID fissi in `DEMO_USER_IDS`, hash bcrypt precalcolati, idempotente).
+- **Perché:** R01 era in ritardo dal 6/12 e blocca R02, R06A e R10 (direttiva #79). I vincoli nel database sono una rete di sicurezza anche se un service dimentica un controllo; gli hash precalcolati evitano di rallentare i test, perché il seed gira prima di ogni test. Le vulnerabilità segnalate da `npm audit` sono le stesse 29 di prima dell'installazione.
+- **File:** `backend/package.json`, `backend/package-lock.json`, `backend/src/db/migrations/202612181402-users-create-users.ts`, `backend/src/modules/users/models/`, `backend/src/db/seeds/01-users.ts`; test `tests/integration/users-table.test.ts` e `users-seed.test.ts`.
+- **Come verificare:** `cd backend && npm run db:migrate && npm run db:migrate:undo && npm run db:migrate` (la migration va in entrambe le direzioni); `npm run db:seed` due volte non crea doppioni; `npm test`.
+- **Prossimi passi:** classi di dominio e route di autenticazione.
+- **Commit/PR:** 1550d12 · #82 (bozza)
+
+### 2026-11-28 09:07 · S0-API · review: PR #61 approvata (voce scritta il 18/12)
+- **Cosa:** approvata di nuovo la PR #61 (contratti REST e public API) dopo il merge di `develop` e il commit `93557f5` sulla waitlist. Le tabelle di `auth`, `users` e `missions` erano invariate.
+- **Perché:** il push di P3 aveva annullato le approvazioni; ero il revisore designato delle PR di P3 e la #61 bloccava R02, R06A, R10 e DOC-ARCH-DRAFT.
+- **File:** nessuno (review su GitHub).
+- **Come verificare:** review del 28/11 nella #61, mergiata il 1/12.
+- **Prossimi passi:** frammenti OpenAPI (fatti il 18/12).
+- **Commit/PR:** #61
+
+### 2026-11-24 17:05 · S0-API · docs: commenti su #4 e #61, direttiva #65 chiusa (voce scritta il 18/12)
+- **Cosa:** commentato #4 (d'accordo con tutti i punti P1 del data model: U1, U2, M1–M6, O1, O2, MA1, G4) e #61 (tabelle di `auth`, `users`, `missions` approvate, con tre precisazioni: 404 prima di 403, posizione approssimata delle SECRET_TIMED in lista e sulla mappa, evento `user.suspended` invece di un import da `users` a `missions`). Chiusa la direttiva #65.
+- **Perché:** azione del kickoff (commenti entro il 25/11). Il punto su `user.suspended` evita una dipendenza circolare tra `users` e `missions` (pattern Observer); P3 ha accettato tutti e tre i punti e aprirà la contract-change dell'evento.
+- **File:** nessuno (commenti su GitHub).
+- **Come verificare:** i commenti del 24/11 in #4, #61 e #65.
+- **Prossimi passi:** contract-change per `user.suspended` (non ancora aperta al 18/12).
+- **Commit/PR:** nessuno
+
+### 2026-11-24 17:01 · S0-ASSUMPTIONS · DONE: assunzioni ratificate e mergiate su `develop` (voce scritta il 18/12)
+- **Cosa:** PR #75 approvata da P2 e mergiata; #3 (S0-ASSUMPTIONS) e #72 (contract-change su A-20) chiuse.
+- **Perché:** chiude il task, come chiede la regola del registro.
+- **File:** `docs/decisions/assumptions.md`.
+- **Come verificare:** `npm run deps -- --mine P1` mostra S0-ASSUMPTIONS in DONE.
+- **Prossimi passi:** R01.
+- **Commit/PR:** 1a97b51 · #75
+
 ### 2026-11-24 16:54 · S0-ASSUMPTIONS · docs(decisions): assunzioni A-01..A-26 ratificate (ACCEPTED)
 - **Cosa:** tutte le 26 assunzioni passano da PROPOSED ad ACCEPTED. Sei righe sono state aggiornate con le decisioni del kickoff: A-11 (limite di tempo facoltativo anche per le ORDINARY, da 1 minuto a 7 giorni), A-12 (punti solo dal `PointsLedger`), A-15 (niente promemoria "5 minuti"), A-19 (squadra sciolta conservata con `disbandedAt`, nome unico solo tra le squadre attive), A-20 (significato di `maxTeamSize` dalla contract-change #72; giocano i membri attuali), A-26 (limiti di lunghezza nel data model). In testa al file c'è una tabella con le modifiche e le loro fonti.
 - **Perché:** al kickoff del 23/11 (`docs/meetings/2026-11-23.md`) il team ha approvato tutte le proposte. Le assunzioni devono dire la stessa cosa del data model congelato (#73), altrimenti ogni modulo le interpreterebbe a modo suo. Da ora ogni modifica passa da una contract-change.
@@ -196,6 +282,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-20 01:43 · COORD · review della PR #87 (UC-01) e accordo sulla contract-change #83
+- **Cosa:** approvata la PR #87 di Matteo (DOC-UC01-DRAFT: use case Cockburn UC-01 e 8 mockup) con tre nit opzionali; commentato nella #83 di Vincenzo l'accordo sulle sei funzioni aggiunte all'API pubblica di `users` per `auth` (`createAccount`, `findAuthByEmail`, `getAuthState`, `incrementTokenVersion`, `getPasswordHash`, `updatePasswordHash`). Aggiornato il branch della #81 con `develop` (conflitto in `PROGRESS.md` risolto tenendo tutte le voci).
+- **Perché:** nella #87 scenario ed estensioni seguono A-07 … A-15 e A-25, gli stati coincidono con il diagramma di DOC-STATE e i codici d'errore con `module-contracts.md`; le due scelte d'interfaccia nuove (conferma prima di accettare, tentativi rimasti dopo una risposta sbagliata) vanno bene, ma la seconda richiede che la risposta della submission porti `wrongAnswers` per obiettivo (R05). Nella #83 la soluzione è giusta (entrambi i moduli sono di P1; un secondo modello di `Users` in `auth` divergerebbe), però #82 e #84 sono state mergiate prima dell'accordo di tutti e `module-contracts.md` non è aggiornato: chiesta a Vincenzo una PR `docs(design)` con `Closes #83` e di documentare che `findAuthByEmail` e `getPasswordHash` restituiscono hash di password (protezione possibile: la regola ESLint `local/module-boundaries`). Per `auth.authenticate(token)` (handshake Socket.IO in `notifications`) e per i punti totali (proposto un metodo `totalPoints` sulla `ParticipationQueryPort` esistente invece di una port nuova) servono contract-change separate, decide Matteo.
+- **File:** `PROGRESS.md` (questa voce e la risoluzione del conflitto); su GitHub la review della #87 e il commento nella #83.
+- **Come verificare:** `gh pr view 87 --json reviewDecision` → APPROVED; `gh issue view 83 --comments`.
+- **Prossimi passi:** merge della #81; voce DONE di DOC-ARCH-DRAFT (#77, mergiata il 18/12); R10 (READY, in ritardo); fix della #80 appena Matteo è d'accordo.
+- **Commit/PR:** questa voce nella PR #81.
+
 ### 2026-12-16 21:16 · CLEANUP · chore(repo): seconda pulizia parziale delle tracce AI e stato del README
 - **Cosa:** riformulate senza il nome dell'assistente AI le frasi che non servono al lavoro quotidiano: albero del repository e "How to get started" in `docs/plan/PLAN.md` (ora rimanda al §2 della guida, `npm run setup:dev` e `npm run deps -- --mine Px`), la riga sulle direttive in `docs/plan/START-HERE.md`, la riga sulle guide in `docs/history/overview.md`; rigenerati i PDF del Master Plan e di Start Here. Aggiornata la riga di stato di `README.md` (scaffold e Sprint 0 conclusi, contratti congelati, SonarCloud collegato con link alla dashboard, R01–R12 in sviluppo) e quella di `CLAUDE.md`.
 - **Perché:** decisione del coordinatore, come nella prima pulizia (#70): si toglie subito quello che non serve, senza aspettare il CLEANUP (#48), che resta bloccato da STABILIZE, DOC-TRACE e DOC-GIT. Restano di proposito, fino al CLEANUP: `CLAUDE.md` e i rimandi a esso, gli starter prompt delle guide (il team li usa ancora), le voci già scritte di `PROGRESS.md` (sono la storia del progetto), la descrizione del task CLEANUP e la history git (riscriverla ora richiederebbe force-push e un nuovo clone per tutti, con R01, #77 e #80 aperti). La riga "scaffold ready" del README era ferma al 24/11.
@@ -204,6 +298,31 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Prossimi passi:** review e merge; il resto delle tracce nel CLEANUP (#48).
 - **Commit/PR:** `072919b`, #81.
 
+### 2026-12-13 17:28 · DOC-SONAR · contract-change #80 per i 3 problemi della prima analisi di `develop`
+- **Cosa:** aperta la issue #80 (`type:contract-change`) con la proposta di correzione dei tre problemi SonarCloud nei file condivisi: S9383 in `backend/src/server.ts` (lasciare che `io.close()` chiuda anche `httpServer` e gestire la sua Promise con `.catch`/`.finally` prima di `closeDb()`), S8786 in `backend/src/shared/validation/validator.ts` (regex `EMAIL` senza ambiguità `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`), S2187 in `backend/tests/unit/module-boundaries.test.ts` (falso positivo da segnare su SonarCloud, nessuna modifica al codice).
+- **Perché:** i file sono condivisi (CODEOWNERS: tutti e tre), quindi serve l'accordo di tutti prima della PR. Correggerli ora costa meno che al freeze e lascia a DOC-SONAR (#40) un report pulito. Nel sorgente di socket.io 4.8.4 `io.close()` è `async` e chiude già il server HTTP: oggi `shutdown()` lo chiude due volte e lascia la Promise senza gestione, quindi un errore dentro `io.close()` sarebbe un rifiuto non gestito e il DB potrebbe non chiudersi. La regex attuale è ambigua perché `[^\s@]+` accetta anche il punto; il limite di 254 caratteri la rende innocua in pratica, ma la nuova è lineare e rifiuta solo domini con etichette vuote (`a@b..c`, `a@.b.c`, `a@b.c.`). `RuleTester.run` crea da solo i blocchi `describe`/`it` di Jest, per questo Sonar non vede test nel file.
+- **File:** `PROGRESS.md` (questa voce); su GitHub la issue #80.
+- **Come verificare:** `gh issue view 80`; confronto delle due regex con Node su 7 casi e su un input di 10.000 caratteri (0 ms).
+- **Prossimi passi:** approvazione di Vincenzo e Matteo nella #80; poi PR `fix(shared): ...` con i 3 casi nuovi in `backend/tests/unit/validator.test.ts` e una nuova analisi `sonar` della PR.
+- **Commit/PR:** questa voce nella PR #77.
+
+### 2026-12-13 17:26 · COORD · directive a P1 su R01 in ritardo e review della PR #78
+- **Cosa:** creata la directive #79 per Vincenzo (`--task R01 --priority high --due 2026-12-16`): entro lun 14/12 alle 21:00 un commento di stato su #7 (cosa è fatto, codice locale non pushato da mettere in una draft PR `Closes #7`, nuova data di merge, blocchi; offerta di dividere R01), entro mer 16/12 la review della PR #77; se R01 slitta ancora, gio 17/12 si concorda un piano (divisione o redistribuzione). Approvata la PR #78 di Matteo (DOC-STATE).
+- **Perché:** R01 (#7) doveva chiudersi il 6/12 e non ha ancora branch né PR (nessuna attività su #7 dal 24/11); blocca R06A (finestra fino al 16/12), R02 e R10 (fino al 20/12) e, a cascata, il percorso critico verso il freeze del 31/1. La #77 è ferma perché CODEOWNERS su `docs/ingsw/02-design/` e `docs/uml/` richiede l'approvazione di Vincenzo. Nella #78 le transizioni di Mission e Participation corrispondono 1:1 alle tabelle "State transitions" di `docs/design/data-model.md`; `mission-state.puml` non manca: i due blocchi stanno in `participation-state.puml` perché CODEOWNERS assegna a P2 solo quel file; l'export PNG da PlantUML invece del ridisegno in Visual Paradigm era concordato. Tre nit opzionali (typo `noparticipation`, apici in più nei commenti, intestazione che parla ancora di Visual Paradigm). Il controllo `sonarcloud` della #78 era rosso solo perché girato il 12/12, prima del collegamento del progetto (#76): basta "Update branch".
+- **File:** `PROGRESS.md` (questa voce); su GitHub la issue #79 e la review della #78.
+- **Come verificare:** `npm run directive -- --list P1`; `gh pr view 78 --json reviewDecision` → APPROVED.
+- **Prossimi passi:** controllare la risposta di Vincenzo il 14/12 sera e la review della #77 entro il 16/12; preparare la bozza della contract-change per i 3 problemi Sonar; R10 resta BLOCKED.
+- **Commit/PR:** questa voce nella PR #77.
+
+### 2026-12-13 17:15 · SONAR-SETUP · DONE: SonarCloud collegato, prima analisi di `develop` con copertura
+- **Cosa:** PR #76 mergiata con squash su `develop` (`455afd3`) dopo l'approvazione di Matteo e i 6 check verdi; la issue #8 si è chiusa con `Closes #8`. La workflow `sonar` su `develop` ha eseguito test con copertura e scansione: prima analisi del branch principale `develop` alle 16:13 UTC, quality gate **OK**. Numeri (solo `backend/src`): 1169 righe, copertura 93,5%, 0 vulnerabilità, 0 hotspot, 0% duplicazioni, 1 bug, 2 code smell. Aggiornata la PR #77 con `develop` (conflitto in `PROGRESS.md` risolto tenendo tutte le voci in ordine di ora).
+- **Perché:** l'analisi di `develop` sostituisce quella automatica dell'import (tutto il repository, senza copertura: 25 vulnerabilità e 5 code smell finti) ed è la base di DOC-SONAR. Serviva anche perché il controllo `sonarcloud` delle PR aperte (#77, #78) confronta il codice nuovo con il branch principale: senza un'analisi di `develop` falliva. Il merge era fermo dal 1/12 in attesa di un'approvazione.
+- **Problemi trovati (per DOC-SONAR, tutti in file condivisi, quindi da correggere con una contract-change):** bug S9383 in `backend/src/server.ts:20` (promise non attesa né con `.catch`); code smell S8786 in `backend/src/shared/validation/validator.ts:68` (regex con backtracking super-lineare); code smell S2187 in `backend/tests/unit/module-boundaries.test.ts` (Sonar non riconosce test nel file).
+- **File:** `PROGRESS.md` (questa voce e la risoluzione del conflitto).
+- **Come verificare:** `gh run list --branch develop --workflow sonar`; https://sonarcloud.io/summary/overall?id=Mynamesdsuper_sidequest-group40&branch=develop ; `npm run deps -- SONAR-SETUP` → DONE.
+- **Prossimi passi:** controllo `sonarcloud` verde su #77 e #78; i tre problemi in una contract-change prima di DOC-SONAR.
+- **Commit/PR:** #76 (`455afd3`); questa voce nella PR #77.
+
 ### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
 - **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.
 - **Perché:** dimostra che il token è valido e che l'analisi automatica è spenta (con l'analisi automatica accesa la scansione dal workflow fallisce). I numeri attuali del branch principale su SonarCloud (5 code smell, 25 vulnerabilità, 0 bug, ~5100 righe) vengono dall'analisi automatica fatta all'import, che legge tutto il repository e senza copertura: dopo il merge, la prima analisi da `develop` li sostituisce con quelli del solo backend (`sonar.sources=backend/src`) con la copertura dei test.
@@ -211,6 +330,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `gh pr checks 76`; https://sonarcloud.io/dashboard?id=Mynamesdsuper_sidequest-group40&pullRequest=76
 - **Prossimi passi:** approvazione di Vincenzo e merge; dopo il merge controllare la prima analisi di `develop` (copertura e problemi reali, base per DOC-SONAR).
 - **Commit/PR:** #76.
+
+### 2026-12-01 13:44 · DOC-ARCH-DRAFT · docs(ingsw): bozza del capitolo di architettura, tecnologie e comunicazione, diagramma ER
+- **Cosa:** iniziato DOC-ARCH-DRAFT (#9, branch `docs/doc-arch-draft-architecture`, issue a `status:in-progress`). Scritti `docs/ingsw/02-design/architecture.md` (stile architetturale, panoramica, gli 8 moduli con responsabilità e tabelle, i livelli dentro un modulo, il nucleo condiviso, la comunicazione tra moduli con API pubblica, port e eventi, il frontend, gli aspetti trasversali, la vista di deployment), `docs/ingsw/02-design/technologies-and-communication.md` (tabella delle tecnologie con motivazione, "insegnato al corso?" e alternativa scartata; regole REST; Socket.IO; protocollo `seq` con diagramma di sequenza) e `docs/uml/er.puml` (diagramma ER in PlantUML con tutte le 18 tabelle, chiavi e vincoli principali).
+- **Perché:** l'Appendice C (consegna anticipata) chiede architettura, componenti e responsabilità con motivazioni, tecnologie e comunicazione FE/BE, modello di persistenza. La bozza è scritta ora, a contratti congelati (S0-DATAMODEL, S0-API, S0-EVENTS), così DOC-ARCH a febbraio deve solo allinearla al codice consegnato. I pattern hanno i nomi del corso: port = Strategy + Dependency Injection, bus degli eventi = Observer, accesso ai dati = Repository (ADR 0006). Il diagramma ER è in PlantUML perché va ridisegnato in Visual Paradigm: il testo serve da traccia e da revisione.
+- **File:** `docs/ingsw/02-design/architecture.md`, `docs/ingsw/02-design/technologies-and-communication.md`, `docs/uml/er.puml`.
+- **Come verificare:** leggere i due capitoli su GitHub (i diagrammi Mermaid si vedono nell'anteprima); confrontare `er.puml` con `docs/design/data-model.md` (stesse tabelle e stesse relazioni del diagramma Mermaid congelato).
+- **Prossimi passi:** revisione di Vincenzo; ridisegno in Visual Paradigm (componenti in DOC-DESIGN-DRAFT, ER in DOC-ARCH); in DOC-ARCH controllare la colonna "usato da" dei port e i nomi delle classi di dominio sul codice reale.
+- **Commit/PR:** questo commit.
 
 ### 2026-12-01 13:41 · SONAR-SETUP · ci(sonar): progetto SonarCloud collegato e token nei secret
 - **Cosa:** creato il progetto SonarCloud `Mynamesdsuper_sidequest-group40` nell'organizzazione `mynamesdsuper` (import da GitHub, piano Free, nuovo codice = "Previous version"), analisi automatica disattivata, token di analisi salvato nel secret `SONAR_TOKEN` del repository. In `sonar-project.properties` messe la chiave dell'organizzazione e del progetto al posto dei segnaposto; aggiornato il commento di `sonar.yml`.

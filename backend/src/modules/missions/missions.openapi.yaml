@@ -1,8 +1,212 @@
 # OpenAPI fragment of the `missions` module, merged at boot into /api/docs (shared/openapi/merge.ts).
-# Every path: x-owner, x-requirement, x-status (planned -> done). Paths are filled in S0-API.
+# Every path: x-owner, x-requirement, x-status (planned -> done). Surface frozen by S0-API
+# (docs/design/module-contracts.md, "missions"); request and response schemas are added by R02, R03, R07.
+#
+# Two rules for every path of this module (agreed in #61):
+# - 404 before 403: a caller who cannot SEE the mission (RESTRICTED and not allowed, A-16) gets 404, never
+#   403; a caller who can see it but is not the author gets 403. Checked in the service: canView first, then
+#   the author check.
+# - SECRET_TIMED missions: lists and map pins carry the same approximate, rounded location as the preview
+#   (A-07), never the exact one, and no objectives before acceptance.
 x-module: missions
 x-owner: P1
 tags:
   - name: Missions
     description: Missions, objectives, categories, publication, search and map data; the MissionAccess allow-list and the access policy (binds MissionAccessPort in R07).
-paths: {}
+
+x-templates:
+  id: &id { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  auth: &auth [{ bearerAuth: [] }]
+  error: &error { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+paths:
+  /categories:
+    get:
+      tags: [Missions]
+      summary: The fixed list of categories (A-23)
+      x-owner: P1
+      x-requirement: R02
+      x-status: planned
+      responses:
+        '200': { description: List of categories }
+
+  /missions:
+    get:
+      tags: [Missions]
+      summary: Search missions (list and map); RESTRICTED missions only for allowed viewers (A-16, A-24)
+      description: Guests allowed (optional token). SECRET_TIMED missions show only the approximate location.
+      x-owner: P1
+      x-requirement: R03
+      x-status: planned
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Keyword (title and teaser) }
+        - { name: category, in: query, schema: { type: string, format: uuid } }
+        - { name: availability, in: query, schema: { type: string, enum: [AVAILABLE, FULL, CLOSED] } }
+        - { name: mode, in: query, schema: { type: string, enum: [ORDINARY, SECRET_TIMED] } }
+        - { name: participationType, in: query, schema: { type: string, enum: [INDIVIDUAL, TEAM] } }
+        - { name: bbox, in: query, schema: { type: string }, description: 'Map bounding box: minLng,minLat,maxLng,maxLat' }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: Page of mission summaries }
+        '400': { $ref: '#/components/responses/ValidationError' }
+    post:
+      tags: [Missions]
+      summary: Create a DRAFT mission with its objectives
+      x-owner: P1
+      x-requirement: R02
+      x-status: planned
+      security: *auth
+      responses:
+        '201': { description: DRAFT created }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /missions/{id}:
+    parameters: [*id]
+    get:
+      tags: [Missions]
+      summary: Mission detail; SECRET_TIMED gives the preview without objectives unless author, admin or engaged (A-07)
+      x-owner: P1
+      x-requirement: R03
+      x-status: planned
+      responses:
+        '200': { description: Mission detail or secret preview }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Missions]
+      summary: Edit a mission (author); objectives replaced as a whole while editable (A-06)
+      x-owner: P1
+      x-requirement: R02
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: Mission updated }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: VERSION_CONFLICT or MISSION_LOCKED, content: *error }
+    delete:
+      tags: [Missions]
+      summary: Delete a DRAFT mission (author)
+      x-owner: P1
+      x-requirement: R02
+      x-status: planned
+      security: *auth
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: INVALID_STATE (not a DRAFT), content: *error }
+
+  /missions/{id}/publish:
+    parameters: [*id]
+    post:
+      tags: [Missions]
+      summary: Publish a DRAFT (author); at least one objective (A-05)
+      x-owner: P1
+      x-requirement: R02
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: Mission PUBLISHED }
+        '400': { description: The mission has no objectives, content: *error }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: INVALID_STATE, content: *error }
+
+  /missions/{id}/close:
+    parameters: [*id]
+    post:
+      tags: [Missions]
+      summary: Close a PUBLISHED mission (author or admin); running participations continue (A-05)
+      x-owner: P1
+      x-requirement: R02
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: Mission CLOSED }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author nor an admin, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: INVALID_STATE, content: *error }
+
+  /missions/{id}/archive:
+    parameters: [*id]
+    post:
+      tags: [Missions]
+      summary: Archive a mission (author or admin); no ACTIVE or SUBMITTED participation (A-05)
+      x-owner: P1
+      x-requirement: R02
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: Mission ARCHIVED }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author nor an admin, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: HAS_ACTIVE_PARTICIPATIONS or INVALID_STATE, content: *error }
+
+  /missions/{id}/duplicate:
+    parameters: [*id]
+    post:
+      tags: [Missions]
+      summary: Duplicate a mission as a new DRAFT (author, A-13)
+      x-owner: P1
+      x-requirement: R02
+      x-status: planned
+      security: *auth
+      responses:
+        '201': { description: New DRAFT created }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /missions/{id}/access:
+    parameters: [*id]
+    get:
+      tags: [Missions]
+      summary: Allow-list of a RESTRICTED mission with the source of each grant (author, R07)
+      x-owner: P1
+      x-requirement: R07
+      x-status: planned
+      security: *auth
+      responses:
+        '200': { description: 'List of { user, source }' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Missions]
+      summary: Grant MANUAL access to a user by nickname (author, R07)
+      x-owner: P1
+      x-requirement: R07
+      x-status: planned
+      security: *auth
+      responses:
+        '201': { description: Access granted }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author, content: *error }
+        '404': { description: Mission or user not found, content: *error }
+        '409': { description: MISSION_NOT_RESTRICTED or ALREADY_GRANTED, content: *error }
+
+  /missions/{id}/access/{userId}:
+    parameters:
+      - *id
+      - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      tags: [Missions]
+      summary: Remove the MANUAL grant of a user; an INVITE grant stays (author, R07, MA1)
+      x-owner: P1
+      x-requirement: R07
+      x-status: planned
+      security: *auth
+      responses:
+        '204': { description: Access removed }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Not the author, content: *error }
+        '404': { $ref: '#/components/responses/NotFound' }
