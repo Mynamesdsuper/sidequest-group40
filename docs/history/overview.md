@@ -40,7 +40,7 @@ Questa è la **storia del progetto** SideQuest (Gruppo 40): tutto ciò che è st
 | `docs/decisions/` | le 26 assunzioni di dominio A-01..A-26 e gli ADR 0001–0006 |
 | `docs/design/` | modello dei dati, contratti dei moduli (port, API pubbliche, eventi, superficie REST), specifica dello scaffold |
 | `docs/plan/` | `tasks.json` (ogni task con owner, date, blocchi), `PLAN.md` e il suo PDF, `START-HERE.md`, milestone, team |
-| `docs/guides/` | una guida personale per membro, con gli starter prompt per Claude Code |
+| `docs/guides/` | una guida personale per membro: requisiti, file posseduti, task e passi di lavoro |
 | `docs/history/` | questo documento (introduzione a mano, il resto generato) |
 | `scripts/` | script Node senza dipendenze: `validate-plan`, `deps` (gating), `create-issues` (sincronizzazione con GitHub), `directive`, `render-pdf`, `history` |
 | `.github/` | `CODEOWNERS`, template di PR e issue, workflow |

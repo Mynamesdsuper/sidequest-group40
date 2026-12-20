@@ -4,7 +4,19 @@ University project (Università degli Studi di Napoli Federico II, A.A. 2026/27)
 
 SideQuest is a web app where users create and play missions (ordinary or secret-timed), explore them on a map, invite others, form teams and follow live updates.
 
-> **Status: scaffold ready.** Backend, frontend, E2E tests, Docker and CI are in place, with no requirement implemented yet (every feature is `planned`). Requirements are built from now on, following `docs/plan/PLAN.md`.
+> **Status: requirements in development.** Scaffold (backend, frontend, E2E tests, Docker, CI) and Sprint 0 are done: data model, REST contracts, domain events and assumptions A-01..A-26 are frozen, and SonarCloud analyses every push to `develop` ([dashboard](https://sonarcloud.io/summary/overall?id=Mynamesdsuper_sidequest-group40&branch=develop)). Requirements R01–R12 are being built following `docs/plan/PLAN.md`; live task status: `npm run deps -- --all`.
+
+<!-- progress:start -->
+**Progress on 2026-12-20** (closed task issues; rebuild with `npm run progress`):
+
+```text
+Plan tasks      ████████░░░░░░░░░░░░░░░░░░░░░░  26%  (13/50)
+Requirements    ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░   7%  (1/14)
+  P1 tasks      █████░░░░░░░░░░░░░░░░░░░░░░░░░  17%  (2/12)
+  P2 tasks      ██████░░░░░░░░░░░░░░░░░░░░░░░░  21%  (3/14)
+  P3 tasks      ██████████░░░░░░░░░░░░░░░░░░░░  33%  (8/24)
+```
+<!-- progress:end -->
 
 ## Group
 
