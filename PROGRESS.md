@@ -304,7 +304,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `docs/plan/tasks.json`, `docs/plan/task-details.json`, `docs/plan/PLAN.md`, `docs/guides/P1-vincenzo-lubrano.md`, `docs/guides/P2-matteo-marino.md`, `docs/guides/P3-domenico-panaro.md`, PDF del piano e delle guide.
 - **Come verificare:** `npm run plan:validate` → "Plan OK: 51 tasks", con 2 avvisi attesi (R04 e R07 iniziano il 21/12, prima della fine di R02-BE: le loro date si aggiornano con la ripianificazione del 22/12).
 - **Prossimi passi:** accordo di Vincenzo (il task è suo) e di Matteo; dopo il merge `npm run issues:sync` per creare la issue di R02-BE e rinominare la #12 in "R02 part 2"; poi le nuove date di R04, R07 e successivi.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `2278fcd`, PR #94.
 
 ### 2026-12-20 02:59 · COORD · chore: barra di avanzamento nel README
 - **Cosa:** nuovo script `npm run progress` (`scripts/progress.mjs`) che riscrive nel README, tra i marker `<!-- progress:start -->` e `<!-- progress:end -->`, le barre di avanzamento: task del piano chiusi (13/50, 26%), requisiti R01–R12 (1/14, 7%) e task per persona. Self-check con `node:test` in `scripts/progress.test.mjs`.
