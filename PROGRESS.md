@@ -270,7 +270,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `e2e/tests/smoke.spec.ts`, `docker-compose.demo.yml`.
 - **Come verificare:** `cd e2e && npx tsc --noEmit`; `docker compose -f docker-compose.demo.yml config` mostra `host_ip: 127.0.0.1` sulle due porte.
 - **Prossimi passi:** invariati (rebase dopo SCAFFOLD-BE e SCAFFOLD-FE, smoke test verde, prova dello stack demo, PR).
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `3290545`, #90 (bozza).
 
 ### 2026-11-18 17:30 · SCAFFOLD-E2E · test(e2e): Playwright, fixture, smoke test e stack demo
 - **Cosa:** creata la cartella `e2e/` (Playwright con i progetti `desktop-chromium` 1280×800 e `mobile-chromium` 390×844, `webServer` per backend in `NODE_ENV=test` con `db:reset` e frontend dev server, `globalSetup` che chiama `POST /api/v1/__test__/reset`), le fixture `api`, `auth` (stub `loginAs`, `TODO(R01, P1)`), `clock` (`setServerClockOffset`), `users` (account demo §7.6), `tests/smoke.spec.ts`; aggiunto `docker-compose.demo.yml` (db + backend + frontend).
@@ -278,7 +278,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `e2e/`, `docker-compose.demo.yml`.
 - **Come verificare:** `cd e2e && npm ci && npx tsc --noEmit && npx playwright test --list` (6 test). Contro il backend di `chore/scaffold-backend` in `NODE_ENV=test`: 4/6 verdi (health, reset, orologio, su desktop e mobile); i 2 test della home attendono il frontend (SCAFFOLD-FE) e `npx playwright install chromium`.
 - **Prossimi passi:** rebase dopo il merge di SCAFFOLD-BE e SCAFFOLD-FE, smoke test tutto verde, `docker compose -f docker-compose.demo.yml up --build` (da verificare: il Dockerfile del frontend deve servire nginx sulla porta 80), poi PR `chore/scaffold-e2e` → `develop` con review di Domenico.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `3290545`, #90 (bozza).
 
 ## P3 – Domenico Panaro
 
@@ -288,7 +288,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `docs/uml/components.puml`, `docs/uml/domain-class.puml`, `docs/ingsw/02-design/class-diagram.md`, `docs/ingsw/02-design/persistence.md`, `docs/ingsw/02-design/architecture.md`, `docs/ingsw/02-design/technologies-and-communication.md`.
 - **Come verificare:** aprire i `.puml` con l'estensione PlantUML di VS Code o in Visual Paradigm; confrontare `persistence.md` §4 con `data-model.md` e con le migrazioni di `Users` e della #88.
 - **Prossimi passi:** ridisegnare i tre diagrammi in Visual Paradigm ed esportare i PNG in `docs/ingsw/img/` (checklist della #17); poi PR con `Closes #17`, review di Vincenzo.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `3290545`, #90 (bozza).
 
 ### 2026-12-13 17:28 · DOC-SONAR · contract-change #80 per i 3 problemi della prima analisi di `develop`
 - **Cosa:** aperta la issue #80 (`type:contract-change`) con la proposta di correzione dei tre problemi SonarCloud nei file condivisi: S9383 in `backend/src/server.ts` (lasciare che `io.close()` chiuda anche `httpServer` e gestire la sua Promise con `.catch`/`.finally` prima di `closeDb()`), S8786 in `backend/src/shared/validation/validator.ts` (regex `EMAIL` senza ambiguità `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`), S2187 in `backend/tests/unit/module-boundaries.test.ts` (falso positivo da segnare su SonarCloud, nessuna modifica al codice).
