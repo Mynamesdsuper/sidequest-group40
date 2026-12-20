@@ -298,6 +298,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-20 20:48 · DOC-DESIGN-DRAFT · PNG dei diagrammi da PlantUML; ridisegno in Visual Paradigm spostato a DOC-ARCH
+- **Cosa:** generati con PlantUML 1.2026.10 i PNG dei quattro diagrammi e messi in `docs/ingsw/img/`: `components.png`, `domain-model.png`, `design-classes.png`, `er.png`. Collegati nei capitoli `architecture.md` §2, `class-diagram.md` §2 e §3, `persistence.md` §2, con la nota che sono bozze da sostituire con il disegno in Visual Paradigm.
+- **Perché:** è la prima verifica che i `.puml` si visualizzano (nessun errore di sintassi). Visual Paradigm Community Edition non importa né PlantUML né XMI (funzioni delle edizioni a pagamento), quindi il ridisegno è tutto manuale. Come per DOC-STATE (#78, concordato con Matteo), la bozza usa l'export di PlantUML e il ridisegno in VP passa a DOC-ARCH, che lo prevede già nel titolo e lavora sul codice definitivo: così non si ridisegna due volte. Per DOC-ARCH si verifica se il corso o l'università danno una licenza accademica di VP (con l'import XMI le classi entrerebbero da sole).
+- **File:** `docs/ingsw/img/components.png`, `domain-model.png`, `design-classes.png`, `er.png`; `docs/ingsw/02-design/architecture.md`, `class-diagram.md`, `persistence.md`.
+- **Come verificare:** aprire i tre capitoli nell'anteprima Markdown; `java -jar plantuml.jar -tpng docs/uml/*.puml` rigenera gli stessi PNG.
+- **Prossimi passi:** PR #90 pronta per la review di Vincenzo, con `Closes #17`; ridisegno in VP in DOC-ARCH.
+- **Commit/PR:** #90.
+
 ### 2026-12-20 02:59 · COORD · chore: barra di avanzamento nel README
 - **Cosa:** nuovo script `npm run progress` (`scripts/progress.mjs`) che riscrive nel README, tra i marker `<!-- progress:start -->` e `<!-- progress:end -->`, le barre di avanzamento: task del piano chiusi (13/50, 26%), requisiti R01–R12 (1/14, 7%) e task per persona. Self-check con `node:test` in `scripts/progress.test.mjs`.
 - **Perché:** chi apre il repository vede subito a che punto siamo senza lanciare `npm run deps -- --all`. I numeri vengono dalle stesse fonti di `deps` (piano in `tasks.json` + issue `task:<ID>` chiuse = DONE), quindi non si possono scrivere a mano sbagliati. La percentuale conta i task e non i giorni: pesata sulla durata pianificata sarebbe il 17%, perché i task chiusi finora sono soprattutto quelli brevi di setup.

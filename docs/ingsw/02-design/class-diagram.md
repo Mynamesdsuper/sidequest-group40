@@ -16,6 +16,10 @@ Both are drawn in UML class notation. In the domain model, identifiers, `created
 
 ## 2. Domain model
 
+![Domain model](../img/domain-model.png)
+
+*Draft exported from PlantUML; DOC-ARCH replaces it with the Visual Paradigm drawing.*
+
 The 16 entities are grouped by the module that owns them (one owner per table, ADR 0002):
 
 | Package | Entities | Central idea |
@@ -33,6 +37,10 @@ Design decisions visible in the diagram:
 - **Enumerations instead of booleans.** Every life cycle is an enumeration (`MissionStatus`, `ParticipationStatus`, `InvitationStatus`, …). Each has its transition table, so a state machine can refuse any transition that is not listed.
 
 ## 3. Design classes
+
+![Design classes](../img/design-classes.png)
+
+*Draft exported from PlantUML; DOC-ARCH replaces it with the Visual Paradigm drawing.*
 
 ### 3.1 Layers of a module
 

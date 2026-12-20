@@ -32,6 +32,10 @@ The 16 tables, one owner each:
 
 The relations are drawn in the ER diagram (`docs/uml/er.puml`) and as associations in the domain model (`class-diagram.md` §2).
 
+![ER diagram](../img/er.png)
+
+*Draft exported from PlantUML; DOC-ARCH replaces it with the Visual Paradigm drawing.*
+
 **Not in the database:** online presence is kept in memory by the Socket.IO gateway (A-21). The `dashboard` module has no tables: it only reads through other modules.
 
 ## 3. Conventions

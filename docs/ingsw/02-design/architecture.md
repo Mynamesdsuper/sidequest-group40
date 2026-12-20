@@ -49,6 +49,10 @@ flowchart LR
 
 The only external service is the OpenStreetMap tile server, used by the map. There is no geocoding and no GPS (A-22), so the demo works without travelling and without paid services.
 
+The UML component diagram (`docs/uml/components.puml`). Draft exported from PlantUML; DOC-ARCH replaces it with the Visual Paradigm drawing.
+
+![Component diagram](../img/components.png)
+
 ## 3. Backend components
 
 ### 3.1 The modules
