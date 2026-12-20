@@ -152,7 +152,7 @@ flowchart TB
 ```text
 sidequest-group40/
 ├── PROGRESS.md              running log of every change (per member section)
-├── CLAUDE.md                rules for Claude Code sessions
+├── CLAUDE.md                working rules: ownership, gating, security invariants
 ├── CONTRIBUTING.md          git workflow, reviews, DoD
 ├── README.md
 ├── package.json             planning/PDF scripts, setup:dev
@@ -802,6 +802,6 @@ Roles GUEST/USER/ADMIN (A-01); JWT 2 h with `tokenVersion` for real logout (A-02
 ## How to get started
 
 1. Read your personal guide: `docs/guides/P1-vincenzo-lubrano.md`, `P2-matteo-marino.md` or `P3-domenico-panaro.md` (PDFs next to them).
-2. Run **Starter prompt 1** (inside the guide) in Claude Code on your computer: it installs and checks everything and summarizes your scope.
+2. Follow "One-time machine setup" (§2 of your guide), then run `npm run setup:dev` and `npm run deps -- --mine Px` to see your scope.
 3. Accept the GitHub collaborator invitation (email or github.com/notifications).
 4. Sprint 0 kickoff call: Monday 23 Nov 2026 (notes in `docs/meetings/2026-11-23.md`). The code scaffold was finished before it (18–23 Nov). First tasks after it: P1 = S0-ASSUMPTIONS then R01; P2 = S0-EVENTS then DOC-STATE and DOC-UC01-DRAFT; P3 = S0-DATAMODEL, S0-API, SONAR-SETUP, DOC-ARCH-DRAFT.
