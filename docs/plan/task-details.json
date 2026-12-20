@@ -189,25 +189,44 @@
       "e2e/fixtures/auth.ts (loginAs)"
     ]
   },
-  "R02": {
+  "R02-BE": {
     "assumptions": [
       "A-05",
       "A-06",
-      "A-22",
+      "A-07",
       "A-23"
     ],
     "checklist": [
-      "Create/edit missions with title, teaser, description, category, objectives, optional place, ORDINARY or SECRET_TIMED mode, conditions",
+      "`Missions` model and migration as in the frozen data model; objectives, conditions, ORDINARY or SECRET_TIMED mode, optional place",
       "Lifecycle DRAFT → PUBLISHED → CLOSED → ARCHIVED; only DRAFT can be deleted (A-05)",
       "Edit locking rules after the first acceptance; optimistic locking with `version` (A-06)",
+      "REST API of the `missions` OpenAPI fragment with `validate()` and authorization in the service; `x-status: done`",
+      "Seeds `02-categories` and `03-missions`; objectives never leak (DTO mappers, A-07)",
+      "Unblocks R04 and R07 as soon as it is merged: the pages of part 2 can follow in parallel"
+    ],
+    "e2e": [],
+    "files": [
+      "backend/src/modules/missions/",
+      "backend/src/db/migrations/*-missions-*",
+      "backend/src/db/seeds/02-categories.ts",
+      "backend/src/db/seeds/03-missions.ts"
+    ]
+  },
+  "R02": {
+    "assumptions": [
+      "A-07",
+      "A-22"
+    ],
+    "checklist": [
+      "Create/edit mission pages on the R02-BE API: title, teaser, description, category, objectives, optional place, ORDINARY or SECRET_TIMED mode, conditions",
+      "Publish, close and delete (DRAFT only) actions with the lifecycle of A-05",
       "Reusable `shared/map/` Leaflet component with OSM attribution, picker mode and markers mode (A-22)",
-      "Seeds `02-categories` and `03-missions`; objectives never leak (DTO mappers, A-07)"
+      "E2E-02 and the R02 traceability row; README features table `done`"
     ],
     "e2e": [
       "E2E-02"
     ],
     "files": [
-      "backend/src/modules/missions/",
       "frontend/src/app/features/missions/",
       "frontend/src/app/shared/map/",
       "e2e/tests/p1-*"
