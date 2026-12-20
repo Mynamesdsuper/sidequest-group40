@@ -84,3 +84,4 @@ The `seq` is strictly increasing per participation and is written in the same tr
 - Update the versions and the list of libraries from the `package.json` files of the delivered code.
 - Replace the sequence above with the Visual Paradigm sequence diagram of `dynamic-diagrams.md`.
 - Add the measured behaviour if useful (for example the reconnection test of the E2E catalogue).
+- §2.2: "checked like a REST request" holds only when the handshake also checks `tokenVersion` and the user status (function `authenticate(token)` of `auth`, contract-change #83); the socket error codes may change to match REST (`UNAUTHORIZED` / `INVALID_TOKEN`). See `architecture.md` §8 (review notes 1 and 2 on #77).

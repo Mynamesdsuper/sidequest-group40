@@ -55,7 +55,7 @@ The only external service is the OpenStreetMap tile server, used by the map. The
 
 | Module | Owner | Requirements | Responsibility | Tables |
 |---|---|---|---|---|
-| `auth` | P1 | R01 | Register, login, logout; JWT issue and check; the `requireAuth`, `optionalAuth` and `requireRole` middleware that put the `Viewer` in `res.locals.viewer`. | – (uses `Users`) |
+| `auth` | P1 | R01 | Register, login, logout; JWT issue and check; the `requireAuth`, `optionalAuth` and `requireRole` middleware that put the `Viewer` in `res.locals.viewer`. | – (never touches `Users`: it goes through the account functions of the `users` public API, contract-change #83) |
 | `users` | P1 | R01 | Private and public profile, admin functions (search, suspend, promote). | `Users` |
 | `missions` | P1 | R02, R03, R07 | Mission lifecycle (DRAFT → PUBLISHED → CLOSED → ARCHIVED), editing rules, explore and search, the secret-timed preview, restricted visibility (allow-list). Binds `MissionAccessPort`. | `Categories`, `Missions`, `Objectives`, `MissionAccesses` |
 | `participations` | P2 | R04, R05, R09 | Accept, server-side timer, progress and proofs, review, outcomes, points, capacity and waitlist. Binds `ParticipationQueryPort`. | `Participations`, `ObjectiveProgresses`, `Proofs`, `PointsLedgers`, `WaitlistEntries` |
@@ -74,7 +74,7 @@ Modules are registered in a fixed order in `backend/src/modules/registry.ts`. Ea
 | Controller | `<module>.controller.ts` | Reads the validated input and the `Viewer`, calls the service, chooses the status code. No business rules. |
 | Service | `services/` | Use cases: **authorization** (author, participant, team admin…), transactions, locks, publishing events after the commit. |
 | Domain | `domain/` | Pure classes with the non-trivial rules: policies and state machines (for example `TimerPolicy`, `TeamProgressReducer`). No database, no HTTP: they are unit-tested directly. |
-| Data access | `models/` | Sequelize models of the module's own tables (**Repository**). Another module's tables are never queried directly. |
+| Data access | `models/`, `services/<module>.repository.ts` | Sequelize models of the module's own tables, used only by **Repository classes over the models** (for example `UserRepository`, `TeamRepository`). A Repository returns plain objects, so private columns such as the password hash cannot reach a response. Another module's tables are never queried directly. |
 | DTO | `dto/` | Mappers from models to JSON. This is where the secret objectives are kept out of every response before acceptance (A-07). |
 
 Authorization lives **in the services**, not only in the routes (CLAUDE.md §4), so every path to a use case (REST, Socket.IO, another module) is checked.
@@ -153,6 +153,7 @@ A feature imports another feature only through its `public-api.ts`. All routes a
 
 ## 8. To complete in DOC-ARCH (final)
 
-- Redraw the overview (§2) as a UML component diagram in Visual Paradigm (task DOC-DESIGN-DRAFT) and export it to `docs/ingsw/img/`.
-- Check §3 and §5 against the delivered code: names of the domain classes, ports actually bound, events actually subscribed.
-- Link the persistence chapter (`persistence.md`) and the ER diagram (`docs/uml/er.puml`, redrawn in Visual Paradigm).
+- Redraw the UML component diagram drafted in DOC-DESIGN-DRAFT (`docs/uml/components.puml`) in Visual Paradigm, export it to `docs/ingsw/img/` and use it in place of the overview of §2.
+- Check §3 and §5 against the delivered code: names of the domain classes, ports actually bound, events actually subscribed. The design classes are in `class-diagram.md`, the persistence model in `persistence.md`.
+- Socket.IO authentication (review note 1 on #77): the handshake must make the same checks as `requireAuth` (`tokenVersion`, user status). This needs a function `authenticate(token)` in the `auth` public API, proposed in contract-change #83; describe it here once it is agreed.
+- Socket error codes (review note 2 on #77): REST answers `UNAUTHORIZED` for a missing token and `INVALID_TOKEN` for a forged, expired or revoked one, while `docs/api/realtime-events.md` uses only `UNAUTHORIZED` on the socket. Aligning them is a change to the frozen events contract (owner P2), so it needs a contract-change first.
