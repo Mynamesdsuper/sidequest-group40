@@ -51,52 +51,58 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - Blocked by: SETUP, SCAFFOLD
    - Deliverables: Register, login, logout with email + password (bcrypt); JWT HS256 with `tokenVersion`; logout/suspension/password change increment it (A-02); Rate limiting on login and register
    - You hand over to: R06A (P2), R10 (P3), FREEZE (P3)
-3. **R02** – R02 Mission creation, editing, publication, map picker
-   - Dates: 2026-12-07 → 2026-12-20 (milestone M3)
+3. **R02-BE** – R02 part 1: missions backend (model, lifecycle, REST API, seeds)
+   - Dates: 2026-12-22 → 2026-12-28 (milestone M4)
    - Blocked by: R01, S0-ASSUMPTIONS, S0-DATAMODEL, S0-API
-   - Deliverables: Create/edit missions with title, teaser, description, category, objectives, optional place, ORDINARY or SECRET_TIMED mode, conditions; Lifecycle DRAFT → PUBLISHED → CLOSED → ARCHIVED; only DRAFT can be deleted (A-05)
-   - You hand over to: R04 (P2), FREEZE (P3)
-4. **R07** – R07 Restricted visibility and access enforcement
+   - Deliverables: `Missions` model and migration as in the frozen data model; Lifecycle DRAFT → PUBLISHED → CLOSED → ARCHIVED; only DRAFT can be deleted (A-05); REST API with `validate()` and authorization in the service
+   - You hand over to: R04 (P2)
+   - Note: R02 was split on 20 Dec so that R04 and R07 can start on the merged backend while the pages are built.
+4. **R02** – R02 part 2: mission pages, map picker and E2E-02 (completes R02)
+   - Dates: 2026-12-22 → 2027-01-01 (milestone M4)
+   - Blocked by: R01, S0-ASSUMPTIONS, S0-DATAMODEL, S0-API
+   - Deliverables: Create/edit mission pages on the R02-BE API; Reusable `shared/map/` Leaflet component with OSM attribution, picker mode and markers mode (A-22); E2E-02
+   - You hand over to: FREEZE (P3)
+5. **R07** – R07 Restricted visibility and access enforcement
    - Dates: 2026-12-21 → 2027-01-03 (milestone M4)
-   - Blocked by: R02
+   - Blocked by: R02-BE
    - Deliverables: PUBLIC/RESTRICTED visibility; `MissionAccess` allow-list; bind `MissionAccessPort`; Unauthorized users get **404** from detail, objectives, proofs and every related endpoint; mission absent from list, map and search (A-16)
    - You hand over to: R08 (P3), FREEZE (P3)
-5. **R03** – R03 Exploration and search: list, map, filters, secret preview
+6. **R03** – R03 Exploration and search: list, map, filters, secret preview
    - Dates: 2027-01-04 → 2027-01-17 (milestone M5)
    - Blocked by: R02, R07
    - Deliverables: List and interactive map for guests and users; search by keyword, category, availability, mode, participation type, bounding box (A-24); Availability read through `ParticipationQueryPort` (AVAILABLE until R09 binds it)
    - You hand over to: FREEZE (P3)
-6. **QA-SEED** – Consolidated demo dataset covering every feature
+7. **QA-SEED** – Consolidated demo dataset covering every feature
    - Dates: 2027-01-18 → 2027-01-24 (milestone M6)
    - Blocked by: R03
    - Deliverables: Consolidated demo dataset covering every feature
    - You hand over to: nobody directly (internal or later gating)
-7. **QA-RESPONSIVE** – Responsive and error-handling audit of all screens (issues filed to owners)
+8. **QA-RESPONSIVE** – Responsive and error-handling audit of all screens (issues filed to owners)
    - Dates: 2027-01-25 → 2027-01-31 (milestone M6)
    - Blocked by: R03
    - Deliverables: Responsive and error-handling audit of all screens (issues filed to owners)
    - You hand over to: nobody directly (internal or later gating)
-8. **E2E-CATALOGUE** – Verify the >=10 E2E catalogue is complete, non-duplicate and green in CI
+9. **E2E-CATALOGUE** – Verify the >=10 E2E catalogue is complete, non-duplicate and green in CI
    - Dates: 2027-01-25 → 2027-01-31 (milestone M6)
    - Blocked by: R03
    - Deliverables: All 12 scenarios of `docs/tecweb/e2e-catalogue.md` exist, are non-duplicate and green in CI; At least one negative/authorization case present (E2E-04 and E2E-12)
    - You hand over to: nobody directly (internal or later gating)
-9. **DOC-SRS** – SRS: glossary, actors, use case diagram (VP), personas, NFR and domain requirements, assumptions rationale
+10. **DOC-SRS** – SRS: glossary, actors, use case diagram (VP), personas, NFR and domain requirements, assumptions rationale
    - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
    - Blocked by: S0-ASSUMPTIONS
    - Deliverables: SRS: glossary, actors, use case diagram (VP), personas, NFR and domain requirements, assumptions rationale
    - You hand over to: DOC-TRACE (P3)
-10. **TW-README** – Final README (TECWEB B.3)
+11. **TW-README** – Final README (TECWEB B.3)
    - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: Final README (TECWEB B.3)
    - You hand over to: REL-RC (P3)
-11. **TW-SCHEDA** – One-page summary sheet (TECWEB B.3)
+12. **TW-SCHEDA** – One-page summary sheet (TECWEB B.3)
    - Dates: 2027-02-15 → 2027-02-21 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: One-page summary sheet (TECWEB B.3)
    - You hand over to: REL-RC (P3)
-12. **DOC-GIT** – Git repository analysis (commits, contributors, trend)
+13. **DOC-GIT** – Git repository analysis (commits, contributors, trend)
    - Dates: 2027-02-15 → 2027-02-28 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: Git repository analysis (commits, contributors, trend)
@@ -113,8 +119,8 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | R01 (due 2026-12-06) | R06A | P2 | starts 2026-12-07 |
 | R01 (due 2026-12-06) | R10 | P3 | starts 2026-12-07 |
 | R01 (due 2026-12-06) | FREEZE | P3 | starts 2027-01-31 |
-| R02 (due 2026-12-20) | R04 | P2 | starts 2026-12-21 |
-| R02 (due 2026-12-20) | FREEZE | P3 | starts 2027-01-31 |
+| R02-BE (due 2026-12-28) | R04 | P2 | starts 2026-12-29 |
+| R02 (due 2027-01-01) | FREEZE | P3 | starts 2027-01-31 |
 | R07 (due 2027-01-03) | R08 | P3 | starts 2027-01-04 |
 | R07 (due 2027-01-03) | FREEZE | P3 | starts 2027-01-31 |
 | R03 (due 2027-01-17) | FREEZE | P3 | starts 2027-01-31 |
@@ -131,8 +137,8 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | S0-ASSUMPTIONS | SETUP | P3 | due 2026-11-17 |
 | R01 | SETUP | P3 | due 2026-11-17 |
 | R01 | SCAFFOLD | P3 | done 2026-11-23 |
-| R02 | S0-DATAMODEL | P3 | due 2026-11-29 |
-| R02 | S0-API | P3 | due 2026-11-29 |
+| R02-BE, R02 | S0-DATAMODEL | P3 | due 2026-11-29 |
+| R02-BE, R02 | S0-API | P3 | due 2026-11-29 |
 | TW-README | FREEZE | P3 | due 2027-01-31 |
 | TW-SCHEDA | FREEZE | P3 | due 2027-01-31 |
 | DOC-GIT | FREEZE | P3 | due 2027-01-31 |
