@@ -10,10 +10,10 @@ SideQuest is a web app where users create and play missions (ordinary or secret-
 **Progress on 2026-12-20** (closed task issues; rebuild with `npm run progress`):
 
 ```text
-Plan tasks      ████████░░░░░░░░░░░░░░░░░░░░░░  26%  (13/50)
-Requirements    ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░   7%  (1/14)
-  P1 tasks      █████░░░░░░░░░░░░░░░░░░░░░░░░░  17%  (2/12)
-  P2 tasks      ██████░░░░░░░░░░░░░░░░░░░░░░░░  21%  (3/14)
+Plan tasks      ████████░░░░░░░░░░░░░░░░░░░░░░  27%  (14/51)
+Requirements    ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░   7%  (1/15)
+  P1 tasks      █████░░░░░░░░░░░░░░░░░░░░░░░░░  15%  (2/13)
+  P2 tasks      █████████░░░░░░░░░░░░░░░░░░░░░  29%  (4/14)
   P3 tasks      ██████████░░░░░░░░░░░░░░░░░░░░  33%  (8/24)
 ```
 <!-- progress:end -->

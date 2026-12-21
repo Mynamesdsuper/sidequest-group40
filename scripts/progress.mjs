@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Progress bar in README.md, computed from the plan and the task issues (closed issue = DONE).
-//   npm run progress      rewrite the block between the progress markers of README.md
+//   npm run progress              rewrite the block between the progress markers of README.md
+//   npm run progress -- --print   only print the block (used at the start of every session)
 // Self-check: node --test scripts/progress.test.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,6 +47,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const isDone = (t) => issues.get(t.id)?.state === 'CLOSED';
   const file = join(ROOT, 'README.md');
   const block = progressBlock(tasks, isDone, new Date().toISOString().slice(0, 10));
-  writeFileSync(file, replaceBlock(readFileSync(file, 'utf8'), block));
+  if (!process.argv.includes('--print')) writeFileSync(file, replaceBlock(readFileSync(file, 'utf8'), block));
   console.log(block);
 }
