@@ -17,8 +17,11 @@ httpServer.listen(config.PORT, () => {
 });
 
 function shutdown(): void {
-  io.close();
-  httpServer.close(() => void closeDb().finally(() => process.exit(0)));
+  // io.close() also closes httpServer (Socket.IO 4).
+  void io
+    .close()
+    .catch((err: unknown) => console.error('Shutdown error', err))
+    .finally(() => void closeDb().finally(() => process.exit(0)));
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
