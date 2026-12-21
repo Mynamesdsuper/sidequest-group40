@@ -314,6 +314,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Prossimi passi:** DOC-SONAR dopo FREEZE (report, commento, eventuali correzioni).
 - **Commit/PR:** #97 (`d1153fc`); questa voce nella PR #99.
 
+### 2026-12-21 03:47 · COORD · chore(plan): nuovo task UI-STYLE per la grafica d'insieme
+- **Cosa:** nuovo task **UI-STYLE** (P3, M4, 24/12 → 06/01): palette, tipografia, spaziature e icone descritte in `docs/design/ui-style.md`; token (`_tokens.scss`, tema chiaro e scuro), componenti `shared/ui` e layout ridisegnati con contrasto WCAG AA; menu laterale che segue la sessione (oggi è una lista fissa dello scaffold: mostra "Log in" anche dopo il login e "Admin" a tutti). QA-RESPONSIVE (P1) ora è bloccato anche da UI-STYLE.
+- **Perché:** oggi tutte le schermate usano lo stile di default dello scaffold e nel piano non c'era un lavoro sulla grafica comune. Le pagine di R02–R12 arrivano tra il 29/12 e il 03/02: fissare lo stile prima evita di rifare ogni pagina dopo e dà un'app coerente per la demo TECWEB. Le pagine dei requisiti usano già i token e i componenti condivisi, quindi cambiano aspetto senza toccare i file di P1 e P2. Senza librerie UI e senza nuove dipendenze (ADR 0006). I file sono condivisi: serve una contract-change prima della PR.
+- **File:** `docs/plan/tasks.json`, `docs/plan/task-details.json`, `docs/plan/PLAN.md` (grafo, Gantt, M4, lista P3, QA-RESPONSIVE, checklist TECWEB), guide P1 e P3, PDF rigenerati.
+- **Come verificare:** `npm run plan:validate` (52 task, 0 avvisi), `npm run deps -- UI-STYLE` (READY).
+- **Prossimi passi:** issue di contract-change (bozza pronta) e, dopo il merge, `npm run issues:sync` per la issue del task.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-21 03:39 · COORD · chore(plan): ripianificazione dopo il ritardo di R02 e R06A (scenario B)
 - **Cosa:** nuove date dal M3 in poi. R06A 22/12 → 29/12, R10 chiude entro il 23/12, R07 29/12 → 07/01, R04 30/12 → 10/01, R03 e R08 08/01 → 17/01, R05A 11/01 → 16/01, R05B 17/01 → 22/01, R11 23/01 → 29/01, R12 30/01 → 03/02, **FREEZE 04/02**, documentazione completa 05/03, **REL-V1 20/03**, SUBMIT 21/03 → 25/03 (consegna interna invariata). Milestone M3–M7 spostate alla scadenza del loro ultimo task.
 - **Perché:** R06A (previsto dal 07/12) e R02 (dal 21/12) partono solo il 22/12. Lo scenario A (solo slittamento) portava SUBMIT oltre il 31/03; lo scenario B accorcia le finestre di R07, R04, R03, R08, R05A, R05B, R09, R11, R06B, R12 e sfrutta la divisione di R02 (#94): R04 e R07 partono dopo R02-BE (28/12) invece che dopo tutto R02. Cammino critico: R06A → R04 → R05A → R05B → R11 → R12 → FREEZE; ogni giorno di ritardo in più su R06A sposta FREEZE di un giorno (R02-BE ha un giorno di margine). Margine sul 31/03: 6 giorni.

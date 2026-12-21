@@ -79,7 +79,7 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - You hand over to: nobody directly (internal or later gating)
 8. **QA-RESPONSIVE** – Responsive and error-handling audit of all screens (issues filed to owners)
    - Dates: 2027-01-25 → 2027-01-31 (milestone M6)
-   - Blocked by: R03
+   - Blocked by: R03, UI-STYLE
    - Deliverables: Responsive and error-handling audit of all screens (issues filed to owners)
    - You hand over to: nobody directly (internal or later gating)
 9. **E2E-CATALOGUE** – Verify the >=10 E2E catalogue is complete, non-duplicate and green in CI
@@ -139,6 +139,7 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | R01 | SCAFFOLD | P3 | done 2026-11-23 |
 | R02-BE, R02 | S0-DATAMODEL | P3 | due 2026-11-29 |
 | R02-BE, R02 | S0-API | P3 | due 2026-11-29 |
+| QA-RESPONSIVE | UI-STYLE | P3 | due 2027-01-06 |
 | TW-README | FREEZE | P3 | due 2027-02-04 |
 | TW-SCHEDA | FREEZE | P3 | due 2027-02-04 |
 | DOC-GIT | FREEZE | P3 | due 2027-02-04 |
