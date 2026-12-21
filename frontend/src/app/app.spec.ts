@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
-import { NAV_LINKS } from './core/layout/nav-links';
+import { NAV_LINKS, visibleLinks } from './core/layout/nav-links';
 
 describe('App', () => {
   beforeEach(() => {
@@ -14,11 +14,11 @@ describe('App', () => {
     });
   });
 
-  it('renders the shell with a link for every feature', async () => {
+  it('renders the shell with the links of an anonymous visitor', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('#side-nav a');
-    expect(links.length).toBe(NAV_LINKS.length);
+    expect(links.length).toBe(visibleLinks(NAV_LINKS, { authenticated: false, admin: false }).length);
   });
 
   it('every navigation link has a route', () => {

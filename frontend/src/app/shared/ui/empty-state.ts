@@ -19,8 +19,9 @@ import { Component, input } from '@angular/core';
       gap: var(--space-3);
       padding: var(--space-7) var(--space-4);
       text-align: center;
-      border: 2px dashed var(--color-border);
+      border: 1px dashed var(--color-border-strong);
       border-radius: var(--radius-lg);
+      background: var(--color-surface);
     }
   `,
 })

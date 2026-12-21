@@ -24,7 +24,7 @@ test('E2E-01: sign up, log in, edit the nickname, log out; the old token is reje
   });
 
   await test.step('log out, then log in again with the same credentials', async () => {
-    await page.getByRole('button', { name: 'Log out' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Log out' }).click();
     await expect(page).toHaveURL(/\/auth\/login/);
     await loginAs(page, { ...account, role: 'USER' });
   });
@@ -47,7 +47,7 @@ test('E2E-01: sign up, log in, edit the nickname, log out; the old token is reje
     try {
       expect((await api.get('me')).status()).toBe(200);
 
-      await page.getByRole('button', { name: 'Log out' }).click();
+      await page.getByRole('main').getByRole('button', { name: 'Log out' }).click();
       await expect(page).toHaveURL(/\/auth\/login/);
       expect(await sessionToken(page)).toBeNull();
 

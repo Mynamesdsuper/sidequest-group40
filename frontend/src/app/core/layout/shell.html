@@ -8,10 +8,27 @@
     [attr.aria-expanded]="navOpen()"
     (click)="toggleNav()"
   >
-    <span aria-hidden="true">☰</span>
+    <svg
+      aria-hidden="true"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
     <span class="visually-hidden">Menu</span>
   </button>
-  <a routerLink="/" class="brand">SideQuest</a>
+  <a routerLink="/" class="brand">
+    <svg class="brand-mark" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+      <path d="M12 2.5a7 7 0 0 0-7 7c0 5 7 12 7 12s7-7 7-12a7 7 0 0 0-7-7Z" fill="currentColor" />
+      <circle cx="12" cy="9.5" r="2.6" fill="var(--color-surface)" />
+    </svg>
+    SideQuest
+  </a>
   <!-- Slot for the notification bell: R06 (P2). -->
   <div class="topbar-actions"></div>
 </header>
@@ -19,7 +36,7 @@
 <div class="body">
   <nav id="side-nav" class="sidenav" aria-label="Main" [class.open]="navOpen()">
     <ul>
-      @for (link of links; track link.path) {
+      @for (link of links(); track link.path) {
         <li>
           <a
             [routerLink]="link.path"
@@ -31,6 +48,9 @@
         </li>
       }
     </ul>
+    @if (loggedIn()) {
+      <button type="button" class="logout" (click)="logout()">Log out</button>
+    }
   </nav>
   @if (navOpen()) {
     <div class="backdrop" aria-hidden="true" (click)="closeNav()"></div>
