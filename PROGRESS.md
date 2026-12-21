@@ -344,7 +344,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/server.ts`, `backend/src/shared/validation/validator.ts`, `backend/tests/unit/validator.test.ts`.
 - **Come verificare:** `cd backend && npx jest tests/unit` (38 test verdi), `npm run lint`, `npm run typecheck`. I test di integrazione richiedono il DB (`docker compose up -d db`): in locale non girati perché Docker era spento; li eseguirà la CI sulla PR.
 - **Prossimi passi:** push e PR `Closes #80` dopo l'accordo nella #80; poi nuova analisi `sonar` sulla PR e falso positivo per S2187.
-- **Commit/PR:** da aggiungere all'apertura della PR.
+- **Commit/PR:** #97 (aperta il 2026-12-21 dopo l'accordo di Vincenzo e Matteo nella #80).
 
 ### 2026-12-13 17:28 · DOC-SONAR · contract-change #80 per i 3 problemi della prima analisi di `develop`
 - **Cosa:** aperta la issue #80 (`type:contract-change`) con la proposta di correzione dei tre problemi SonarCloud nei file condivisi: S9383 in `backend/src/server.ts` (lasciare che `io.close()` chiuda anche `httpServer` e gestire la sua Promise con `.catch`/`.finally` prima di `closeDb()`), S8786 in `backend/src/shared/validation/validator.ts` (regex `EMAIL` senza ambiguità `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`), S2187 in `backend/tests/unit/module-boundaries.test.ts` (falso positivo da segnare su SonarCloud, nessuna modifica al codice).
