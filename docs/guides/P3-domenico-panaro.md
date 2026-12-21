@@ -66,12 +66,12 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - Dates: 2026-11-23 → 2026-11-29 (milestone M1)
    - Blocked by: SETUP
    - Deliverables: Review `docs/design/data-model.md` against assumptions A-05..A-21 (every field, constraint and index); Resolve open points with the module owners; update the Mermaid ER diagram
-   - You hand over to: R02 (P1)
+   - You hand over to: R02-BE, R02 (P1)
 6. **S0-API** – Freeze REST contracts (OpenAPI fragments) and module public APIs
    - Dates: 2026-11-23 → 2026-11-29 (milestone M1)
    - Blocked by: SETUP
    - Deliverables: Review the REST surface in `docs/design/module-contracts.md` and the public API signatures of every module; Once SCAFFOLD is merged: each owner fills the OpenAPI fragment of their module with placeholder paths (method, path, summary, `x-owner`, `x-requirement`, `x-status: planned`)
-   - You hand over to: R02 (P1), R06A (P2)
+   - You hand over to: R02-BE, R02 (P1), R06A (P2)
 7. **SONAR-SETUP** – SonarCloud project, token secret and first green analysis
    - Dates: 2026-11-30 → 2026-12-06 (milestone M2)
    - Blocked by: SCAFFOLD
@@ -174,8 +174,8 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | SETUP (due 2026-11-17) | R01 | P1 | starts 2026-11-25 |
 | SCAFFOLD-BE (done 2026-11-18) | SCAFFOLD-FE, SCAFFOLD-E2E rebase on it (not a formal blocker) | P3, P2 | done |
 | SCAFFOLD (done 2026-11-23) | R01 | P1 | starts 2026-11-25 |
-| S0-DATAMODEL (due 2026-11-29) | R02 | P1 | starts 2026-12-07 |
-| S0-API (due 2026-11-29) | R02 | P1 | starts 2026-12-07 |
+| S0-DATAMODEL (due 2026-11-29) | R02-BE, R02 | P1 | starts 2026-12-22 |
+| S0-API (due 2026-11-29) | R02-BE, R02 | P1 | starts 2026-12-22 |
 | S0-API (due 2026-11-29) | R06A | P2 | starts 2026-12-07 |
 | FREEZE (due 2027-01-31) | TW-README | P1 | starts 2027-02-01 |
 | FREEZE (due 2027-01-31) | TW-SCHEDA | P1 | starts 2027-02-15 |
@@ -196,7 +196,7 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | R11 | R05B | P2 | due 2027-01-17 |
 | R12 | R06A | P2 | due 2026-12-16 |
 | FREEZE | R01 | P1 | due 2026-12-06 |
-| FREEZE | R02 | P1 | due 2026-12-20 |
+| FREEZE | R02 | P1 | due 2027-01-01 |
 | FREEZE | R03 | P1 | due 2027-01-17 |
 | FREEZE | R04 | P2 | due 2027-01-03 |
 | FREEZE | R05A | P2 | due 2027-01-10 |

@@ -306,6 +306,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Prossimi passi:** PR #90 pronta per la review di Vincenzo, con `Closes #17`; ridisegno in VP in DOC-ARCH.
 - **Commit/PR:** #90.
 
+### 2026-12-20 18:48 · COORD · chore(plan): R02 diviso in backend (R02-BE) e frontend (R02)
+- **Cosa:** nel piano R02 diventa due task di Vincenzo: **R02-BE** (modello `Missions`, ciclo di vita, API REST, seed; 22/12 → 28/12) e **R02** (pagine delle missioni, mappa, E2E-02; 22/12 → 01/01, chiude il requisito). R04 e R07 ora sono bloccati solo da R02-BE; R03 e FREEZE restano bloccati da R02. Entrambi passano da M3 a M4. Aggiornati `tasks.json`, `task-details.json`, `PLAN.md` (tabella requisiti, grafo, Gantt, milestone, lista P1), le tre guide e i PDF rigenerati.
+- **Perché:** R02 (scadenza 20/12) e R06A non sono partiti e bloccano R04 e R07, quindi a cascata R08, R11 e la consegna. Con lo slittamento puro (durate invariate) SUBMIT cadrebbe dopo il 31/03; dividere R02 come è stato fatto per R01 (#82/#84/#85) permette a Matteo e a Vincenzo di iniziare R04 e R07 appena è mergiato il backend, mentre le pagine di R02 vanno avanti in parallelo. È la leva 1 della bozza di ripianificazione per il controllo del 22/12.
+- **File:** `docs/plan/tasks.json`, `docs/plan/task-details.json`, `docs/plan/PLAN.md`, `docs/guides/P1-vincenzo-lubrano.md`, `docs/guides/P2-matteo-marino.md`, `docs/guides/P3-domenico-panaro.md`, PDF del piano e delle guide.
+- **Come verificare:** `npm run plan:validate` → "Plan OK: 51 tasks", con 2 avvisi attesi (R04 e R07 iniziano il 21/12, prima della fine di R02-BE: le loro date si aggiornano con la ripianificazione del 22/12).
+- **Prossimi passi:** accordo di Vincenzo (il task è suo) e di Matteo; dopo il merge `npm run issues:sync` per creare la issue di R02-BE e rinominare la #12 in "R02 part 2"; poi le nuove date di R04, R07 e successivi.
+- **Commit/PR:** `2278fcd`, PR #94.
+
 ### 2026-12-20 02:59 · COORD · chore: barra di avanzamento nel README
 - **Cosa:** nuovo script `npm run progress` (`scripts/progress.mjs`) che riscrive nel README, tra i marker `<!-- progress:start -->` e `<!-- progress:end -->`, le barre di avanzamento: task del piano chiusi (13/50, 26%), requisiti R01–R12 (1/14, 7%) e task per persona. Self-check con `node:test` in `scripts/progress.test.mjs`.
 - **Perché:** chi apre il repository vede subito a che punto siamo senza lanciare `npm run deps -- --all`. I numeri vengono dalle stesse fonti di `deps` (piano in `tasks.json` + issue `task:<ID>` chiuse = DONE), quindi non si possono scrivere a mano sbagliati. La percentuale conta i task e non i giorni: pesata sulla durata pianificata sarebbe il 17%, perché i task chiusi finora sono soprattutto quelli brevi di setup.

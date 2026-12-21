@@ -68,7 +68,7 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - You hand over to: R08 (P3), R12 (P3), FREEZE (P3)
 6. **R04** – R04 Acceptance and server-authoritative timer
    - Dates: 2026-12-21 → 2027-01-03 (milestone M4)
-   - Blocked by: R02, R06A
+   - Blocked by: R02-BE, R06A
    - Deliverables: Accept a mission: server stores `deadlineAt = acceptedAt + timeLimit` from `Clock`; secret objectives revealed only now (A-07, A-08); Responses carry `deadlineAt` and `serverNow`; frontend countdown uses the server offset
    - You hand over to: R11 (P3), FREEZE (P3)
 7. **R05A** – R05 part A: progress, SELF/ANSWER verification, abandon, outcomes (USER and TEAM capable)
@@ -148,7 +148,7 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | DOC-UC01-DRAFT | S0-ASSUMPTIONS | P1 | due 2026-11-29 |
 | R06A | R01 | P1 | due 2026-12-06 |
 | R06A | S0-API | P3 | due 2026-11-29 |
-| R04 | R02 | P1 | due 2026-12-20 |
+| R04 | R02-BE | P1 | due 2026-12-28 |
 
 ## 5. How to check whether you can start
 
