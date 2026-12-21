@@ -63,12 +63,12 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - Deliverables: Create/edit mission pages on the R02-BE API; Reusable `shared/map/` Leaflet component with OSM attribution, picker mode and markers mode (A-22); E2E-02
    - You hand over to: FREEZE (P3)
 5. **R07** – R07 Restricted visibility and access enforcement
-   - Dates: 2026-12-21 → 2027-01-03 (milestone M4)
+   - Dates: 2026-12-29 → 2027-01-07 (milestone M4)
    - Blocked by: R02-BE
    - Deliverables: PUBLIC/RESTRICTED visibility; `MissionAccess` allow-list; bind `MissionAccessPort`; Unauthorized users get **404** from detail, objectives, proofs and every related endpoint; mission absent from list, map and search (A-16)
    - You hand over to: R08 (P3), FREEZE (P3)
 6. **R03** – R03 Exploration and search: list, map, filters, secret preview
-   - Dates: 2027-01-04 → 2027-01-17 (milestone M5)
+   - Dates: 2027-01-08 → 2027-01-17 (milestone M5)
    - Blocked by: R02, R07
    - Deliverables: List and interactive map for guests and users; search by keyword, category, availability, mode, participation type, bounding box (A-24); Availability read through `ParticipationQueryPort` (AVAILABLE until R09 binds it)
    - You hand over to: FREEZE (P3)
@@ -93,7 +93,7 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - Deliverables: SRS: glossary, actors, use case diagram (VP), personas, NFR and domain requirements, assumptions rationale
    - You hand over to: DOC-TRACE (P3)
 11. **TW-README** – Final README (TECWEB B.3)
-   - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
+   - Dates: 2027-02-05 → 2027-02-25 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: Final README (TECWEB B.3)
    - You hand over to: REL-RC (P3)
@@ -116,19 +116,19 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 |---|---|---|---|
 | S0-ASSUMPTIONS (due 2026-11-29) | DOC-STATE | P2 | starts 2026-11-30 |
 | S0-ASSUMPTIONS (due 2026-11-29) | DOC-UC01-DRAFT | P2 | starts 2026-11-30 |
-| R01 (due 2026-12-06) | R06A | P2 | starts 2026-12-07 |
+| R01 (due 2026-12-06) | R06A | P2 | starts 2026-12-22 |
 | R01 (due 2026-12-06) | R10 | P3 | starts 2026-12-07 |
-| R01 (due 2026-12-06) | FREEZE | P3 | starts 2027-01-31 |
-| R02-BE (due 2026-12-28) | R04 | P2 | starts 2026-12-29 |
-| R02 (due 2027-01-01) | FREEZE | P3 | starts 2027-01-31 |
-| R07 (due 2027-01-03) | R08 | P3 | starts 2027-01-04 |
-| R07 (due 2027-01-03) | FREEZE | P3 | starts 2027-01-31 |
-| R03 (due 2027-01-17) | FREEZE | P3 | starts 2027-01-31 |
-| DOC-SRS (due 2027-02-21) | DOC-TRACE | P3 | starts 2027-02-22 |
-| TW-README (due 2027-02-21) | REL-RC | P3 | starts 2027-03-01 |
-| TW-SCHEDA (due 2027-02-21) | REL-RC | P3 | starts 2027-03-01 |
-| DOC-GIT (due 2027-02-28) | CLEANUP | P3 | starts 2027-02-28 |
-| DOC-GIT (due 2027-02-28) | REL-RC | P3 | starts 2027-03-01 |
+| R01 (due 2026-12-06) | FREEZE | P3 | starts 2027-02-04 |
+| R02-BE (due 2026-12-28) | R04 | P2 | starts 2026-12-30 |
+| R02 (due 2027-01-01) | FREEZE | P3 | starts 2027-02-04 |
+| R07 (due 2027-01-07) | R08 | P3 | starts 2027-01-08 |
+| R07 (due 2027-01-07) | FREEZE | P3 | starts 2027-02-04 |
+| R03 (due 2027-01-17) | FREEZE | P3 | starts 2027-02-04 |
+| DOC-SRS (due 2027-02-21) | DOC-TRACE | P3 | starts 2027-02-26 |
+| TW-README (due 2027-02-25) | REL-RC | P3 | starts 2027-03-06 |
+| TW-SCHEDA (due 2027-02-21) | REL-RC | P3 | starts 2027-03-06 |
+| DOC-GIT (due 2027-02-28) | CLEANUP | P3 | starts 2027-03-05 |
+| DOC-GIT (due 2027-02-28) | REL-RC | P3 | starts 2027-03-06 |
 
 ### What you need from others
 
@@ -139,9 +139,9 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | R01 | SCAFFOLD | P3 | done 2026-11-23 |
 | R02-BE, R02 | S0-DATAMODEL | P3 | due 2026-11-29 |
 | R02-BE, R02 | S0-API | P3 | due 2026-11-29 |
-| TW-README | FREEZE | P3 | due 2027-01-31 |
-| TW-SCHEDA | FREEZE | P3 | due 2027-01-31 |
-| DOC-GIT | FREEZE | P3 | due 2027-01-31 |
+| TW-README | FREEZE | P3 | due 2027-02-04 |
+| TW-SCHEDA | FREEZE | P3 | due 2027-02-04 |
+| DOC-GIT | FREEZE | P3 | due 2027-02-04 |
 
 ## 5. How to check whether you can start
 

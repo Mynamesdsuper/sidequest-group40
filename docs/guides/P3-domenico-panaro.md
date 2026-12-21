@@ -83,7 +83,7 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - Deliverables: Architecture draft: components, technologies, communication, ER
    - You hand over to: nobody directly (internal or later gating)
 9. **R10** – R10 Exploration teams
-   - Dates: 2026-12-07 → 2026-12-20 (milestone M3)
+   - Dates: 2026-12-07 → 2026-12-23 (milestone M3)
    - Blocked by: R01, S0-DATAMODEL, S0-API, S0-EVENTS
    - Deliverables: Create team (unique name 3–30, max 6 members), TEAM_ADMIN and MEMBER roles; Invite by nickname, accept/decline; leave; admin removes members; admin transfers role before leaving; last member disbands
    - You hand over to: nobody directly (internal or later gating)
@@ -93,37 +93,37 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - Deliverables: Design drafts: domain class diagram, persistence chapter, components diagram
    - You hand over to: nobody directly (internal or later gating)
 11. **R08** – R08 Invitations to restricted missions
-   - Dates: 2027-01-04 → 2027-01-17 (milestone M5)
+   - Dates: 2027-01-08 → 2027-01-17 (milestone M5)
    - Blocked by: R07, R06A
    - Deliverables: Invitations by nickname to RESTRICTED missions; one record per (mission, invitee); re-invite reopens as PENDING; duplicate PENDING → 409; Accept grants access through `missions.grantAccess` (does not accept the mission nor reserve a slot); decline; revoke removes access, started participation continues
    - You hand over to: nobody directly (internal or later gating)
 12. **R11** – R11 Team participation with shared, consistent progress
-   - Dates: 2027-01-18 → 2027-01-26 (milestone M6)
+   - Dates: 2027-01-23 → 2027-01-29 (milestone M6)
    - Blocked by: R10, R04, R05A, R05B
    - Deliverables: TEAM missions: only TEAM_ADMIN accepts on behalf of the team; team needs at least `minTeamSize` members; Wraps the `participations` public API; 409 `ALREADY_PARTICIPATING` for individual + team or two teams
    - You hand over to: nobody directly (internal or later gating)
 13. **R12** – R12 Live cooperative updates with ordering and reconnection
-   - Dates: 2027-01-27 → 2027-01-31 (milestone M6)
+   - Dates: 2027-01-30 → 2027-02-03 (milestone M6)
    - Blocked by: R11, R06A
    - Deliverables: One Socket.IO room per team participation; `team-progress:join/leave` with ack `{ ok, lastSeq }` authorized through `TeamMembershipPort`; `TeamProgressEvent` appended with strictly increasing `seq` in the same transaction; emit only after commit
    - You hand over to: nobody directly (internal or later gating)
 14. **FREEZE** – Feature freeze: R01-R12 merged into develop
-   - Dates: 2027-01-31 → 2027-01-31 (milestone M6)
+   - Dates: 2027-02-04 → 2027-02-04 (milestone M6)
    - Blocked by: R01, R02, R03, R04, R05A, R05B, R06A, R06B, R07, R08, R09, R10, R11, R12
    - Deliverables: Every R task issue is closed and merged into `develop`; CI green on `develop`; announce the freeze to the team (bug fixes only from now)
    - You hand over to: TW-README (P1), TW-SCHEDA (P1), DOC-GIT (P1)
 15. **STABILIZE** – Stabilization week: bug fixes only
-   - Dates: 2027-02-01 → 2027-02-07 (milestone M7)
+   - Dates: 2027-02-05 → 2027-02-11 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: Stabilization week: bug fixes only
    - You hand over to: nobody directly (internal or later gating)
 16. **DOC-ARCH** – Architecture and design chapter final (VP class, sequence, ER diagrams)
-   - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
+   - Dates: 2027-02-05 → 2027-02-25 (milestone M7)
    - Blocked by: FREEZE, DOC-DESIGN-DRAFT, DOC-STATE
    - Deliverables: Architecture and design chapter final (VP class, sequence, ER diagrams)
    - You hand over to: nobody directly (internal or later gating)
 17. **DOC-SONAR** – SonarCloud report, commentary and fixes
-   - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
+   - Dates: 2027-02-05 → 2027-02-25 (milestone M7)
    - Blocked by: FREEZE, SONAR-SETUP
    - Deliverables: SonarCloud report, commentary and fixes
    - You hand over to: nobody directly (internal or later gating)
@@ -133,32 +133,32 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - Deliverables: Documented unit tests: TeamProgressReducer.apply(state, update)
    - You hand over to: nobody directly (internal or later gating)
 19. **DOC-TRACE** – Traceability table and INGSW PDF assembly
-   - Dates: 2027-02-22 → 2027-02-28 (milestone M7)
+   - Dates: 2027-02-26 → 2027-03-04 (milestone M7)
    - Blocked by: DOC-SRS, DOC-ARCH, DOC-TESTPLAN, DOC-UC01
    - Deliverables: Traceability table and INGSW PDF assembly
    - You hand over to: nobody directly (internal or later gating)
 20. **CLEANUP** – Remove Claude Code traces from the final repository (files and history)
-   - Dates: 2027-02-28 → 2027-02-28 (milestone M7)
+   - Dates: 2027-03-05 → 2027-03-05 (milestone M7)
    - Blocked by: STABILIZE, DOC-TRACE, DOC-GIT
    - Deliverables: Agree the final list of what to remove at the Monday sync; everyone has merged their work, no open PRs, all member branches pushed; Files: remove or move out of the repository `CLAUDE.md`; remove the Claude Code references from README, CONTRIBUTING, docs/plan/ (PLAN.md, setup-prompt.md, task data and the PDFs), docs/guides/ (starter prompts and PDFs), docs/design/scaffold-spec.md, PROGRESS.md wording and the .github templates; regenerate the PDFs
    - You hand over to: nobody directly (internal or later gating)
 21. **REL-RC** – Release candidate: code and docs frozen, full CI green, tag v1.0.0-rc.1
-   - Dates: 2027-03-01 → 2027-03-08 (milestone M8)
+   - Dates: 2027-03-06 → 2027-03-13 (milestone M8)
    - Blocked by: CLEANUP, STABILIZE, DOC-TRACE, DOC-SONAR, DOC-UNIT-TIMER, DOC-UNIT-TEAM, DOC-DESIGN-EXAMPLE, DOC-GIT, TW-README, TW-SCHEDA
    - Deliverables: Release candidate: code and docs frozen, full CI green, tag v1.0.0-rc.1
    - You hand over to: nobody directly (internal or later gating)
 22. **REL-DRYRUN** – Exam dry-run: demo rehearsal and cross-module knowledge sessions (everyone explains everyone's code)
-   - Dates: 2027-03-09 → 2027-03-14 (milestone M8)
+   - Dates: 2027-03-14 → 2027-03-19 (milestone M8)
    - Blocked by: REL-RC
    - Deliverables: Exam dry-run: demo rehearsal and cross-module knowledge sessions (everyone explains everyone's code)
    - You hand over to: nobody directly (internal or later gating)
 23. **REL-V1** – Release v1.0.0: merge develop into main, tag, final PDFs
-   - Dates: 2027-03-15 → 2027-03-15 (milestone M8)
+   - Dates: 2027-03-20 → 2027-03-20 (milestone M8)
    - Blocked by: REL-DRYRUN
    - Deliverables: Release PR `develop` → `main` with a merge commit; tag `v1.0.0`; Final PDFs generated and committed; README and summary sheet up to date
    - You hand over to: nobody directly (internal or later gating)
 24. **SUBMIT** – Submit repository URL on the Teams assignment
-   - Dates: 2027-03-16 → 2027-03-25 (milestone M8)
+   - Dates: 2027-03-21 → 2027-03-25 (milestone M8)
    - Blocked by: REL-V1
    - Deliverables: Post the repository URL on the Teams assignment before 25 Mar 2027; Check the repo is public and contains no `node_modules`, secrets or course PDFs
    - You hand over to: nobody directly (internal or later gating)
@@ -176,10 +176,10 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | SCAFFOLD (done 2026-11-23) | R01 | P1 | starts 2026-11-25 |
 | S0-DATAMODEL (due 2026-11-29) | R02-BE, R02 | P1 | starts 2026-12-22 |
 | S0-API (due 2026-11-29) | R02-BE, R02 | P1 | starts 2026-12-22 |
-| S0-API (due 2026-11-29) | R06A | P2 | starts 2026-12-07 |
-| FREEZE (due 2027-01-31) | TW-README | P1 | starts 2027-02-01 |
-| FREEZE (due 2027-01-31) | TW-SCHEDA | P1 | starts 2027-02-15 |
-| FREEZE (due 2027-01-31) | DOC-GIT | P1 | starts 2027-02-15 |
+| S0-API (due 2026-11-29) | R06A | P2 | starts 2026-12-22 |
+| FREEZE (due 2027-02-04) | TW-README | P1 | starts 2027-02-05 |
+| FREEZE (due 2027-02-04) | TW-SCHEDA | P1 | starts 2027-02-15 |
+| FREEZE (due 2027-02-04) | DOC-GIT | P1 | starts 2027-02-15 |
 
 ### What you need from others
 
@@ -189,22 +189,22 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | SCAFFOLD | SCAFFOLD-E2E | P2 | done 2026-11-19 |
 | R10 | R01 | P1 | due 2026-12-06 |
 | R10 | S0-EVENTS | P2 | due 2026-11-29 |
-| R08 | R07 | P1 | due 2027-01-03 |
-| R08 | R06A | P2 | due 2026-12-16 |
-| R11 | R04 | P2 | due 2027-01-03 |
-| R11 | R05A | P2 | due 2027-01-10 |
-| R11 | R05B | P2 | due 2027-01-17 |
-| R12 | R06A | P2 | due 2026-12-16 |
+| R08 | R07 | P1 | due 2027-01-07 |
+| R08 | R06A | P2 | due 2026-12-29 |
+| R11 | R04 | P2 | due 2027-01-10 |
+| R11 | R05A | P2 | due 2027-01-16 |
+| R11 | R05B | P2 | due 2027-01-22 |
+| R12 | R06A | P2 | due 2026-12-29 |
 | FREEZE | R01 | P1 | due 2026-12-06 |
 | FREEZE | R02 | P1 | due 2027-01-01 |
 | FREEZE | R03 | P1 | due 2027-01-17 |
-| FREEZE | R04 | P2 | due 2027-01-03 |
-| FREEZE | R05A | P2 | due 2027-01-10 |
-| FREEZE | R05B | P2 | due 2027-01-17 |
-| FREEZE | R06A | P2 | due 2026-12-16 |
-| FREEZE | R06B | P2 | due 2027-01-31 |
-| FREEZE | R07 | P1 | due 2027-01-03 |
-| FREEZE | R09 | P2 | due 2027-01-24 |
+| FREEZE | R04 | P2 | due 2027-01-10 |
+| FREEZE | R05A | P2 | due 2027-01-16 |
+| FREEZE | R05B | P2 | due 2027-01-22 |
+| FREEZE | R06A | P2 | due 2026-12-29 |
+| FREEZE | R06B | P2 | due 2027-01-29 |
+| FREEZE | R07 | P1 | due 2027-01-07 |
+| FREEZE | R09 | P2 | due 2027-01-23 |
 | DOC-ARCH | DOC-STATE | P2 | due 2026-12-13 |
 | DOC-TRACE | DOC-SRS | P1 | due 2027-02-21 |
 | DOC-TRACE | DOC-TESTPLAN | P2 | due 2027-02-21 |
@@ -213,7 +213,7 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 | REL-RC | DOC-UNIT-TIMER | P2 | due 2027-02-21 |
 | REL-RC | DOC-DESIGN-EXAMPLE | P2 | due 2027-02-28 |
 | REL-RC | DOC-GIT | P1 | due 2027-02-28 |
-| REL-RC | TW-README | P1 | due 2027-02-21 |
+| REL-RC | TW-README | P1 | due 2027-02-25 |
 | REL-RC | TW-SCHEDA | P1 | due 2027-02-21 |
 
 ## 5. How to check whether you can start
@@ -397,7 +397,7 @@ The scaffold was split in three parts that ran in parallel from 18 Nov: **SCAFFO
 5. Create a token, then `gh secret set SONAR_TOKEN`.
 6. Push and check that the first analysis is green.
 
-### CLEANUP – remove the Claude Code traces (28 Feb 2027, before REL-RC)
+### CLEANUP – remove the Claude Code traces (5 Mar 2027, before REL-RC)
 Do this only after DOC-GIT and DOC-TRACE are done and everyone has merged. Files: remove or move out CLAUDE.md and the references in README, CONTRIBUTING, docs/plan, docs/guides (starter prompts and PDFs), scaffold-spec, PROGRESS wording, .github templates. History: rewrite commits to drop the Co-Authored-By trailers (authors and dates stay, so the Git analysis is unaffected). Needs a temporary lift of the branch protection and a force-push, then re-enable and read it back; everyone re-clones. Full checklist in the CLEANUP issue.
 
 ### Giving directives to the team
