@@ -208,13 +208,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-21 20:42 · R06A · feat(notifications): modello registrato, dati demo e test della tabella
+- **Cosa:** registrato il modello `Notification` in `models/index.ts`, aggiunte 3 notifiche demo (ad Alice e Bob, una già letta) nel seed `07-notifications` e 4 test di integrazione sulla tabella.
+- **Perché:** chiude il passo 1 (database) di R06A. I dati demo fanno vedere qualcosa nella campanella senza preparare nulla a mano; il seed usa ID fissi e `ON CONFLICT DO NOTHING`, perché i seed ripartono a ogni reset. I test dimostrano che il `CHECK` sui tipi (A-15) e la foreign key verso `Users` rifiutano i dati sbagliati anche se un servizio dimentica un controllo. Gli ID delle missioni nel payload sono provvisori: le missioni demo arriveranno con R02.
+- **File:** `backend/src/modules/notifications/models/index.ts`, `backend/src/db/seeds/07-notifications.ts`, `backend/tests/integration/notifications-table.test.ts`.
+- **Come verificare:** in `backend`, `npm run test:integration -- notifications-table` (4 test verdi); `npm test` (157 test verdi).
+- **Prossimi passi:** passo 2, API REST (`GET /me/notifications`, segna come letta una o tutte).
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-20 19:36 · R06A · feat(notifications): tabella e modello Notifications
 - **Cosa:** creata la migrazione della tabella `Notifications` (7 colonne, `CHECK` sugli 11 tipi, due indici) e il modello Sequelize `Notification`.
 - **Perché:** è la base di R06A: le notifiche vanno salvate per poterle consultare dopo (A-15). Il `CHECK` rifiuta i tipi non previsti dal contratto; l'indice parziale sulle non lette rende veloce il conteggio della campanella. Tutto in una transazione, così non resta una tabella a metà.
 - **File:** `backend/src/db/migrations/202612201000-notifications-create-notifications.ts`, `backend/src/modules/notifications/models/notification.model.ts`.
 - **Come verificare:** `docker compose up -d db`, poi in `backend` `npm run db:migrate` e `npm run typecheck`.
 - **Prossimi passi:** registrare il modello in `models/index.ts`, dati demo e test dei vincoli; poi le API REST.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `e988806`.
 
 ### 2026-12-20 19:35 · DOC-UC01-DRAFT · DONE: bozza di UC-01 e mockup mergiati in develop
 - **Cosa:** la PR #87 (caso d'uso UC-01 e 8 wireframe) è stata approvata e mergiata in `develop`.
