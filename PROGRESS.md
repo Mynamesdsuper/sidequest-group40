@@ -298,6 +298,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-20 19:44 · COORD · issue di R02-BE, barra aggiornata e skill `session-start`
+- **Cosa:** dopo il merge della #94: `npm run issues:sync` ha creato la #95 (R02-BE, M4, `status:ready` con `npm run deps -- --sync-labels`); la #12 è rinominata "R02 part 2" (milestone M4, nuova finestra 22/12–01/01, checklist e file del solo frontend); nelle #15 (R07) e #16 (R04) il blocco è ora #95. Barra del README ricalcolata (14/51 task, 1/15 requisiti, dopo il merge della #87). Nuova opzione `npm run progress -- --print` (stampa senza scrivere il README) e nuova skill `.claude/skills/session-start/` per tutti e tre: identifica il membro, sincronizza con `develop`, mostra le barre, `deps --mine`, le directive e le PR in attesa; `CLAUDE.md` §3b e §7 rimandano a essa.
+- **Perché:** senza la #95 Vincenzo non poteva aprire la PR del backend con `Closes #…`, e le issue di R04 e R07 indicavano ancora il vecchio blocco. La barra la vede ognuno a inizio sessione con `--print`, ma il README lo riscrive solo il coordinatore con una PR: i numeri cambiano solo quando una issue si chiude al merge, e lo stesso blocco riscritto su più branch andrebbe in conflitto. La skill rende uguale per tutti la routine di inizio sessione che il §3b già chiedeva.
+- **File:** `scripts/progress.mjs`, `README.md`, `CLAUDE.md`, `.claude/skills/session-start/SKILL.md`; su GitHub le issue #95, #12, #15, #16.
+- **Come verificare:** `npm run progress -- --print` non modifica file (`git status` pulito); `node --test scripts/progress.test.mjs` → 3 test verdi; `npm run deps -- R02-BE` → READY; `npm run deps -- R04` → bloccato da R02-BE e R06A.
+- **Prossimi passi:** la cartella `.claude/` va tolta nel CLEANUP (#48) insieme a `CLAUDE.md`; controllo del 22/12 e nuove date di R04, R07 e successivi.
+- **Commit/PR:** `8a662dd`, PR #96.
+
 ### 2026-12-20 18:48 · COORD · chore(plan): R02 diviso in backend (R02-BE) e frontend (R02)
 - **Cosa:** nel piano R02 diventa due task di Vincenzo: **R02-BE** (modello `Missions`, ciclo di vita, API REST, seed; 22/12 → 28/12) e **R02** (pagine delle missioni, mappa, E2E-02; 22/12 → 01/01, chiude il requisito). R04 e R07 ora sono bloccati solo da R02-BE; R03 e FREEZE restano bloccati da R02. Entrambi passano da M3 a M4. Aggiornati `tasks.json`, `task-details.json`, `PLAN.md` (tabella requisiti, grafo, Gantt, milestone, lista P1), le tre guide e i PDF rigenerati.
 - **Perché:** R02 (scadenza 20/12) e R06A non sono partiti e bloccano R04 e R07, quindi a cascata R08, R11 e la consegna. Con lo slittamento puro (durate invariate) SUBMIT cadrebbe dopo il 31/03; dividere R02 come è stato fatto per R01 (#82/#84/#85) permette a Matteo e a Vincenzo di iniziare R04 e R07 appena è mergiato il backend, mentre le pagine di R02 vanno avanti in parallelo. È la leva 1 della bozza di ripianificazione per il controllo del 22/12.
