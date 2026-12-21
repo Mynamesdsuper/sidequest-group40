@@ -208,13 +208,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-21 22:42 · R06A · decisione: contract-change #98 per il gateway Socket.IO
+- **Cosa:** aperta la contract-change #98 verso `auth` (P1): una funzione pubblica `authenticateToken(token)` e un evento `user.sessions.revoked` (logout, cambio password, sospensione).
+- **Perché:** il gateway deve controllare il token dell'handshake come `requireAuth` e chiudere i socket al logout (`realtime-events.md`, Handshake; A-02, A-04). Oggi il controllo è privato in `Authenticator.viewerFor`: copiarlo creerebbe due versioni di una regola di sicurezza, importarlo violerebbe i confini tra moduli.
+- **File:** nessuno (issue #98).
+- **Come verificare:** https://github.com/Mynamesdsuper/sidequest-group40/issues/98
+- **Prossimi passi:** in attesa dell'ok di P1 e P3; intanto il gateway si scrive con una funzione provvisoria al posto di `authenticateToken`.
+- **Commit/PR:** #98.
+
 ### 2026-12-21 22:29 · R06A · feat(notifications): API REST delle notifiche
 - **Cosa:** aggiunte le tre rotte `GET /me/notifications` (pagina + `unreadCount`, filtro `?unread=`), `POST /me/notifications/{id}/read` e `POST /me/notifications/read-all`, con repository, servizio, DTO, controller, frammento OpenAPI e 8 test di integrazione.
 - **Perché:** passo 2 di R06A, secondo il contratto in `module-contracts.md` ("notifications"). Ogni query del repository filtra per `userId` del token: la notifica di un altro utente risponde 404 e non viene toccata (A-16, test negativo). L'ora di lettura viene dal `Clock` (ADR 0003), iniettato nel servizio da `index.ts` (Dependency Injection). Ogni elemento contiene anche `readAt`, che non è nella forma di `notification:new` in `realtime-events.md`: serve per mostrare le notifiche lette, va segnalato nella PR.
 - **File:** `backend/src/modules/notifications/` (`index.ts`, `notifications.routes.ts`, `notifications.controller.ts`, `notifications.openapi.yaml`, `dto/notification.dto.ts`, `services/notification.repository.ts`, `services/notification.service.ts`), `backend/tests/integration/notifications.test.ts`.
 - **Come verificare:** in `backend`, `npm run test:integration -- notifications` (12 test verdi, tabella compresa); `npm test` (165 verdi); `npm run dev` e aprire `/api/docs`, sezione Notifications.
 - **Prossimi passi:** passo 3, gateway Socket.IO con handshake JWT e `NotifierPort`/`RealtimePort` (serve la contract-change per `authenticateToken` in `auth`).
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `4d5ab92`.
 
 ### 2026-12-21 20:42 · R06A · feat(notifications): modello registrato, dati demo e test della tabella
 - **Cosa:** registrato il modello `Notification` in `models/index.ts`, aggiunte 3 notifiche demo (ad Alice e Bob, una già letta) nel seed `07-notifications` e 4 test di integrazione sulla tabella.
