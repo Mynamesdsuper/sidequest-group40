@@ -49,7 +49,7 @@ Generated from `docs/plan/tasks.json`. Task IDs, dates and dependencies are auth
 | Req | Title | Owner | Tasks |
 |---|---|---|---|
 | R01 | Accounts, access, profile | P1 | R01 |
-| R02 | Mission creation and publication | P1 | R02 |
+| R02 | Mission creation and publication | P1 | R02-BE, R02 |
 | R03 | Exploration and search | P1 | R03 |
 | R04 | Acceptance and timed missions | P2 | R04 |
 | R05 | Progress, proofs, completion | P2 | R05A, R05B |
@@ -221,6 +221,7 @@ flowchart LR
   DOC_ARCH_DRAFT["DOC-ARCH-DRAFT"]
   DOC_STATE["DOC-STATE"]
   DOC_UC01_DRAFT["DOC-UC01-DRAFT"]
+  R02_BE["R02-BE"]
   R02["R02"]
   R06A["R06A"]
   R10["R10"]
@@ -266,6 +267,10 @@ flowchart LR
   S0_API --> DOC_ARCH_DRAFT
   S0_ASSUMPTIONS --> DOC_STATE
   S0_ASSUMPTIONS --> DOC_UC01_DRAFT
+  R01 --> R02_BE
+  S0_ASSUMPTIONS --> R02_BE
+  S0_DATAMODEL --> R02_BE
+  S0_API --> R02_BE
   R01 --> R02
   S0_ASSUMPTIONS --> R02
   S0_DATAMODEL --> R02
@@ -277,8 +282,8 @@ flowchart LR
   S0_DATAMODEL --> R10
   S0_API --> R10
   S0_EVENTS --> R10
-  R02 --> R07
-  R02 --> R04
+  R02_BE --> R07
+  R02_BE --> R04
   R06A --> R04
   DOC_ARCH_DRAFT --> DOC_DESIGN_DRAFT
   R07 --> R03
@@ -335,7 +340,7 @@ flowchart LR
   classDef p1 fill:#cfe2ff,stroke:#2f6fdb,color:#10264d
   classDef p2 fill:#d3f0d9,stroke:#2e9b4c,color:#10361a
   classDef p3 fill:#ffe1bf,stroke:#d9801a,color:#4a2a05
-  class SCAFFOLD_FE,S0_ASSUMPTIONS,R01,R02,R07,R03,QA_SEED,QA_RESPONSIVE,E2E_CATALOGUE,DOC_SRS,TW_README,TW_SCHEDA,DOC_GIT p1
+  class SCAFFOLD_FE,S0_ASSUMPTIONS,R01,R02_BE,R02,R07,R03,QA_SEED,QA_RESPONSIVE,E2E_CATALOGUE,DOC_SRS,TW_README,TW_SCHEDA,DOC_GIT p1
   class SCAFFOLD_E2E,S0_EVENTS,DOC_STATE,DOC_UC01_DRAFT,R06A,R04,R05A,R05B,R09,R06B,DOC_UC01,DOC_TESTPLAN,DOC_UNIT_TIMER,DOC_DESIGN_EXAMPLE p2
   class SCAFFOLD_BE,SCAFFOLD,S0_DATAMODEL,S0_API,SONAR_SETUP,DOC_ARCH_DRAFT,R10,DOC_DESIGN_DRAFT,R08,R11,R12,FREEZE,STABILIZE,DOC_ARCH,DOC_SONAR,DOC_UNIT_TEAM,DOC_TRACE,CLEANUP,REL_RC,REL_DRYRUN,REL_V1,SUBMIT p3
 ```
@@ -352,7 +357,8 @@ gantt
   section P1 Vincenzo
   S0-ASSUMPTIONS :s0_assumptions, 2026-11-23, 7d
   R01 :r01, 2026-11-25, 12d
-  R02 :r02, 2026-12-07, 14d
+  R02-BE :r02_be, 2026-12-22, 7d
+  R02 :r02, 2026-12-22, 11d
   R07 :r07, 2026-12-21, 14d
   R03 :r03, 2027-01-04, 14d
   QA-SEED :qa_seed, 2027-01-18, 7d
@@ -411,8 +417,8 @@ gantt
 | M0 | Setup | 2026-11-17 | SETUP |
 | M1 | Sprint 0 – Analysis and contracts | 2026-11-29 | SCAFFOLD-BE, SCAFFOLD-FE, SCAFFOLD-E2E, SCAFFOLD, S0-ASSUMPTIONS, S0-DATAMODEL, S0-API, S0-EVENTS |
 | M2 | Foundations (R01) | 2026-12-06 | R01, SONAR-SETUP, DOC-ARCH-DRAFT |
-| M3 | Missions, notifications, teams | 2026-12-20 | DOC-STATE, DOC-UC01-DRAFT, R02, R06A, R10 |
-| M4 | Holiday sprint | 2027-01-03 | R07, R04, DOC-DESIGN-DRAFT |
+| M3 | Missions, notifications, teams | 2026-12-20 | DOC-STATE, DOC-UC01-DRAFT, R06A, R10 |
+| M4 | Holiday sprint | 2027-01-03 | R02-BE, R02, R07, R04, DOC-DESIGN-DRAFT |
 | M5 | Core gameplay | 2027-01-17 | R03, R05A, R05B, R08 |
 | M6 | Feature freeze | 2027-01-31 | R09, R11, QA-SEED, R06B, R12, QA-RESPONSIVE, E2E-CATALOGUE, FREEZE |
 | M7 | Documentation and quality | 2027-02-28 | STABILIZE, DOC-SRS, TW-README, TW-SCHEDA, DOC-GIT, DOC-UC01, DOC-TESTPLAN, DOC-UNIT-TIMER, DOC-DESIGN-EXAMPLE, DOC-ARCH, DOC-SONAR, DOC-UNIT-TEAM, DOC-TRACE, CLEANUP |
@@ -432,52 +438,58 @@ gantt
    - Blocked by: SETUP, SCAFFOLD
    - Deliverables: Register, login, logout with email + password (bcrypt); JWT HS256 with `tokenVersion`; logout/suspension/password change increment it (A-02); Rate limiting on login and register
    - You hand over to: R06A (P2), R10 (P3), FREEZE (P3)
-3. **R02** – R02 Mission creation, editing, publication, map picker
-   - Dates: 2026-12-07 → 2026-12-20 (milestone M3)
+3. **R02-BE** – R02 part 1: missions backend (model, lifecycle, REST API, seeds)
+   - Dates: 2026-12-22 → 2026-12-28 (milestone M4)
    - Blocked by: R01, S0-ASSUMPTIONS, S0-DATAMODEL, S0-API
-   - Deliverables: Create/edit missions with title, teaser, description, category, objectives, optional place, ORDINARY or SECRET_TIMED mode, conditions; Lifecycle DRAFT → PUBLISHED → CLOSED → ARCHIVED; only DRAFT can be deleted (A-05)
-   - You hand over to: R04 (P2), FREEZE (P3)
-4. **R07** – R07 Restricted visibility and access enforcement
+   - Deliverables: `Missions` model and migration as in the frozen data model; Lifecycle DRAFT → PUBLISHED → CLOSED → ARCHIVED; only DRAFT can be deleted (A-05); REST API with `validate()` and authorization in the service
+   - You hand over to: R04 (P2)
+   - Note: R02 was split on 20 Dec so that R04 and R07 can start on the merged backend while the pages are built.
+4. **R02** – R02 part 2: mission pages, map picker and E2E-02 (completes R02)
+   - Dates: 2026-12-22 → 2027-01-01 (milestone M4)
+   - Blocked by: R01, S0-ASSUMPTIONS, S0-DATAMODEL, S0-API
+   - Deliverables: Create/edit mission pages on the R02-BE API; Reusable `shared/map/` Leaflet component with OSM attribution, picker mode and markers mode (A-22); E2E-02
+   - You hand over to: FREEZE (P3)
+5. **R07** – R07 Restricted visibility and access enforcement
    - Dates: 2026-12-21 → 2027-01-03 (milestone M4)
-   - Blocked by: R02
+   - Blocked by: R02-BE
    - Deliverables: PUBLIC/RESTRICTED visibility; `MissionAccess` allow-list; bind `MissionAccessPort`; Unauthorized users get **404** from detail, objectives, proofs and every related endpoint; mission absent from list, map and search (A-16)
    - You hand over to: R08 (P3), FREEZE (P3)
-5. **R03** – R03 Exploration and search: list, map, filters, secret preview
+6. **R03** – R03 Exploration and search: list, map, filters, secret preview
    - Dates: 2027-01-04 → 2027-01-17 (milestone M5)
    - Blocked by: R02, R07
    - Deliverables: List and interactive map for guests and users; search by keyword, category, availability, mode, participation type, bounding box (A-24); Availability read through `ParticipationQueryPort` (AVAILABLE until R09 binds it)
    - You hand over to: FREEZE (P3)
-6. **QA-SEED** – Consolidated demo dataset covering every feature
+7. **QA-SEED** – Consolidated demo dataset covering every feature
    - Dates: 2027-01-18 → 2027-01-24 (milestone M6)
    - Blocked by: R03
    - Deliverables: Consolidated demo dataset covering every feature
    - You hand over to: nobody directly (internal or later gating)
-7. **QA-RESPONSIVE** – Responsive and error-handling audit of all screens (issues filed to owners)
+8. **QA-RESPONSIVE** – Responsive and error-handling audit of all screens (issues filed to owners)
    - Dates: 2027-01-25 → 2027-01-31 (milestone M6)
    - Blocked by: R03
    - Deliverables: Responsive and error-handling audit of all screens (issues filed to owners)
    - You hand over to: nobody directly (internal or later gating)
-8. **E2E-CATALOGUE** – Verify the >=10 E2E catalogue is complete, non-duplicate and green in CI
+9. **E2E-CATALOGUE** – Verify the >=10 E2E catalogue is complete, non-duplicate and green in CI
    - Dates: 2027-01-25 → 2027-01-31 (milestone M6)
    - Blocked by: R03
    - Deliverables: All 12 scenarios of `docs/tecweb/e2e-catalogue.md` exist, are non-duplicate and green in CI; At least one negative/authorization case present (E2E-04 and E2E-12)
    - You hand over to: nobody directly (internal or later gating)
-9. **DOC-SRS** – SRS: glossary, actors, use case diagram (VP), personas, NFR and domain requirements, assumptions rationale
+10. **DOC-SRS** – SRS: glossary, actors, use case diagram (VP), personas, NFR and domain requirements, assumptions rationale
    - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
    - Blocked by: S0-ASSUMPTIONS
    - Deliverables: SRS: glossary, actors, use case diagram (VP), personas, NFR and domain requirements, assumptions rationale
    - You hand over to: DOC-TRACE (P3)
-10. **TW-README** – Final README (TECWEB B.3)
+11. **TW-README** – Final README (TECWEB B.3)
    - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: Final README (TECWEB B.3)
    - You hand over to: REL-RC (P3)
-11. **TW-SCHEDA** – One-page summary sheet (TECWEB B.3)
+12. **TW-SCHEDA** – One-page summary sheet (TECWEB B.3)
    - Dates: 2027-02-15 → 2027-02-21 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: One-page summary sheet (TECWEB B.3)
    - You hand over to: REL-RC (P3)
-12. **DOC-GIT** – Git repository analysis (commits, contributors, trend)
+13. **DOC-GIT** – Git repository analysis (commits, contributors, trend)
    - Dates: 2027-02-15 → 2027-02-28 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: Git repository analysis (commits, contributors, trend)
@@ -512,7 +524,7 @@ gantt
    - You hand over to: R08 (P3), R12 (P3), FREEZE (P3)
 6. **R04** – R04 Acceptance and server-authoritative timer
    - Dates: 2026-12-21 → 2027-01-03 (milestone M4)
-   - Blocked by: R02, R06A
+   - Blocked by: R02-BE, R06A
    - Deliverables: Accept a mission: server stores `deadlineAt = acceptedAt + timeLimit` from `Clock`; secret objectives revealed only now (A-07, A-08); Responses carry `deadlineAt` and `serverNow`; frontend countdown uses the server offset
    - You hand over to: R11 (P3), FREEZE (P3)
 7. **R05A** – R05 part A: progress, SELF/ANSWER verification, abandon, outcomes (USER and TEAM capable)
@@ -583,12 +595,12 @@ gantt
    - Dates: 2026-11-23 → 2026-11-29 (milestone M1)
    - Blocked by: SETUP
    - Deliverables: Review `docs/design/data-model.md` against assumptions A-05..A-21 (every field, constraint and index); Resolve open points with the module owners; update the Mermaid ER diagram
-   - You hand over to: R02 (P1)
+   - You hand over to: R02-BE, R02 (P1)
 6. **S0-API** – Freeze REST contracts (OpenAPI fragments) and module public APIs
    - Dates: 2026-11-23 → 2026-11-29 (milestone M1)
    - Blocked by: SETUP
    - Deliverables: Review the REST surface in `docs/design/module-contracts.md` and the public API signatures of every module; Once SCAFFOLD is merged: each owner fills the OpenAPI fragment of their module with placeholder paths (method, path, summary, `x-owner`, `x-requirement`, `x-status: planned`)
-   - You hand over to: R02 (P1), R06A (P2)
+   - You hand over to: R02-BE, R02 (P1), R06A (P2)
 7. **SONAR-SETUP** – SonarCloud project, token secret and first green analysis
    - Dates: 2026-11-30 → 2026-12-06 (milestone M2)
    - Blocked by: SCAFFOLD
