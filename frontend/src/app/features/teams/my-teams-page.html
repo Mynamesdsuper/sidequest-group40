@@ -1,0 +1,89 @@
+<app-page-header title="Teams" subtitle="Play missions together: up to 6 members per team." />
+
+@if (loadError()) {
+  <app-error-banner [message]="loadError()!" [retryable]="true" (retry)="load()" />
+} @else if (!teams() || !invitations()) {
+  <app-loading-spinner label="Loading your teams…" />
+} @else {
+  <div class="layout">
+    @if (invitations()!.length) {
+      <section class="card stack" aria-labelledby="invitations-title">
+        <h2 id="invitations-title">Invitations</h2>
+        <ul class="list">
+          @for (inv of invitations()!; track inv.id) {
+            <li class="row" data-testid="team-invitation">
+              <span>
+                <strong>{{ inv.team.name }}</strong>
+                <span class="text-muted">
+                  · from {{ inv.inviter?.nickname ?? 'unknown' }},
+                  {{ inv.createdAt | date: 'mediumDate' }}</span
+                >
+              </span>
+              <span class="cluster">
+                <button class="btn" type="button" [disabled]="busy() === inv.id" (click)="answer(inv, false)">
+                  Decline
+                </button>
+                <button
+                  class="btn btn-primary"
+                  type="button"
+                  [disabled]="busy() === inv.id"
+                  (click)="answer(inv, true)"
+                >
+                  Accept
+                </button>
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="stack" aria-labelledby="teams-title">
+      <h2 id="teams-title">My teams</h2>
+      @if (!teams()!.length) {
+        <app-empty-state title="No teams yet" message="Create a team below, or accept an invitation." />
+      } @else {
+        <ul class="list">
+          @for (team of teams()!; track team.id) {
+            <li class="card row" data-testid="my-team">
+              <a [routerLink]="['/teams', team.id]"
+                ><strong>{{ team.name }}</strong></a
+              >
+              <span class="text-muted">
+                {{ team.role === 'TEAM_ADMIN' ? 'Team admin' : 'Member' }} · {{ team.memberCount }}
+                {{ team.memberCount === 1 ? 'member' : 'members' }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <form
+      class="card stack"
+      [formGroup]="form"
+      (ngSubmit)="create()"
+      novalidate
+      aria-labelledby="create-title"
+    >
+      <h2 id="create-title">Create a team</h2>
+      <p class="text-muted">You will be the team admin: you invite members and manage the team.</p>
+      <app-form-field
+        label="Team name"
+        fieldId="team-name"
+        hint="3 to 30 characters."
+        [error]="nameFieldError()"
+      >
+        <input
+          id="team-name"
+          formControlName="name"
+          maxlength="30"
+          aria-describedby="team-name-hint team-name-error"
+        />
+      </app-form-field>
+      <button class="btn btn-primary" type="submit" [disabled]="creating()">
+        {{ creating() ? 'Creating…' : 'Create team' }}
+      </button>
+    </form>
+  </div>
+}
