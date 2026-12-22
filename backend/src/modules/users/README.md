@@ -35,7 +35,7 @@ Used only by `auth` (contract-change #83): `createAccount`, `findAuthByEmail`, `
 - Seed `01-users`: the demo accounts of `docs/design/scaffold-spec.md` §7.6, with fixed IDs exported as `DEMO_USER_IDS` for the other seeds.
 
 ## Events
-- Emitted: none yet. `user.suspended` (A-04: `missions` closes the PUBLISHED missions of a suspended user) needs a contract-change on the event catalogue, agreed in #61.
+- Emitted: `user.sessions.revoked` `{ userId, reason: LOGOUT | PASSWORD_CHANGED | SUSPENDED }` (contract-change #98), after each successful `tokenVersion` increment: logout (`incrementTokenVersion`), password change (`updatePasswordHash`), suspension (`PATCH /users/{id}/status`, only on a real ACTIVE → SUSPENDED change). `notifications` disconnects the user's sockets; `missions` closes the PUBLISHED missions of a SUSPENDED user (A-04, R02). It replaces the `user.suspended` event discussed in #61.
 - Consumed: none.
 
 ## Layout

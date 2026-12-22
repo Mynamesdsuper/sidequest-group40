@@ -1,4 +1,5 @@
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../shared/errors';
+import type { EventBus, SessionRevocationReason } from '../../../shared/events';
 import { toLimitOffset, toPage, type Page } from '../../../shared/http/pagination';
 import type { Viewer } from '../../../shared/ports';
 import type { ProfilePolicy } from '../domain/profile-policy';
@@ -35,8 +36,24 @@ export class UserService {
   constructor(
     private readonly users: UserRepository,
     private readonly profilePolicy: ProfilePolicy,
+    private readonly events: Pick<EventBus, 'publish'>,
     private readonly points: PointsReader = noPointsYet,
   ) {}
+
+  // --- Sessions (A-02, contract-change #98). tokenVersion grows only through these three paths: logout,
+  // password change and suspension (setStatus below). After each successful write the service publishes
+  // user.sessions.revoked (Observer): notifications disconnects the sockets, missions reacts to SUSPENDED. ---
+
+  /** Logout: every token of the user stops working. */
+  async revokeSessions(id: string): Promise<void> {
+    if (await this.users.incrementTokenVersion(id)) await this.sessionsRevoked(id, 'LOGOUT');
+  }
+
+  /** Password change: the new hash and tokenVersion + 1 are written in one UPDATE. */
+  async changePasswordHash(id: string, passwordHash: string): Promise<void> {
+    if (await this.users.updatePasswordHash(id, passwordHash))
+      await this.sessionsRevoked(id, 'PASSWORD_CHANGED');
+  }
 
   // --- Own profile (/me): the user id always comes from the Viewer, never from the request ----------------
 
@@ -88,11 +105,12 @@ export class UserService {
   async setStatus(viewer: Viewer, id: string, status: UserStatus): Promise<AdminUserDto> {
     this.assertAdmin(viewer);
     this.assertNotSelf(viewer, id);
-    const user = await this.users.setStatus(id, status);
-    if (!user) throw new NotFoundError('User not found');
-    // TODO(R02, P1): close the user's PUBLISHED missions (A-04) once `missions` exists, through the
-    // user.suspended domain event (contract-change still to be opened, agreed in #61).
-    return toAdminUserDto(user);
+    const result = await this.users.setStatus(id, status);
+    if (!result) throw new NotFoundError('User not found');
+    // Only a real ACTIVE -> SUSPENDED change revokes the sessions; missions closes the user's PUBLISHED
+    // missions on this event (A-04, R02).
+    if (result.sessionsRevoked) await this.sessionsRevoked(id, 'SUSPENDED');
+    return toAdminUserDto(result.user);
   }
 
   /**
@@ -108,6 +126,10 @@ export class UserService {
   }
 
   // --- Helpers ----------------------------------------------------------------------------------------------
+
+  private sessionsRevoked(userId: string, reason: SessionRevocationReason): Promise<void> {
+    return this.events.publish('user.sessions.revoked', { userId, reason });
+  }
 
   private async existing(id: string): Promise<User> {
     const user = await this.users.findById(id);
