@@ -304,7 +304,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `README.md` (barra); il codice è nella #88.
 - **Come verificare:** `npm run deps -- R10` → DONE; su `develop` i workflow `ci` e `sonar` di `a9f185f` sono verdi; `cd e2e && npx playwright test` → 12 test verdi (E2E-09 su desktop e mobile). Nota: dopo il pull di `develop` va lanciato `cd backend && npm run db:migrate`, altrimenti `/teams` risponde 500 (tabella `TeamInvitations` mancante, errore `42P01`).
 - **Prossimi passi:** contract-change #89 (manca l'accordo di Vincenzo), poi la PR `docs(design)` su `data-model.md` con `Closes #89`; R11 resta bloccato da R04, R05A e R05B.
-- **Commit/PR:** #88 (`a9f185f`); questa voce in un branch `docs/R10-done`.
+- **Commit/PR:** #88 (`a9f185f`); questa voce nella PR #99.
 
 ### 2026-12-22 01:00 · DOC-SONAR · DONE: contract-change #80 chiusa, nessun problema aperto su SonarCloud
 - **Cosa:** la PR #97 (`fix/sonar-shared-findings`) è stata mergiata su `develop` il 21/12 (`d1153fc`) e ha chiuso la #80. Sull'analisi di `develop` dopo il merge di R10: 0 bug, 0 code smell, 0 vulnerabilità, duplicazione 0%, copertura 96,3% su 3339 righe. S9383 (`server.ts`) e S8786 (regex `EMAIL`) risultano `FIXED` dal 21/12; S2187 (`module-boundaries.test.ts`) risulta già `FIXED` dal 18/12.
@@ -312,7 +312,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** nessuno (il codice è nella #97).
 - **Come verificare:** `gh issue view 80` → CLOSED; API pubblica `https://sonarcloud.io/api/issues/search?componentKeys=Mynamesdsuper_sidequest-group40&rules=typescript:S2187,typescript:S9383,typescript:S8786` → tre problemi `CLOSED`/`FIXED`.
 - **Prossimi passi:** DOC-SONAR dopo FREEZE (report, commento, eventuali correzioni).
-- **Commit/PR:** #97 (`d1153fc`); questa voce in un branch `docs/R10-done`.
+- **Commit/PR:** #97 (`d1153fc`); questa voce nella PR #99.
 
 ### 2026-12-20 19:44 · COORD · issue di R02-BE, barra aggiornata e skill `session-start`
 - **Cosa:** dopo il merge della #94: `npm run issues:sync` ha creato la #95 (R02-BE, M4, `status:ready` con `npm run deps -- --sync-labels`); la #12 è rinominata "R02 part 2" (milestone M4, nuova finestra 22/12–01/01, checklist e file del solo frontend); nelle #15 (R07) e #16 (R04) il blocco è ora #95. Barra del README ricalcolata (14/51 task, 1/15 requisiti, dopo il merge della #87). Nuova opzione `npm run progress -- --print` (stampa senza scrivere il README) e nuova skill `.claude/skills/session-start/` per tutti e tre: identifica il membro, sincronizza con `develop`, mostra le barre, `deps --mine`, le directive e le PR in attesa; `CLAUDE.md` §3b e §7 rimandano a essa.
