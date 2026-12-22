@@ -112,6 +112,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-22 15:50 · R02-BE · chore: avvio del backend delle missioni
+- **Cosa:** aperto il branch `feature/R02-BE-missions` da `develop` (dopo il merge di R01 e di R10) e risposto alla direttiva #91 con le date di consegna.
+- **Perché:** la direttiva #91 chiede di iniziare R02 entro il 22/12. Con la divisione decisa nella #94, R02-BE (modello `Missions`, ciclo di vita, blocco delle modifiche, API REST, seed) sblocca R04 di Matteo e la mia R07, mentre le pagine (R02) possono procedere in parallelo. `npm run deps -- R02-BE` dà READY.
+- **File:** nessun file di codice ancora; il modulo `missions` contiene solo lo scheletro dello scaffold.
+- **Come verificare:** il branch `feature/R02-BE-missions` su GitHub; il commento sulla #91.
+- **Prossimi passi:** PR di R02-BE entro il 28/12 (in bozza appena ci sono migration e modelli); pagine e mappa (R02) entro l'1/1.
+- **Commit/PR:** da aggiungere
+
 ### 2026-12-18 14:57 · R01 · feat(auth, profile, admin): frontend di R01 ed E2E-01 (R01, parte 3) — DONE
 - **Cosa:** frontend completo di R01.
   - `core/auth`: `AuthService` con token e utente in signal e in `localStorage`, ripristinati al reload; `authInterceptor`, che su un 401 chiude la sessione e porta al login con `returnUrl`; `authGuard` e `adminGuard`.
