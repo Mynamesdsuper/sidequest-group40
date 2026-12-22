@@ -298,6 +298,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-22 03:40 · COORD · accordo sulla contract-change #98 (token del socket e revoca delle sessioni)
+- **Cosa:** commentato l'accordo di P3 nella #98 di Matteo (R06A): funzione pubblica `auth.authenticateToken(token)` per l'handshake Socket.IO ed evento di dominio `user.sessions.revoked`, con cui `notifications` disconnette i socket di un utente dopo logout, cambio password o sospensione.
+- **Perché:** il gateway deve applicare la stessa regola di `requireAuth` (firma, scadenza, `tokenVersion`, utente non sospeso) senza copiarla né importare file interni di `auth`; senza l'evento un utente sospeso continuerebbe a ricevere notifiche (A-02, A-04). Proposto che l'evento lo emetta `users`, perché `tokenVersion` cresce solo in tre punti di `user.repository.ts` (`incrementTokenVersion`, `updatePasswordHash`, `setStatus` verso `SUSPENDED`): così lo emette solo il modulo che possiede il dato e nessun caso viene dimenticato. `auth` e `users` sono di Vincenzo: se è d'accordo ma non ha tempo, Matteo può aprire la PR con lui come revisore obbligatorio (CODEOWNERS).
+- **File:** nessuno (commento nella #98).
+- **Come verificare:** `gh issue view 98 --comments`.
+- **Prossimi passi:** accordo di Vincenzo nella #98, poi la PR; per R12 le room di squadra ricevono la stessa disconnessione senza modifiche.
+- **Commit/PR:** #98 (commento del 22/12); questa voce nella PR della ripianificazione.
+
 ### 2026-12-22 01:05 · R10 · DONE: squadre di esplorazione mergiate su `develop`
 - **Cosa:** la PR #88 è stata mergiata con squash su `develop` il 21/12 (`a9f185f`) dopo le approvazioni di Matteo e di Vincenzo; la issue #14 si è chiusa con `Closes #14`. Entrano il modulo `teams` (migrazione, dominio `TeamName`/`TeamRoster`/`TeamInvitationState`, `TeamRepository`, `TeamService`, `TeamInvitationService`, 13 rotte, `TeamMembershipPort`, seed `04-teams`), le pagine `/teams` e `/teams/:id`, la E2E-09 e la riga di tracciabilità. Barra del README ricalcolata: 15/51 task, 2/15 requisiti.
 - **Perché:** R10 è il primo requisito di P3 e il primo del pacchetto B: R11 (partecipazione di squadra) e R12 (aggiornamenti live) si appoggiano su `TeamMembershipPort` e sugli eventi `team.*`. La barra la aggiorna solo il coordinatore a ogni task chiuso, per non riscrivere lo stesso blocco del README su più branch.
