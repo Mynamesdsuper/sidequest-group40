@@ -306,6 +306,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Prossimi passi:** PR #90 pronta per la review di Vincenzo, con `Closes #17`; ridisegno in VP in DOC-ARCH.
 - **Commit/PR:** #90.
 
+### 2026-12-20 19:44 · COORD · issue di R02-BE, barra aggiornata e skill `session-start`
+- **Cosa:** dopo il merge della #94: `npm run issues:sync` ha creato la #95 (R02-BE, M4, `status:ready` con `npm run deps -- --sync-labels`); la #12 è rinominata "R02 part 2" (milestone M4, nuova finestra 22/12–01/01, checklist e file del solo frontend); nelle #15 (R07) e #16 (R04) il blocco è ora #95. Barra del README ricalcolata (14/51 task, 1/15 requisiti, dopo il merge della #87). Nuova opzione `npm run progress -- --print` (stampa senza scrivere il README) e nuova skill `.claude/skills/session-start/` per tutti e tre: identifica il membro, sincronizza con `develop`, mostra le barre, `deps --mine`, le directive e le PR in attesa; `CLAUDE.md` §3b e §7 rimandano a essa.
+- **Perché:** senza la #95 Vincenzo non poteva aprire la PR del backend con `Closes #…`, e le issue di R04 e R07 indicavano ancora il vecchio blocco. La barra la vede ognuno a inizio sessione con `--print`, ma il README lo riscrive solo il coordinatore con una PR: i numeri cambiano solo quando una issue si chiude al merge, e lo stesso blocco riscritto su più branch andrebbe in conflitto. La skill rende uguale per tutti la routine di inizio sessione che il §3b già chiedeva.
+- **File:** `scripts/progress.mjs`, `README.md`, `CLAUDE.md`, `.claude/skills/session-start/SKILL.md`; su GitHub le issue #95, #12, #15, #16.
+- **Come verificare:** `npm run progress -- --print` non modifica file (`git status` pulito); `node --test scripts/progress.test.mjs` → 3 test verdi; `npm run deps -- R02-BE` → READY; `npm run deps -- R04` → bloccato da R02-BE e R06A.
+- **Prossimi passi:** la cartella `.claude/` va tolta nel CLEANUP (#48) insieme a `CLAUDE.md`; controllo del 22/12 e nuove date di R04, R07 e successivi.
+- **Commit/PR:** `8a662dd`, PR #96.
+
 ### 2026-12-20 18:48 · COORD · chore(plan): R02 diviso in backend (R02-BE) e frontend (R02)
 - **Cosa:** nel piano R02 diventa due task di Vincenzo: **R02-BE** (modello `Missions`, ciclo di vita, API REST, seed; 22/12 → 28/12) e **R02** (pagine delle missioni, mappa, E2E-02; 22/12 → 01/01, chiude il requisito). R04 e R07 ora sono bloccati solo da R02-BE; R03 e FREEZE restano bloccati da R02. Entrambi passano da M3 a M4. Aggiornati `tasks.json`, `task-details.json`, `PLAN.md` (tabella requisiti, grafo, Gantt, milestone, lista P1), le tre guide e i PDF rigenerati.
 - **Perché:** R02 (scadenza 20/12) e R06A non sono partiti e bloccano R04 e R07, quindi a cascata R08, R11 e la consegna. Con lo slittamento puro (durate invariate) SUBMIT cadrebbe dopo il 31/03; dividere R02 come è stato fatto per R01 (#82/#84/#85) permette a Matteo e a Vincenzo di iniziare R04 e R07 appena è mergiato il backend, mentre le pagine di R02 vanno avanti in parallelo. È la leva 1 della bozza di ripianificazione per il controllo del 22/12.
@@ -338,6 +346,30 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Prossimi passi:** ridisegnare i tre diagrammi in Visual Paradigm ed esportare i PNG in `docs/ingsw/img/` (checklist della #17); poi PR con `Closes #17`, review di Vincenzo.
 - **Commit/PR:** `3290545`, #90 (bozza).
 
+### 2026-12-20 02:23 · R10 · contract-change #89: transizioni degli inviti di team
+- **Cosa:** aperta la contract-change #89 per aggiungere alla tabella "State transitions" di `docs/design/data-model.md` due transizioni degli inviti di team: `ACCEPTED → PENDING` (nuovo invito a un ex membro) e `PENDING → REVOKED` quando la squadra si scioglie. Collegata alla #88 con un commento.
+- **Perché:** con `UNIQUE (teamId, inviteeId)` (TI1) un ex membro ha ancora la sua riga in `ACCEPTED`; la tabella congelata permette la riapertura solo da `DECLINED`/`REVOKED`, quindi senza la modifica non potrebbe rientrare, contro TM1. La revoca allo scioglimento era una decisione del piano sulla #14 ma mancava nella tabella. Cambia solo la documentazione, non schema, API o eventi; tocca solo P3.
+- **File:** nessuno nel repo (issue #89); dopo l'accordo, PR `docs(design)` su `data-model.md`.
+- **Come verificare:** `gh issue view 89`; il comportamento è già coperto dai test di integrazione della #88 (reinvito dopo la rimozione, scioglimento).
+- **Prossimi passi:** accordo di Vincenzo e Matteo, poi la PR di documentazione con `Closes #89`.
+- **Commit/PR:** #89, #88.
+
+### 2026-12-20 02:01 · R10 · feat(teams): pagine delle squadre, E2E-09 e documentazione
+- **Cosa:** frontend `features/teams`: `TeamsApi` (le 13 chiamate REST), pagina "Teams" (`/teams`: le mie squadre con ruolo e numero di membri, creazione, inviti ricevuti con accetta/rifiuta) e pagina della squadra (`/teams/:id`: membri e ruoli, esci; per l'admin invita per nickname, inviti pendenti con revoca, rimuovi, rendi admin, rinomina), con stati di caricamento, vuoto ed errore e `ConfirmDialog` per le azioni irreversibili. Spec E2E-09 `e2e/tests/p3-e2e-09-teams.spec.ts`: alice crea la squadra, invita dave ed erin, entrambi accettano, erin esce, alice passa il ruolo di admin a dave. Riga R10 nella tracciabilità (`docs/ingsw/05-traceability/P3.md`, file creato ora) e stato `done` nella tabella del README.
+- **Perché:** completa la Definition of Done di R10. Gli errori dei form (nome già usato, nickname inesistente, squadra piena, invito già pendente) sono mostrati accanto al campo con messaggi chiari, gli altri dal toast dell'interceptor. La pagina di una squadra di cui non si è membri mostra "Team not found", coerente con il 404 del backend (A-16). L'E2E usa tre contesti del browser (un utente ciascuno) e un nome di squadra unico per run e per progetto, perché desktop e mobile condividono lo stesso database.
+- **File:** `frontend/src/app/features/teams/`, `e2e/tests/p3-e2e-09-teams.spec.ts`, `docs/ingsw/05-traceability/P3.md`, `README.md`.
+- **Come verificare:** `cd frontend && npm run lint && npm test -- --watch=false && npx ng build`; `cd e2e && npx playwright test` (12 test verdi, E2E-09 su desktop 1280 px e mobile 390 px).
+- **Prossimi passi:** review di Vincenzo sulla #88; contract-change per la transizione ACCEPTED → PENDING in `data-model.md`.
+- **Commit/PR:** `3c51fe5`, #88.
+
+### 2026-12-20 01:56 · R10 · feat(teams): backend di squadre, membri e inviti di squadra
+- **Cosa:** modulo `teams` lato backend: migrazione `202612200150-teams-create-teams` (`Teams`, `TeamMemberships`, `TeamInvitations` come da data model congelato), classi di dominio `TeamName`, `TeamRoster`, `TeamInvitationState`, `TeamRepository`, `TeamService` e `TeamInvitationService`, controller e le 13 rotte R10 con `validate()`, binding di `TeamMembershipPort` (`isMember`, `isAdmin`, `membersOf`, `teamsOf`), seed `04-teams` (Night Owls: alice admin, bob; Map Makers: carol admin, dave; un invito PENDING a erin), frammento OpenAPI con `x-status: done` e schemi, README del modulo.
+- **Perché:** R10 e A-19: massimo 6 membri, un solo TEAM_ADMIN attivo, l'admin trasferisce il ruolo prima di uscire, l'ultimo membro scioglie la squadra (la riga resta per le partecipazioni di R11, il nome torna libero, gli inviti pendenti diventano REVOKED). Autorizzazione nei service: chi non è membro riceve 404 (A-16), un membro non admin 403. Concorrenza: ogni modifica blocca prima la riga `Team` (`SELECT … FOR UPDATE`) e poi l'invito, sempre in quest'ordine per evitare deadlock; le risposte agli inviti sono `UPDATE … WHERE status = 'PENDING'` (I1). Gli eventi (`team.invitation.created/responded`, `team.member.joined/left`) partono solo dopo il commit; le notifiche le produce `notifications` (R06A, P2). I nickname arrivano dall'API pubblica di `users`, mai dalla tabella. Scelta da segnalare: un invito ACCEPTED viene riaperto come PENDING quando l'ex membro viene invitato di nuovo (TM1 + TI1), transizione che la tabella "State transitions" di `data-model.md` non elenca: serve una piccola contract-change sul documento.
+- **File:** `backend/src/modules/teams/`, `backend/src/db/migrations/202612200150-teams-create-teams.ts`, `backend/src/db/seeds/04-teams.ts`, `backend/tests/unit/teams-domain.test.ts`, `backend/tests/integration/teams.test.ts`.
+- **Come verificare:** `cd backend && npm test` (183 test verdi, 30 nuovi: valori limite di A-19, due accept concorrenti per l'ultimo posto con un 200 e un 409 `TEAM_FULL`, casi negativi di autorizzazione 404/403); `npm run lint`, `npm run typecheck`.
+- **Prossimi passi:** frontend `features/teams` (le mie squadre, dettaglio, inviti ricevuti), E2E-09, riga di tracciabilità, tabella del README; contract-change per la transizione ACCEPTED → PENDING.
+- **Commit/PR:** `fc0f78d`, #88.
+
 ### 2026-12-20 01:46 · DOC-ARCH-DRAFT · DONE: bozze di architettura, tecnologie e diagramma ER su `develop`
 - **Cosa:** la PR #77 è stata mergiata con squash su `develop` il 18/12 (`0eb4aa3`) dopo l'approvazione di Vincenzo; la issue #9 si è chiusa con `Closes #9`. Entrano `docs/ingsw/02-design/architecture.md` (stile, moduli, strati, comunicazione tra moduli, aspetti trasversali, deployment), `docs/ingsw/02-design/technologies-and-communication.md` (tecnologie, REST, Socket.IO, ordine e riconnessione di R12) e `docs/uml/er.puml` (16 tabelle).
 - **Perché:** sono la base del capitolo di progettazione del documento INGSW e sbloccano DOC-DESIGN-DRAFT. Vincenzo ha lasciato quattro note non bloccanti da riprendere in DOC-ARCH: l'handshake Socket.IO deve controllare anche `tokenVersion` e lo stato dell'utente (proposta `auth.authenticate(token)`, contract-change da decidere con Matteo); usare sul socket gli stessi codici del REST (`UNAUTHORIZED` e `INVALID_TOKEN`); descrivere il Repository come classi sopra i modelli Sequelize (`UserRepository` in `users`); la riga di `auth` deve dire che passa dalle funzioni account di `users` (#83) e non tocca la tabella.
@@ -361,6 +393,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `git grep -i "claude code" -- . ':!docs/guides' ':!PROGRESS.md' ':!CLAUDE.md'` trova solo la descrizione del task CLEANUP; `git grep -i -c claude -- . ':!PROGRESS.md'` → 55 menzioni (erano 58); `npm run plan:validate` → "Plan OK".
 - **Prossimi passi:** review e merge; il resto delle tracce nel CLEANUP (#48).
 - **Commit/PR:** `072919b`, #81.
+
+### 2026-12-13 17:35 · DOC-SONAR · fix(shared): correzioni della contract-change #80 preparate in locale
+- **Cosa:** sul branch `fix/sonar-shared-findings` applicate le due correzioni proposte nella #80: `shutdown()` in `backend/src/server.ts` lascia che `io.close()` chiuda anche `httpServer` e gestisce la sua Promise (`.catch` con log, poi `closeDb()` e uscita); la regex `EMAIL` in `backend/src/shared/validation/validator.ts` diventa `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`. Aggiunti in `backend/tests/unit/validator.test.ts` un indirizzo valido con più punti e i tre casi ora rifiutati (`a@b..c`, `a@.b.c`, `a@b.c.`). S2187 non richiede codice: sarà segnato come falso positivo su SonarCloud.
+- **Perché:** preparare il codice mentre si attende l'accordo di Vincenzo e Matteo sulla #80, così la PR si apre appena arriva l'OK (la regola chiede l'accordo prima della PR, non prima del codice). Il punto è spiegato nella voce delle 17:28: la doppia chiusura del server e la Promise senza gestione (S9383), la regex ambigua (S8786).
+- **File:** `backend/src/server.ts`, `backend/src/shared/validation/validator.ts`, `backend/tests/unit/validator.test.ts`.
+- **Come verificare:** `cd backend && npx jest tests/unit` (38 test verdi), `npm run lint`, `npm run typecheck`. I test di integrazione richiedono il DB (`docker compose up -d db`): in locale non girati perché Docker era spento; li eseguirà la CI sulla PR.
+- **Prossimi passi:** push e PR `Closes #80` dopo l'accordo nella #80; poi nuova analisi `sonar` sulla PR e falso positivo per S2187.
+- **Commit/PR:** #97 (aperta il 2026-12-21 dopo l'accordo di Vincenzo e Matteo nella #80).
 
 ### 2026-12-13 17:28 · DOC-SONAR · contract-change #80 per i 3 problemi della prima analisi di `develop`
 - **Cosa:** aperta la issue #80 (`type:contract-change`) con la proposta di correzione dei tre problemi SonarCloud nei file condivisi: S9383 in `backend/src/server.ts` (lasciare che `io.close()` chiuda anche `httpServer` e gestire la sua Promise con `.catch`/`.finally` prima di `closeDb()`), S8786 in `backend/src/shared/validation/validator.ts` (regex `EMAIL` senza ambiguità `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`), S2187 in `backend/tests/unit/module-boundaries.test.ts` (falso positivo da segnare su SonarCloud, nessuna modifica al codice).
@@ -386,6 +426,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `gh run list --branch develop --workflow sonar`; https://sonarcloud.io/summary/overall?id=Mynamesdsuper_sidequest-group40&branch=develop ; `npm run deps -- SONAR-SETUP` → DONE.
 - **Prossimi passi:** controllo `sonarcloud` verde su #77 e #78; i tre problemi in una contract-change prima di DOC-SONAR.
 - **Commit/PR:** #76 (`455afd3`); questa voce nella PR #77.
+
+### 2026-12-01 13:54 · R10 · piano pubblicato nella #14
+- **Cosa:** pubblicato nella issue #14 il piano di implementazione di R10, preparato mentre il task era bloccato da R01: migrazione, classi di dominio (`TeamRoster`, stato degli inviti, nome), service con autorizzazione e lock, rotte, binding di `TeamMembershipPort`, test (unitari, integrazione con accept concorrenti, E2E-09), seed e documentazione; più tre decisioni dentro A-19 (squadra sciolta = 404, inviti pendenti di una squadra sciolta diventano REVOKED, un membro rimosso può essere reinvitato).
+- **Perché:** sfruttare l'attesa di R01 e partire subito appena sbloccato; il piano rende le scelte revisionabili prima del codice.
+- **File:** nessuno nel repository; commento nella #14.
+- **Come verificare:** `gh issue view 14 --comments`.
+- **Prossimi passi:** implementazione dopo il merge di R01.
+- **Commit/PR:** registrata nel primo commit del branch di R10.
 
 ### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
 - **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.

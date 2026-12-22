@@ -10,10 +10,10 @@ SideQuest is a web app where users create and play missions (ordinary or secret-
 **Progress on 2026-12-20** (closed task issues; rebuild with `npm run progress`):
 
 ```text
-Plan tasks      ████████░░░░░░░░░░░░░░░░░░░░░░  26%  (13/50)
-Requirements    ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░   7%  (1/14)
-  P1 tasks      █████░░░░░░░░░░░░░░░░░░░░░░░░░  17%  (2/12)
-  P2 tasks      ██████░░░░░░░░░░░░░░░░░░░░░░░░  21%  (3/14)
+Plan tasks      ████████░░░░░░░░░░░░░░░░░░░░░░  27%  (14/51)
+Requirements    ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░   7%  (1/15)
+  P1 tasks      █████░░░░░░░░░░░░░░░░░░░░░░░░░  15%  (2/13)
+  P2 tasks      █████████░░░░░░░░░░░░░░░░░░░░░  29%  (4/14)
   P3 tasks      ██████████░░░░░░░░░░░░░░░░░░░░  33%  (8/24)
 ```
 <!-- progress:end -->
@@ -98,7 +98,7 @@ With the backend running: Swagger UI at http://localhost:3000/api/docs, raw Open
 | R07 | Restricted visibility | P1 | planned |
 | R08 | Invitations | P3 | planned |
 | R09 | Capacity and waitlist | P2 | planned |
-| R10 | Exploration teams | P3 | planned |
+| R10 | Exploration teams | P3 | done |
 | R11 | Team participation | P3 | planned |
 | R12 | Live cooperative updates | P3 | planned |
 

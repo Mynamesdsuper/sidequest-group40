@@ -15,6 +15,10 @@ x-templates:
   status: &status { name: status, in: query, schema: { type: string, enum: [PENDING, ACCEPTED, DECLINED, REVOKED] } }
   auth: &auth [{ bearerAuth: [] }]
   error: &error { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  team: &team { application/json: { schema: { $ref: '#/components/schemas/TeamsTeam' } } }
+  invitation: &invitation { application/json: { schema: { $ref: '#/components/schemas/TeamsInvitation' } } }
+  invitations: &invitations { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TeamsInvitation' } } } }
+  nameBody: &nameBody { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TeamsNameRequest' } } } }
 
 paths:
   /teams:
@@ -23,10 +27,11 @@ paths:
       summary: Create a team; the caller becomes TEAM_ADMIN
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody: *nameBody
       responses:
-        '201': { description: Team created }
+        '201': { description: Team created, content: *team }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { description: TEAM_NAME_TAKEN, content: *error }
@@ -37,10 +42,13 @@ paths:
       summary: Teams of the logged-in user, with the user's role in each
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: List of teams }
+        '200':
+          description: List of teams
+          content:
+            application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TeamsMyTeam' } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /teams/{id}:
@@ -50,10 +58,10 @@ paths:
       summary: Team detail with members and roles (members only)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: Team detail }
+        '200': { description: Team detail, content: *team }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
@@ -61,10 +69,11 @@ paths:
       summary: Rename the team (team admin)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody: *nameBody
       responses:
-        '200': { description: Team updated }
+        '200': { description: Team updated, content: *team }
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { description: Not the team admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -77,10 +86,13 @@ paths:
       summary: Invite a user to the team by nickname (team admin)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [nickname], properties: { nickname: { type: string, minLength: 1, maxLength: 30 } } } } }
       responses:
-        '201': { description: Team invitation created (PENDING) }
+        '201': { description: Team invitation created (PENDING), content: *invitation }
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { description: Not the team admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -90,11 +102,11 @@ paths:
       summary: Invitations sent by the team (team admin)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       parameters: [*status]
       responses:
-        '200': { description: List of team invitations }
+        '200': { description: List of team invitations, content: *invitations }
         '403': { description: Not the team admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
 
@@ -104,11 +116,11 @@ paths:
       summary: Team invitations received by the logged-in user
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       parameters: [*status]
       responses:
-        '200': { description: List of team invitations }
+        '200': { description: List of team invitations, content: *invitations }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /team-invitations/{id}/accept:
@@ -118,10 +130,10 @@ paths:
       summary: Accept a team invitation (invitee); re-checks the 6-member cap under lock, and maxTeamSize and A-20 if the team has an active participation
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: 'Invitation accepted, the caller is a MEMBER' }
+        '200': { description: 'Invitation accepted, the caller is a MEMBER', content: *invitation }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: 'INVITATION_NOT_PENDING, TEAM_FULL, or (team with an active participation) MISSION_TEAM_FULL or ALREADY_PARTICIPATING', content: *error }
 
@@ -132,10 +144,10 @@ paths:
       summary: Decline a team invitation (invitee)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: Invitation declined }
+        '200': { description: Invitation declined, content: *invitation }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: INVITATION_NOT_PENDING, content: *error }
 
@@ -146,10 +158,10 @@ paths:
       summary: Revoke a pending team invitation (team admin)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: Invitation revoked }
+        '200': { description: Invitation revoked, content: *invitation }
         '403': { description: Not the team admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: INVITATION_NOT_PENDING, content: *error }
@@ -161,7 +173,7 @@ paths:
       summary: Leave the team (the last member disbands it)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
         '204': { description: Left the team }
@@ -175,7 +187,7 @@ paths:
       summary: Remove a member (team admin)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
         '204': { description: Member removed }
@@ -190,10 +202,15 @@ paths:
       summary: Give the TEAM_ADMIN role to another member (team admin)
       x-owner: P3
       x-requirement: R10
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [userId], properties: { userId: { type: string, format: uuid } } } } }
       responses:
-        '200': { description: Role transferred }
+        '200':
+          description: Role transferred
+          content: { application/json: { schema: { type: object, required: [userId], properties: { userId: { type: string, format: uuid } } } } }
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { description: Not the team admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -281,3 +298,48 @@ paths:
         '403': { description: Not the team admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: INVALID_STATE, content: *error }
+
+components:
+  schemas:
+    TeamsNameRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, description: 'Trimmed, inner spaces collapsed; 3-30 characters, unique (case-insensitive) among active teams' }
+    TeamsMember:
+      type: object
+      required: [userId, nickname, avatarUrl, role, joinedAt]
+      properties:
+        userId: { type: string, format: uuid }
+        nickname: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+        role: { type: string, enum: [TEAM_ADMIN, MEMBER] }
+        joinedAt: { type: string, format: date-time }
+    TeamsTeam:
+      type: object
+      required: [id, name, createdAt, myRole, members]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }
+        myRole: { type: string, enum: [TEAM_ADMIN, MEMBER] }
+        members: { type: array, items: { $ref: '#/components/schemas/TeamsMember' } }
+    TeamsMyTeam:
+      type: object
+      required: [id, name, role, memberCount]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        role: { type: string, enum: [TEAM_ADMIN, MEMBER] }
+        memberCount: { type: integer, minimum: 1, maximum: 6 }
+    TeamsInvitation:
+      type: object
+      required: [id, status, createdAt, respondedAt, team, inviter, invitee]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING, ACCEPTED, DECLINED, REVOKED] }
+        createdAt: { type: string, format: date-time }
+        respondedAt: { type: [string, 'null'], format: date-time }
+        team: { type: object, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        inviter: { oneOf: [{ $ref: '#/components/schemas/UsersSummary' }, { type: 'null' }] }
+        invitee: { oneOf: [{ $ref: '#/components/schemas/UsersSummary' }, { type: 'null' }] }

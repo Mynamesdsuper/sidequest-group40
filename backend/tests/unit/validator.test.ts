@@ -46,6 +46,10 @@ describe('Validator rules', () => {
     );
     expect(valueOf(v.email().validate('Alice@SideQuest.test'))).toBe('alice@sidequest.test');
     expect(errorsOf(v.email().validate('alice@'))[0].message).toBe('must be a valid email address');
+    expect(valueOf(v.email().validate('a.b@x.y.z'))).toBe('a.b@x.y.z');
+    for (const bad of ['a@b..c', 'a@.b.c', 'a@b.c.']) {
+      expect(errorsOf(v.email().validate(bad))[0].message).toBe('must be a valid email address');
+    }
     expect(valueOf(v.uuid().validate('3F2504E0-4F89-41D3-9A0C-0305E82C3301'))).toBe(
       '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
     );
