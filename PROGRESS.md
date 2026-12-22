@@ -118,7 +118,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/shared/events/domain-events.ts` (file condiviso, coperto dalla #98), `backend/src/modules/auth/{index.ts,services/authenticator.ts,README.md}`, `backend/src/modules/users/{index.ts,services/user.service.ts,services/user.repository.ts,README.md}`, `backend/tests/integration/session-revocation.test.ts`.
 - **Come verificare:** `cd backend && npm test`: 192 verdi, di cui 9 nuovi (token valido, falso, dopo il logout, utente sospeso; un evento per ogni causa, nessun evento per la doppia sospensione, la riattivazione e il cambio di ruolo; l'evento arriva dopo la scrittura nel database).
 - **Prossimi passi:** PR di documentazione su `module-contracts.md` e `realtime-events.md` (chiude #83 e #98); poi il codice di R02-BE.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** 7513078 · #101
 
 ### 2026-12-22 15:54 · R02 · chore: messaggi al gruppo su #89, #98 e #100
 - **Cosa:** d'accordo sulla contract-change #89 di Domenico (transizioni degli inviti dei team). D'accordo sulla #98 di Matteo, con l'impegno a scrivere il codice entro il 23/12 e la proposta del campo `reason`. Aperta la contract-change #100: un metodo `totalPoints(userIds)` sulla porta esistente `ParticipationQueryPort`, per i punti totali del profilo pubblico.
