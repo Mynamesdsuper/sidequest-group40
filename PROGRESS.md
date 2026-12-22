@@ -121,7 +121,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `docs/design/module-contracts.md`, `docs/api/realtime-events.md` (file condivisi, coperti da #83 e #98), `backend/src/modules/users/README.md`.
 - **Come verificare:** confrontare i tipi del documento con `backend/src/modules/users/services/user.repository.ts` e l'evento con `backend/src/shared/events/domain-events.ts` (PR #101).
 - **Prossimi passi:** mergiare dopo la #101 e dopo la conferma di Matteo sul campo `reason`; poi il codice di R02-BE.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** a5c3328 · #102
 
 ### 2026-12-18 14:57 · R01 · feat(auth, profile, admin): frontend di R01 ed E2E-01 (R01, parte 3) — DONE
 - **Cosa:** frontend completo di R01.
