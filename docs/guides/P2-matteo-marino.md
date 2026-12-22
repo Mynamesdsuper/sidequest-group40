@@ -62,32 +62,32 @@ Ordered by start date. A task may be started only when all its blockers are DONE
    - Deliverables: UC-01 Cockburn description and low-fi mockups
    - You hand over to: nobody directly (internal or later gating)
 5. **R06A** – R06 part A: notification infrastructure (persistence, REST, Socket.IO gateway, bell)
-   - Dates: 2026-12-07 → 2026-12-16 (milestone M3)
+   - Dates: 2026-12-22 → 2026-12-29 (milestone M3)
    - Blocked by: R01, S0-EVENTS, S0-API
    - Deliverables: Notification persistence, REST (`GET /me/notifications`, mark read one/all), pagination; Socket.IO gateway with JWT handshake in `auth.token`; bind `NotifierPort` and `RealtimePort`
    - You hand over to: R08 (P3), R12 (P3), FREEZE (P3)
 6. **R04** – R04 Acceptance and server-authoritative timer
-   - Dates: 2026-12-21 → 2027-01-03 (milestone M4)
+   - Dates: 2026-12-30 → 2027-01-10 (milestone M4)
    - Blocked by: R02-BE, R06A
    - Deliverables: Accept a mission: server stores `deadlineAt = acceptedAt + timeLimit` from `Clock`; secret objectives revealed only now (A-07, A-08); Responses carry `deadlineAt` and `serverNow`; frontend countdown uses the server offset
    - You hand over to: R11 (P3), FREEZE (P3)
 7. **R05A** – R05 part A: progress, SELF/ANSWER verification, abandon, outcomes (USER and TEAM capable)
-   - Dates: 2027-01-04 → 2027-01-10 (milestone M5)
+   - Dates: 2027-01-11 → 2027-01-16 (milestone M5)
    - Blocked by: R04
    - Deliverables: Objective progress with SELF and ANSWER verification (normalized answers, hash, max 5 wrong attempts); Outcomes ACTIVE → SUBMITTED → COMPLETED/FAILED, ABANDONED, EXPIRED (A-11); withdrawal is explicit and irreversible (A-14)
    - You hand over to: R11 (P3), FREEZE (P3)
 8. **R05B** – R05 part B: text/image proofs, author review, points ledger, reusable FE components
-   - Dates: 2027-01-11 → 2027-01-17 (milestone M5)
+   - Dates: 2027-01-17 → 2027-01-22 (milestone M5)
    - Blocked by: R05A
    - Deliverables: TEXT_PROOF and IMAGE_PROOF upload (JPEG/PNG/WebP, max 5 MB, random names, served only through an authenticated endpoint); Author review: approve or reject with reason; rejected objectives can be resubmitted while time remains
    - You hand over to: R11 (P3), FREEZE (P3)
 9. **R09** – R09 Capacity, waitlist and last-slot concurrency
-   - Dates: 2027-01-18 → 2027-01-24 (milestone M6)
+   - Dates: 2027-01-18 → 2027-01-23 (milestone M6)
    - Blocked by: R04, R05A
    - Deliverables: `maxParticipants` and slot counting (ACTIVE/SUBMITTED/COMPLETED occupy; TEAM missions count teams); Last-slot race: transaction with `SELECT … FOR UPDATE` on the mission row; loser gets 409 `MISSION_FULL` (integration test with concurrent requests)
    - You hand over to: FREEZE (P3)
 10. **R06B** – R06 part B: personal area (created, participating, waitlist, notification history)
-   - Dates: 2027-01-25 → 2027-01-31 (milestone M6)
+   - Dates: 2027-01-25 → 2027-01-29 (milestone M6)
    - Blocked by: R04, R05B, R09
    - Deliverables: Personal area: missions created, missions participating, waitlist entries, with status; Notification history page
    - You hand over to: FREEZE (P3)
@@ -120,22 +120,22 @@ Ordered by start date. A task may be started only when all its blockers are DONE
 |---|---|---|---|
 | SCAFFOLD-E2E (done 2026-11-19) | SCAFFOLD | P3 | done 2026-11-23 |
 | S0-EVENTS (due 2026-11-29) | R10 | P3 | starts 2026-12-07 |
-| DOC-STATE (due 2026-12-13) | DOC-ARCH | P3 | starts 2027-02-01 |
-| R06A (due 2026-12-16) | R08 | P3 | starts 2027-01-04 |
-| R06A (due 2026-12-16) | R12 | P3 | starts 2027-01-27 |
-| R06A (due 2026-12-16) | FREEZE | P3 | starts 2027-01-31 |
-| R04 (due 2027-01-03) | R11 | P3 | starts 2027-01-18 |
-| R04 (due 2027-01-03) | FREEZE | P3 | starts 2027-01-31 |
-| R05A (due 2027-01-10) | R11 | P3 | starts 2027-01-18 |
-| R05A (due 2027-01-10) | FREEZE | P3 | starts 2027-01-31 |
-| R05B (due 2027-01-17) | R11 | P3 | starts 2027-01-18 |
-| R05B (due 2027-01-17) | FREEZE | P3 | starts 2027-01-31 |
-| R09 (due 2027-01-24) | FREEZE | P3 | starts 2027-01-31 |
-| R06B (due 2027-01-31) | FREEZE | P3 | starts 2027-01-31 |
-| DOC-UC01 (due 2027-02-14) | DOC-TRACE | P3 | starts 2027-02-22 |
-| DOC-TESTPLAN (due 2027-02-21) | DOC-TRACE | P3 | starts 2027-02-22 |
-| DOC-UNIT-TIMER (due 2027-02-21) | REL-RC | P3 | starts 2027-03-01 |
-| DOC-DESIGN-EXAMPLE (due 2027-02-28) | REL-RC | P3 | starts 2027-03-01 |
+| DOC-STATE (due 2026-12-13) | DOC-ARCH | P3 | starts 2027-02-05 |
+| R06A (due 2026-12-29) | R08 | P3 | starts 2027-01-08 |
+| R06A (due 2026-12-29) | R12 | P3 | starts 2027-01-30 |
+| R06A (due 2026-12-29) | FREEZE | P3 | starts 2027-02-04 |
+| R04 (due 2027-01-10) | R11 | P3 | starts 2027-01-23 |
+| R04 (due 2027-01-10) | FREEZE | P3 | starts 2027-02-04 |
+| R05A (due 2027-01-16) | R11 | P3 | starts 2027-01-23 |
+| R05A (due 2027-01-16) | FREEZE | P3 | starts 2027-02-04 |
+| R05B (due 2027-01-22) | R11 | P3 | starts 2027-01-23 |
+| R05B (due 2027-01-22) | FREEZE | P3 | starts 2027-02-04 |
+| R09 (due 2027-01-23) | FREEZE | P3 | starts 2027-02-04 |
+| R06B (due 2027-01-29) | FREEZE | P3 | starts 2027-02-04 |
+| DOC-UC01 (due 2027-02-14) | DOC-TRACE | P3 | starts 2027-02-26 |
+| DOC-TESTPLAN (due 2027-02-21) | DOC-TRACE | P3 | starts 2027-02-26 |
+| DOC-UNIT-TIMER (due 2027-02-21) | REL-RC | P3 | starts 2027-03-06 |
+| DOC-DESIGN-EXAMPLE (due 2027-02-28) | REL-RC | P3 | starts 2027-03-06 |
 
 ### What you need from others
 
