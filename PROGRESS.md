@@ -286,7 +286,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `e2e/tests/smoke.spec.ts`, `docker-compose.demo.yml`.
 - **Come verificare:** `cd e2e && npx tsc --noEmit`; `docker compose -f docker-compose.demo.yml config` mostra `host_ip: 127.0.0.1` sulle due porte.
 - **Prossimi passi:** invariati (rebase dopo SCAFFOLD-BE e SCAFFOLD-FE, smoke test verde, prova dello stack demo, PR).
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** #107.
 
 ### 2026-11-18 17:30 · SCAFFOLD-E2E · test(e2e): Playwright, fixture, smoke test e stack demo
 - **Cosa:** creata la cartella `e2e/` (Playwright con i progetti `desktop-chromium` 1280×800 e `mobile-chromium` 390×844, `webServer` per backend in `NODE_ENV=test` con `db:reset` e frontend dev server, `globalSetup` che chiama `POST /api/v1/__test__/reset`), le fixture `api`, `auth` (stub `loginAs`, `TODO(R01, P1)`), `clock` (`setServerClockOffset`), `users` (account demo §7.6), `tests/smoke.spec.ts`; aggiunto `docker-compose.demo.yml` (db + backend + frontend).
