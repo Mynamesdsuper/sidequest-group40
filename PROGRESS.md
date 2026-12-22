@@ -298,6 +298,22 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-22 01:05 · R10 · DONE: squadre di esplorazione mergiate su `develop`
+- **Cosa:** la PR #88 è stata mergiata con squash su `develop` il 21/12 (`a9f185f`) dopo le approvazioni di Matteo e di Vincenzo; la issue #14 si è chiusa con `Closes #14`. Entrano il modulo `teams` (migrazione, dominio `TeamName`/`TeamRoster`/`TeamInvitationState`, `TeamRepository`, `TeamService`, `TeamInvitationService`, 13 rotte, `TeamMembershipPort`, seed `04-teams`), le pagine `/teams` e `/teams/:id`, la E2E-09 e la riga di tracciabilità. Barra del README ricalcolata: 15/51 task, 2/15 requisiti.
+- **Perché:** R10 è il primo requisito di P3 e il primo del pacchetto B: R11 (partecipazione di squadra) e R12 (aggiornamenti live) si appoggiano su `TeamMembershipPort` e sugli eventi `team.*`. La barra la aggiorna solo il coordinatore a ogni task chiuso, per non riscrivere lo stesso blocco del README su più branch.
+- **File:** `README.md` (barra); il codice è nella #88.
+- **Come verificare:** `npm run deps -- R10` → DONE; su `develop` i workflow `ci` e `sonar` di `a9f185f` sono verdi; `cd e2e && npx playwright test` → 12 test verdi (E2E-09 su desktop e mobile). Nota: dopo il pull di `develop` va lanciato `cd backend && npm run db:migrate`, altrimenti `/teams` risponde 500 (tabella `TeamInvitations` mancante, errore `42P01`).
+- **Prossimi passi:** contract-change #89 (manca l'accordo di Vincenzo), poi la PR `docs(design)` su `data-model.md` con `Closes #89`; R11 resta bloccato da R04, R05A e R05B.
+- **Commit/PR:** #88 (`a9f185f`); questa voce nella PR #99.
+
+### 2026-12-22 01:00 · DOC-SONAR · DONE: contract-change #80 chiusa, nessun problema aperto su SonarCloud
+- **Cosa:** la PR #97 (`fix/sonar-shared-findings`) è stata mergiata su `develop` il 21/12 (`d1153fc`) e ha chiuso la #80. Sull'analisi di `develop` dopo il merge di R10: 0 bug, 0 code smell, 0 vulnerabilità, duplicazione 0%, copertura 96,3% su 3339 righe. S9383 (`server.ts`) e S8786 (regex `EMAIL`) risultano `FIXED` dal 21/12; S2187 (`module-boundaries.test.ts`) risulta già `FIXED` dal 18/12.
+- **Perché:** il falso positivo S2187 previsto nella voce del 13/12 non serve più, perché SonarCloud ha chiuso da solo il problema in un'analisi successiva; segnarlo a mano avrebbe lasciato una "resolution" manuale da spiegare nel report. Questi numeri sono il punto di partenza del report SonarCloud di DOC-SONAR (#40).
+- **File:** nessuno (il codice è nella #97).
+- **Come verificare:** `gh issue view 80` → CLOSED; API pubblica `https://sonarcloud.io/api/issues/search?componentKeys=Mynamesdsuper_sidequest-group40&rules=typescript:S2187,typescript:S9383,typescript:S8786` → tre problemi `CLOSED`/`FIXED`.
+- **Prossimi passi:** DOC-SONAR dopo FREEZE (report, commento, eventuali correzioni).
+- **Commit/PR:** #97 (`d1153fc`); questa voce nella PR #99.
+
 ### 2026-12-20 19:44 · COORD · issue di R02-BE, barra aggiornata e skill `session-start`
 - **Cosa:** dopo il merge della #94: `npm run issues:sync` ha creato la #95 (R02-BE, M4, `status:ready` con `npm run deps -- --sync-labels`); la #12 è rinominata "R02 part 2" (milestone M4, nuova finestra 22/12–01/01, checklist e file del solo frontend); nelle #15 (R07) e #16 (R04) il blocco è ora #95. Barra del README ricalcolata (14/51 task, 1/15 requisiti, dopo il merge della #87). Nuova opzione `npm run progress -- --print` (stampa senza scrivere il README) e nuova skill `.claude/skills/session-start/` per tutti e tre: identifica il membro, sincronizza con `develop`, mostra le barre, `deps --mine`, le directive e le PR in attesa; `CLAUDE.md` §3b e §7 rimandano a essa.
 - **Perché:** senza la #95 Vincenzo non poteva aprire la PR del backend con `Closes #…`, e le issue di R04 e R07 indicavano ancora il vecchio blocco. La barra la vede ognuno a inizio sessione con `--print`, ma il README lo riscrive solo il coordinatore con una PR: i numeri cambiano solo quando una issue si chiude al merge, e lo stesso blocco riscritto su più branch andrebbe in conflitto. La skill rende uguale per tutti la routine di inizio sessione che il §3b già chiedeva.
