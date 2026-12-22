@@ -112,6 +112,22 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-22 15:59 · #98 · feat(auth, users): authenticateToken ed evento user.sessions.revoked
+- **Cosa:** `auth` espone `authenticateToken(token)`, cioè il controllo di `requireAuth` per un token che non arriva da un header HTTP (l'handshake di Socket.IO). Il metodo privato `Authenticator.viewerFor` è diventato pubblico, con il nuovo nome. `users` pubblica il nuovo evento `user.sessions.revoked { userId, reason }` dopo ognuno dei tre punti in cui cresce `tokenVersion`: logout (`LOGOUT`), cambio password (`PASSWORD_CHANGED`), sospensione (`SUSPENDED`).
+- **Perché:** contract-change #98 di Matteo, approvata da Domenico e da me. Senza questa modifica R06A (gateway Socket.IO) avrebbe dovuto copiare la regola del token, e due copie di una regola di sicurezza finiscono per divergere. In più chi fa logout o viene sospeso resterebbe collegato in tempo reale (A-02, A-04). L'evento lo pubblica `users`, l'unico modulo che scrive `tokenVersion`, e solo dopo che la scrittura è riuscita: il Repository ora dice se ha davvero cambiato qualcosa. Una seconda sospensione o una riattivazione non pubblicano niente. Ho proposto io il campo `reason` (da confermare da Matteo): con `SUSPENDED` il modulo `missions` (R02) chiuderà le missioni pubblicate di chi viene sospeso, senza un secondo evento `user.suspended`.
+- **File:** `backend/src/shared/events/domain-events.ts` (file condiviso, coperto dalla #98), `backend/src/modules/auth/{index.ts,services/authenticator.ts,README.md}`, `backend/src/modules/users/{index.ts,services/user.service.ts,services/user.repository.ts,README.md}`, `backend/tests/integration/session-revocation.test.ts`.
+- **Come verificare:** `cd backend && npm test`: 192 verdi, di cui 9 nuovi (token valido, falso, dopo il logout, utente sospeso; un evento per ogni causa, nessun evento per la doppia sospensione, la riattivazione e il cambio di ruolo; l'evento arriva dopo la scrittura nel database).
+- **Prossimi passi:** PR di documentazione su `module-contracts.md` e `realtime-events.md` (chiude #83 e #98); poi il codice di R02-BE.
+- **Commit/PR:** da aggiungere
+
+### 2026-12-22 15:54 · R02 · chore: messaggi al gruppo su #89, #98 e #100
+- **Cosa:** d'accordo sulla contract-change #89 di Domenico (transizioni degli inviti dei team). D'accordo sulla #98 di Matteo, con l'impegno a scrivere il codice entro il 23/12 e la proposta del campo `reason`. Aperta la contract-change #100: un metodo `totalPoints(userIds)` sulla porta esistente `ParticipationQueryPort`, per i punti totali del profilo pubblico.
+- **Perché:** richieste della direttiva #91. I punti totali (A-03) sono la somma di `PointsLedger` (A-12), che appartiene a `participations`. Con la porta (Strategy + Dependency Injection) `users` li legge senza import circolari e senza una colonna duplicata; finché R05 non la implementa, la porta risponde 0, come oggi.
+- **File:** nessuno (solo GitHub).
+- **Come verificare:** commenti su #89 e #98; issue #100.
+- **Prossimi passi:** il codice della #98, poi la PR di documentazione che chiude #83 e #98.
+- **Commit/PR:** #89 · #98 · #100
+
 ### 2026-12-18 14:57 · R01 · feat(auth, profile, admin): frontend di R01 ed E2E-01 (R01, parte 3) — DONE
 - **Cosa:** frontend completo di R01.
   - `core/auth`: `AuthService` con token e utente in signal e in `localStorage`, ripristinati al reload; `authInterceptor`, che su un 401 chiude la sessione e porta al login con `returnUrl`; `authGuard` e `adminGuard`.

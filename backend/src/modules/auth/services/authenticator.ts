@@ -33,7 +33,7 @@ export class Authenticator {
   readonly requireAuth: RequestHandler = async (req, res, next) => {
     const token = this.readToken(req);
     if (token === null) throw new UnauthorizedError();
-    res.locals.viewer = await this.viewerFor(token);
+    res.locals.viewer = await this.authenticateToken(token);
     next();
   };
 
@@ -43,7 +43,7 @@ export class Authenticator {
    */
   readonly optionalAuth: RequestHandler = async (req, res, next) => {
     const token = this.readToken(req);
-    res.locals.viewer = token === null ? null : await this.viewerFor(token);
+    res.locals.viewer = token === null ? null : await this.authenticateToken(token);
     next();
   };
 
@@ -67,7 +67,12 @@ export class Authenticator {
     return match[1];
   }
 
-  private async viewerFor(token: string): Promise<Viewer> {
+  /**
+   * The rule above for one token, wherever it comes from: the HTTP header (the middleware) or the Socket.IO
+   * handshake (`notifications`, R06A, contract-change #98). One rule, so HTTP and sockets cannot drift apart.
+   * Throws 401 UnauthorizedError INVALID_TOKEN; a missing token is the caller's case.
+   */
+  async authenticateToken(token: string): Promise<Viewer> {
     const claims = this.tokens.verify(token); // 401 INVALID_TOKEN if forged or expired
     const state = await this.users.getAuthState(claims.sub);
     if (!state || state.status !== 'ACTIVE' || state.tokenVersion !== claims.tv) {
