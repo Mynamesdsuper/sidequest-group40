@@ -362,8 +362,9 @@ COMPLETED, FAILED, ABANDONED and EXPIRED are final and set `endedAt`. A new atte
 | From | To | When |
 |---|---|---|
 | PENDING | ACCEPTED / DECLINED | the invitee responds |
-| PENDING | REVOKED | the inviter revokes |
+| PENDING | REVOKED | the inviter revokes; team invitations: also when the team is disbanded (A-19) |
 | ACCEPTED | REVOKED | mission invitations only: removes the `INVITE` access; a running participation continues |
+| ACCEPTED | PENDING | team invitations only: a new invitation to a former member (left or removed, TM1) reopens the row; an active member is refused with 409 `ALREADY_MEMBER` (contract-change #89) |
 | DECLINED / REVOKED | PENDING | a new invitation reopens the row |
 
 ## Not in the database
