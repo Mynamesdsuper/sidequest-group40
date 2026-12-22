@@ -545,5 +545,27 @@
     "docs": [
       "docs/plan/PLAN.md"
     ]
+  },
+  "UI-STYLE": {
+    "checklist": [
+      "Contract-change issue agreed by all three before the PR (shared files: `frontend/src/styles/`, `frontend/src/app/shared/ui/`, `frontend/src/app/core/layout/`)",
+      "Visual direction written in `docs/design/ui-style.md`: palette, typography, spacing, radius, elevation, icon style, with the reason for each choice",
+      "`_tokens.scss` updated for the light and the dark theme; every text/background pair checked for WCAG AA contrast (4.5:1, 3:1 for large text)",
+      "Typography with a system font stack or a self-hosted font file under `frontend/src/assets/` (no new npm dependency, ADR 0006); icons as inline SVG",
+      "`shared/ui` components and the layout (header, sidebar, mobile navigation, home) restyled with the tokens only",
+      "Navigation follows the session (reads `AuthService.isAuthenticated()` / `isAdmin()`, no change to `core/auth`): \"Log in\" only when anonymous, personal pages and \"Log out\" only when logged in, \"Admin\" only for ADMIN; unit test for the three cases; guards and backend still enforce access",
+      "Existing token names kept, or renamed in the same PR everywhere they are used, so the pages of P1 and P2 keep working without changes",
+      "Screenshots at 360, 768 and 1280 px in the PR; frontend lint, test and build and the E2E suite green"
+    ],
+    "files": [
+      "frontend/src/styles/",
+      "frontend/src/app/shared/ui/",
+      "frontend/src/app/core/layout/",
+      "docs/design/ui-style.md"
+    ],
+    "docs": [
+      "docs/decisions/adr/0006-alignment-with-the-course.md",
+      "docs/ingsw/ (UC-01 low-fi mockups)"
+    ]
   }
 }

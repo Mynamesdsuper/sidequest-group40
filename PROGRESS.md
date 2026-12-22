@@ -298,6 +298,22 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-22 16:54 · COORD · PR della ripianificazione, contract-change UI-STYLE e nuove direttive
+- **Cosa:** aperta la PR #103 (ripianificazione + task UI-STYLE, revisori Vincenzo e Matteo); aperta la contract-change #104 per lo stile comune e il menu che segue la sessione (file condivisi del frontend e un locator della E2E-01 di P1); create le direttive #105 (P1: R02-BE entro il 28/12, poi R07 e R03; risposta sulla #104) e #106 (P2: R06A entro il 29/12; risposte su #98, #100, #104; review di #101 e #102), con scadenza 24/12. Approvate le PR #101 e #102 di Vincenzo (codice e documentazione della #98 e della #83), d'accordo sulla #100, mergiata la #99.
+- **Perché:** il controllo del 22/12 sulla #91 è positivo: Vincenzo ha confermato e ha aperto `feature/R02-BE-missions` oggi, quindi le date dello scenario B valgono senza ricalcolo (R02-BE ha un giorno di margine, R06A nessuno). Le direttive rendono ufficiali le nuove finestre e raccolgono le risposte che bloccano R06A (#98, review di #101/#102 da parte di Matteo per CODEOWNERS). La PR del codice UI-STYLE si apre solo dopo il merge della #103 e l'accordo di tutti sulla #104.
+- **File:** `PROGRESS.md`; su GitHub #103, #104, #105, #106, review di #101 e #102, commento sulla #100.
+- **Come verificare:** `npm run directive -- --list`; `gh pr view 103`; `gh issue view 104`.
+- **Prossimi passi:** dopo il merge della #103: `npm run issues:sync` (issue di UI-STYLE), scadenze delle milestone M3–M7 su GitHub, riga "Window" delle issue dei task spostati; PR di UI-STYLE dopo gli accordi sulla #104; PR `docs(design)` per la #89.
+- **Commit/PR:** #103.
+
+### 2026-12-22 03:40 · COORD · accordo sulla contract-change #98 (token del socket e revoca delle sessioni)
+- **Cosa:** commentato l'accordo di P3 nella #98 di Matteo (R06A): funzione pubblica `auth.authenticateToken(token)` per l'handshake Socket.IO ed evento di dominio `user.sessions.revoked`, con cui `notifications` disconnette i socket di un utente dopo logout, cambio password o sospensione.
+- **Perché:** il gateway deve applicare la stessa regola di `requireAuth` (firma, scadenza, `tokenVersion`, utente non sospeso) senza copiarla né importare file interni di `auth`; senza l'evento un utente sospeso continuerebbe a ricevere notifiche (A-02, A-04). Proposto che l'evento lo emetta `users`, perché `tokenVersion` cresce solo in tre punti di `user.repository.ts` (`incrementTokenVersion`, `updatePasswordHash`, `setStatus` verso `SUSPENDED`): così lo emette solo il modulo che possiede il dato e nessun caso viene dimenticato. `auth` e `users` sono di Vincenzo: se è d'accordo ma non ha tempo, Matteo può aprire la PR con lui come revisore obbligatorio (CODEOWNERS).
+- **File:** nessuno (commento nella #98).
+- **Come verificare:** `gh issue view 98 --comments`.
+- **Prossimi passi:** accordo di Vincenzo nella #98, poi la PR; per R12 le room di squadra ricevono la stessa disconnessione senza modifiche.
+- **Commit/PR:** #98 (commento del 22/12); questa voce nella PR #103.
+
 ### 2026-12-22 01:05 · R10 · DONE: squadre di esplorazione mergiate su `develop`
 - **Cosa:** la PR #88 è stata mergiata con squash su `develop` il 21/12 (`a9f185f`) dopo le approvazioni di Matteo e di Vincenzo; la issue #14 si è chiusa con `Closes #14`. Entrano il modulo `teams` (migrazione, dominio `TeamName`/`TeamRoster`/`TeamInvitationState`, `TeamRepository`, `TeamService`, `TeamInvitationService`, 13 rotte, `TeamMembershipPort`, seed `04-teams`), le pagine `/teams` e `/teams/:id`, la E2E-09 e la riga di tracciabilità. Barra del README ricalcolata: 15/51 task, 2/15 requisiti.
 - **Perché:** R10 è il primo requisito di P3 e il primo del pacchetto B: R11 (partecipazione di squadra) e R12 (aggiornamenti live) si appoggiano su `TeamMembershipPort` e sugli eventi `team.*`. La barra la aggiorna solo il coordinatore a ogni task chiuso, per non riscrivere lo stesso blocco del README su più branch.
@@ -313,6 +329,22 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `gh issue view 80` → CLOSED; API pubblica `https://sonarcloud.io/api/issues/search?componentKeys=Mynamesdsuper_sidequest-group40&rules=typescript:S2187,typescript:S9383,typescript:S8786` → tre problemi `CLOSED`/`FIXED`.
 - **Prossimi passi:** DOC-SONAR dopo FREEZE (report, commento, eventuali correzioni).
 - **Commit/PR:** #97 (`d1153fc`); questa voce nella PR #99.
+
+### 2026-12-21 03:47 · COORD · chore(plan): nuovo task UI-STYLE per la grafica d'insieme
+- **Cosa:** nuovo task **UI-STYLE** (P3, M4, 24/12 → 06/01): palette, tipografia, spaziature e icone descritte in `docs/design/ui-style.md`; token (`_tokens.scss`, tema chiaro e scuro), componenti `shared/ui` e layout ridisegnati con contrasto WCAG AA; menu laterale che segue la sessione (oggi è una lista fissa dello scaffold: mostra "Log in" anche dopo il login e "Admin" a tutti). QA-RESPONSIVE (P1) ora è bloccato anche da UI-STYLE.
+- **Perché:** oggi tutte le schermate usano lo stile di default dello scaffold e nel piano non c'era un lavoro sulla grafica comune. Le pagine di R02–R12 arrivano tra il 29/12 e il 03/02: fissare lo stile prima evita di rifare ogni pagina dopo e dà un'app coerente per la demo TECWEB. Le pagine dei requisiti usano già i token e i componenti condivisi, quindi cambiano aspetto senza toccare i file di P1 e P2. Senza librerie UI e senza nuove dipendenze (ADR 0006). I file sono condivisi: serve una contract-change prima della PR.
+- **File:** `docs/plan/tasks.json`, `docs/plan/task-details.json`, `docs/plan/PLAN.md` (grafo, Gantt, M4, lista P3, QA-RESPONSIVE, checklist TECWEB), guide P1 e P3, PDF rigenerati.
+- **Come verificare:** `npm run plan:validate` (52 task, 0 avvisi), `npm run deps -- UI-STYLE` (READY).
+- **Prossimi passi:** issue di contract-change (bozza pronta) e, dopo il merge, `npm run issues:sync` per la issue del task.
+- **Commit/PR:** #103.
+
+### 2026-12-21 03:39 · COORD · chore(plan): ripianificazione dopo il ritardo di R02 e R06A (scenario B)
+- **Cosa:** nuove date dal M3 in poi. R06A 22/12 → 29/12, R10 chiude entro il 23/12, R07 29/12 → 07/01, R04 30/12 → 10/01, R03 e R08 08/01 → 17/01, R05A 11/01 → 16/01, R05B 17/01 → 22/01, R11 23/01 → 29/01, R12 30/01 → 03/02, **FREEZE 04/02**, documentazione completa 05/03, **REL-V1 20/03**, SUBMIT 21/03 → 25/03 (consegna interna invariata). Milestone M3–M7 spostate alla scadenza del loro ultimo task.
+- **Perché:** R06A (previsto dal 07/12) e R02 (dal 21/12) partono solo il 22/12. Lo scenario A (solo slittamento) portava SUBMIT oltre il 31/03; lo scenario B accorcia le finestre di R07, R04, R03, R08, R05A, R05B, R09, R11, R06B, R12 e sfrutta la divisione di R02 (#94): R04 e R07 partono dopo R02-BE (28/12) invece che dopo tutto R02. Cammino critico: R06A → R04 → R05A → R05B → R11 → R12 → FREEZE; ogni giorno di ritardo in più su R06A sposta FREEZE di un giorno (R02-BE ha un giorno di margine). Margine sul 31/03: 6 giorni.
+- **File:** `docs/plan/tasks.json`, `docs/plan/milestones.json`, `docs/plan/PLAN.md` (scadenze, nota di ripianificazione, Gantt, milestone, liste per persona, tabella documenti), `docs/plan/START-HERE.md`, le tre guide, PDF rigenerati.
+- **Come verificare:** `npm run plan:validate` (0 avvisi; prima c'erano R04/R07 che partivano prima di R02-BE), `npm run deps -- --all`; le date di PLAN e guide coincidono con `tasks.json` (controllo con script).
+- **Prossimi passi:** dopo il merge: date delle milestone su GitHub (`issues:sync` non aggiorna quelle esistenti) e corpi delle issue dei task spostati; nuove directive a Vincenzo e Matteo con le date.
+- **Commit/PR:** #103.
 
 ### 2026-12-20 19:44 · COORD · issue di R02-BE, barra aggiornata e skill `session-start`
 - **Cosa:** dopo il merge della #94: `npm run issues:sync` ha creato la #95 (R02-BE, M4, `status:ready` con `npm run deps -- --sync-labels`); la #12 è rinominata "R02 part 2" (milestone M4, nuova finestra 22/12–01/01, checklist e file del solo frontend); nelle #15 (R07) e #16 (R04) il blocco è ora #95. Barra del README ricalcolata (14/51 task, 1/15 requisiti, dopo il merge della #87). Nuova opzione `npm run progress -- --print` (stampa senza scrivere il README) e nuova skill `.claude/skills/session-start/` per tutti e tre: identifica il membro, sincronizza con `develop`, mostra le barre, `deps --mine`, le directive e le PR in attesa; `CLAUDE.md` §3b e §7 rimandano a essa.

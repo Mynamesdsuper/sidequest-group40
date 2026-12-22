@@ -47,9 +47,9 @@ Agenda, decisions and actions are in `docs/meetings/2026-11-23.md`. The coordina
 | Wed 18 – Mon 23 Nov | Code scaffold done: SCAFFOLD-BE, SCAFFOLD-FE, SCAFFOLD-E2E, SCAFFOLD (CI, branch protection) |
 | Sun 29 Nov | Sprint 0 done: assumptions, data model, API and event contracts frozen |
 | Sun 6 Dec | R01 done; SonarCloud ready |
-| Sun 31 Jan 2027 | Feature freeze (all of R01–R12 merged) |
-| Sun 28 Feb 2027 | All documentation complete |
-| Mon 15 Mar 2027 | Release v1.0.0 |
+| Thu 4 Feb 2027 | Feature freeze (all of R01–R12 merged) |
+| Fri 5 Mar 2027 | All documentation complete |
+| Sat 20 Mar 2027 | Release v1.0.0 |
 | Thu 25 Mar 2027 | Submission on Teams |
 
 ## 5. Rules that never change
