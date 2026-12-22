@@ -75,16 +75,37 @@ getPublicProfile(id: string): Promise<PublicProfileDto>;
 findByNickname(nickname: string): Promise<UserSummary | null>;
 getSummaries(ids: string[]): Promise<Map<string, UserSummary>>; // decision 3
 ```
+`UserSummary = { id, nickname, avatarUrl }`. `PublicProfileDto` (A-03) never carries the email or the full name.
+
+**Account functions, for the `auth` module only** (contract-change #83). `auth` has no model of `Users` and goes through these functions:
+```ts
+createAccount(input: NewAccount): Promise<AuthUser>;                    // 409 EMAIL_TAKEN / NICKNAME_TAKEN
+findAuthByEmail(email: string): Promise<AuthCredentials | null>;       // case-insensitive; includes the password hash
+getAuthState(id: string): Promise<AuthState | null>;                   // { id, role, status, tokenVersion }
+incrementTokenVersion(id: string): Promise<void>;                      // logout (A-02)
+getPasswordHash(id: string): Promise<string | null>;
+updatePasswordHash(id: string, passwordHash: string): Promise<void>;   // also tokenVersion + 1 (A-02)
+
+type NewAccount = { email: string; nickname: string; passwordHash: string };
+type AuthUser = { id: string; email: string; nickname: string; role: 'USER' | 'ADMIN'; status: 'ACTIVE' | 'SUSPENDED'; avatarUrl: string | null };
+type AuthCredentials = AuthUser & { passwordHash: string; tokenVersion: number };
+type AuthState = { id: string; role: 'USER' | 'ADMIN'; status: 'ACTIVE' | 'SUSPENDED'; tokenVersion: number };
+```
+`findAuthByEmail` and `getPasswordHash` return password hashes: **only `auth` may call them**. No other module imports them, and reviewers check it (also noted in the `users` README).
 
 ### `auth` (P1)
 Middleware exported for all modules: `requireAuth`, `optionalAuth`, `requireRole(role)`. They put the `Viewer` (`shared/ports`) in `res.locals.viewer`; user IDs and roles are never read from the body (decision 6).
+```ts
+authenticateToken(token: string): Promise<Viewer>; // contract-change #98
+```
+The same check as `requireAuth`, for a token that does not come from an HTTP header (the Socket.IO handshake of `notifications`, R06A): signature and expiry, user ACTIVE, token `tv` equal to `tokenVersion`, role from the database. 401 `INVALID_TOKEN` otherwise.
 
 ### `notifications`, `dashboard`, `invitations` (P2, P2, P3)
 `notifications` binds `NotifierPort` and `RealtimePort`. `dashboard` aggregates the public APIs of `missions` and `participations` (read only). `invitations` grants and revokes access through `getPort('missionAccess')` (decision 2).
 
 ## Domain events (`shared/events/domain-events`)
 
-`user.registered`, `mission.published`, `mission.updated`, `mission.closed`, `mission.access.granted`, `mission.access.revoked`, `participation.accepted`, `participation.objective.submitted`, `participation.objective.reviewed`, `participation.status.changed`, `waitlist.offered`, `waitlist.offer.expired`, `invitation.created`, `invitation.responded`, `invitation.revoked`, `team.invitation.created`, `team.invitation.responded`, `team.member.joined`, `team.member.left`, `team.progress.updated`.
+`user.registered`, `user.sessions.revoked`, `mission.published`, `mission.updated`, `mission.closed`, `mission.access.granted`, `mission.access.revoked`, `participation.accepted`, `participation.objective.submitted`, `participation.objective.reviewed`, `participation.status.changed`, `waitlist.offered`, `waitlist.offer.expired`, `invitation.created`, `invitation.responded`, `invitation.revoked`, `team.invitation.created`, `team.invitation.responded`, `team.member.joined`, `team.member.left`, `team.progress.updated`.
 
 Events are published by the owning module and consumed through the typed in-process bus, only after the DB commit. Payloads, producers and subscribers are FROZEN in `docs/api/realtime-events.md` §1 (S0-EVENTS). Each module README lists the events it emits and consumes.
 

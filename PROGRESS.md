@@ -112,6 +112,17 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-22 16:01 · #83 #98 · docs(design): contratti aggiornati per le funzioni account e per la revoca delle sessioni
+- **Cosa:** aggiornati due documenti.
+  - `module-contracts.md`: sei funzioni account di `users` usate solo da `auth`, con i loro tipi (#83); `auth.authenticateToken(token)` (#98); il nuovo evento nell'elenco.
+  - `realtime-events.md`: riga di `user.sessions.revoked` (produttore `users`, abbonati `notifications` e `missions`) e handshake di Socket.IO che usa `authenticateToken`.
+  - Nel README di `users`: l'avviso che `findAuthByEmail` e `getPasswordHash` restituiscono l'hash della password, quindi solo `auth` può usarle.
+- **Perché:** la #83 (approvata da Domenico) chiedeva una PR di documentazione con "Closes #83", perché le funzioni erano già nel codice ma non nel documento congelato; è anche una richiesta della direttiva #91. La #98 richiede di aggiornare gli stessi due documenti. Una sola modifica evita due PR sullo stesso file.
+- **File:** `docs/design/module-contracts.md`, `docs/api/realtime-events.md` (file condivisi, coperti da #83 e #98), `backend/src/modules/users/README.md`.
+- **Come verificare:** confrontare i tipi del documento con `backend/src/modules/users/services/user.repository.ts` e l'evento con `backend/src/shared/events/domain-events.ts` (PR #101).
+- **Prossimi passi:** mergiare dopo la #101 e dopo la conferma di Matteo sul campo `reason`; poi il codice di R02-BE.
+- **Commit/PR:** da aggiungere
+
 ### 2026-12-18 14:57 · R01 · feat(auth, profile, admin): frontend di R01 ed E2E-01 (R01, parte 3) — DONE
 - **Cosa:** frontend completo di R01.
   - `core/auth`: `AuthService` con token e utente in signal e in `localStorage`, ripristinati al reload; `authInterceptor`, che su un 401 chiude la sessione e porta al login con `returnUrl`; `authGuard` e `adminGuard`.
