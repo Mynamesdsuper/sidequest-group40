@@ -304,7 +304,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** nessuno (commento nella #98).
 - **Come verificare:** `gh issue view 98 --comments`.
 - **Prossimi passi:** accordo di Vincenzo nella #98, poi la PR; per R12 le room di squadra ricevono la stessa disconnessione senza modifiche.
-- **Commit/PR:** #98 (commento del 22/12); questa voce nella PR della ripianificazione.
+- **Commit/PR:** #98 (commento del 22/12); questa voce nella PR #103.
 
 ### 2026-12-22 01:05 · R10 · DONE: squadre di esplorazione mergiate su `develop`
 - **Cosa:** la PR #88 è stata mergiata con squash su `develop` il 21/12 (`a9f185f`) dopo le approvazioni di Matteo e di Vincenzo; la issue #14 si è chiusa con `Closes #14`. Entrano il modulo `teams` (migrazione, dominio `TeamName`/`TeamRoster`/`TeamInvitationState`, `TeamRepository`, `TeamService`, `TeamInvitationService`, 13 rotte, `TeamMembershipPort`, seed `04-teams`), le pagine `/teams` e `/teams/:id`, la E2E-09 e la riga di tracciabilità. Barra del README ricalcolata: 15/51 task, 2/15 requisiti.
@@ -328,7 +328,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `docs/plan/tasks.json`, `docs/plan/task-details.json`, `docs/plan/PLAN.md` (grafo, Gantt, M4, lista P3, QA-RESPONSIVE, checklist TECWEB), guide P1 e P3, PDF rigenerati.
 - **Come verificare:** `npm run plan:validate` (52 task, 0 avvisi), `npm run deps -- UI-STYLE` (READY).
 - **Prossimi passi:** issue di contract-change (bozza pronta) e, dopo il merge, `npm run issues:sync` per la issue del task.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** #103.
 
 ### 2026-12-21 03:39 · COORD · chore(plan): ripianificazione dopo il ritardo di R02 e R06A (scenario B)
 - **Cosa:** nuove date dal M3 in poi. R06A 22/12 → 29/12, R10 chiude entro il 23/12, R07 29/12 → 07/01, R04 30/12 → 10/01, R03 e R08 08/01 → 17/01, R05A 11/01 → 16/01, R05B 17/01 → 22/01, R11 23/01 → 29/01, R12 30/01 → 03/02, **FREEZE 04/02**, documentazione completa 05/03, **REL-V1 20/03**, SUBMIT 21/03 → 25/03 (consegna interna invariata). Milestone M3–M7 spostate alla scadenza del loro ultimo task.
@@ -336,7 +336,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `docs/plan/tasks.json`, `docs/plan/milestones.json`, `docs/plan/PLAN.md` (scadenze, nota di ripianificazione, Gantt, milestone, liste per persona, tabella documenti), `docs/plan/START-HERE.md`, le tre guide, PDF rigenerati.
 - **Come verificare:** `npm run plan:validate` (0 avvisi; prima c'erano R04/R07 che partivano prima di R02-BE), `npm run deps -- --all`; le date di PLAN e guide coincidono con `tasks.json` (controllo con script).
 - **Prossimi passi:** dopo il merge: date delle milestone su GitHub (`issues:sync` non aggiorna quelle esistenti) e corpi delle issue dei task spostati; nuove directive a Vincenzo e Matteo con le date.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** #103.
 
 ### 2026-12-20 19:44 · COORD · issue di R02-BE, barra aggiornata e skill `session-start`
 - **Cosa:** dopo il merge della #94: `npm run issues:sync` ha creato la #95 (R02-BE, M4, `status:ready` con `npm run deps -- --sync-labels`); la #12 è rinominata "R02 part 2" (milestone M4, nuova finestra 22/12–01/01, checklist e file del solo frontend); nelle #15 (R07) e #16 (R04) il blocco è ora #95. Barra del README ricalcolata (14/51 task, 1/15 requisiti, dopo il merge della #87). Nuova opzione `npm run progress -- --print` (stampa senza scrivere il README) e nuova skill `.claude/skills/session-start/` per tutti e tre: identifica il membro, sincronizza con `develop`, mostra le barre, `deps --mine`, le directive e le PR in attesa; `CLAUDE.md` §3b e §7 rimandano a essa.
