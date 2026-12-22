@@ -298,6 +298,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-22 16:54 · COORD · PR della ripianificazione, contract-change UI-STYLE e nuove direttive
+- **Cosa:** aperta la PR #103 (ripianificazione + task UI-STYLE, revisori Vincenzo e Matteo); aperta la contract-change #104 per lo stile comune e il menu che segue la sessione (file condivisi del frontend e un locator della E2E-01 di P1); create le direttive #105 (P1: R02-BE entro il 28/12, poi R07 e R03; risposta sulla #104) e #106 (P2: R06A entro il 29/12; risposte su #98, #100, #104; review di #101 e #102), con scadenza 24/12. Approvate le PR #101 e #102 di Vincenzo (codice e documentazione della #98 e della #83), d'accordo sulla #100, mergiata la #99.
+- **Perché:** il controllo del 22/12 sulla #91 è positivo: Vincenzo ha confermato e ha aperto `feature/R02-BE-missions` oggi, quindi le date dello scenario B valgono senza ricalcolo (R02-BE ha un giorno di margine, R06A nessuno). Le direttive rendono ufficiali le nuove finestre e raccolgono le risposte che bloccano R06A (#98, review di #101/#102 da parte di Matteo per CODEOWNERS). La PR del codice UI-STYLE si apre solo dopo il merge della #103 e l'accordo di tutti sulla #104.
+- **File:** `PROGRESS.md`; su GitHub #103, #104, #105, #106, review di #101 e #102, commento sulla #100.
+- **Come verificare:** `npm run directive -- --list`; `gh pr view 103`; `gh issue view 104`.
+- **Prossimi passi:** dopo il merge della #103: `npm run issues:sync` (issue di UI-STYLE), scadenze delle milestone M3–M7 su GitHub, riga "Window" delle issue dei task spostati; PR di UI-STYLE dopo gli accordi sulla #104; PR `docs(design)` per la #89.
+- **Commit/PR:** #103.
+
 ### 2026-12-22 03:40 · COORD · accordo sulla contract-change #98 (token del socket e revoca delle sessioni)
 - **Cosa:** commentato l'accordo di P3 nella #98 di Matteo (R06A): funzione pubblica `auth.authenticateToken(token)` per l'handshake Socket.IO ed evento di dominio `user.sessions.revoked`, con cui `notifications` disconnette i socket di un utente dopo logout, cambio password o sospensione.
 - **Perché:** il gateway deve applicare la stessa regola di `requireAuth` (firma, scadenza, `tokenVersion`, utente non sospeso) senza copiarla né importare file interni di `auth`; senza l'evento un utente sospeso continuerebbe a ricevere notifiche (A-02, A-04). Proposto che l'evento lo emetta `users`, perché `tokenVersion` cresce solo in tre punti di `user.repository.ts` (`incrementTokenVersion`, `updatePasswordHash`, `setStatus` verso `SUSPENDED`): così lo emette solo il modulo che possiede il dato e nessun caso viene dimenticato. `auth` e `users` sono di Vincenzo: se è d'accordo ma non ha tempo, Matteo può aprire la PR con lui come revisore obbligatorio (CODEOWNERS).
