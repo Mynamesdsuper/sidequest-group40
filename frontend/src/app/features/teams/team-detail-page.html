@@ -1,0 +1,141 @@
+@if (notFound()) {
+  <app-page-header title="Team not found" />
+  <p>This team does not exist, or you are not one of its members.</p>
+  <a routerLink="/teams">Back to my teams</a>
+} @else if (loadError()) {
+  <app-error-banner [message]="loadError()!" [retryable]="true" (retry)="load()" />
+} @else if (!team()) {
+  <app-loading-spinner label="Loading the team…" />
+} @else {
+  <app-page-header [title]="team()!.name" [subtitle]="team()!.members.length + ' of 6 members'">
+    <button class="btn btn-danger" type="button" (click)="leave()">Leave team</button>
+  </app-page-header>
+
+  <div class="layout">
+    <section class="card stack" aria-labelledby="members-title">
+      <h2 id="members-title">Members</h2>
+      <ul class="list">
+        @for (m of team()!.members; track m.userId) {
+          <li class="row" data-testid="team-member">
+            <span>
+              <a [routerLink]="['/profile', m.userId]"
+                ><strong>{{ m.nickname }}</strong></a
+              >
+              @if (m.userId === me()) {
+                <span class="text-muted"> (you)</span>
+              }
+              <span class="text-muted">
+                · {{ m.role === 'TEAM_ADMIN' ? 'Team admin' : 'Member' }} since
+                {{ m.joinedAt | date: 'mediumDate' }}
+              </span>
+            </span>
+            @if (isAdmin() && m.userId !== me()) {
+              <span class="cluster">
+                <button class="btn" type="button" [disabled]="busy()" (click)="makeAdmin(m)">
+                  Make admin
+                </button>
+                <button class="btn btn-danger" type="button" [disabled]="busy()" (click)="remove(m)">
+                  Remove
+                </button>
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (isAdmin()) {
+      <form
+        class="card stack"
+        [formGroup]="inviteForm"
+        (ngSubmit)="invite()"
+        novalidate
+        aria-labelledby="invite-title"
+      >
+        <h2 id="invite-title">Invite a member</h2>
+        @if (full()) {
+          <p class="text-muted">The team is full: remove a member before inviting someone else.</p>
+        }
+        <app-form-field label="Nickname" fieldId="invite-nickname" [error]="inviteFieldError()">
+          <input
+            id="invite-nickname"
+            formControlName="nickname"
+            autocomplete="off"
+            aria-describedby="invite-nickname-error"
+          />
+        </app-form-field>
+        <button class="btn btn-primary" type="submit" [disabled]="busy() || full()">Invite</button>
+      </form>
+
+      <section class="card stack" aria-labelledby="pending-title">
+        <h2 id="pending-title">Pending invitations</h2>
+        @if (!pending().length) {
+          <p class="text-muted">No pending invitations.</p>
+        } @else {
+          <ul class="list">
+            @for (inv of pending(); track inv.id) {
+              <li class="row" data-testid="pending-invitation">
+                <span>
+                  <strong>{{ inv.invitee?.nickname ?? 'unknown' }}</strong>
+                  <span class="text-muted"> · invited {{ inv.createdAt | date: 'mediumDate' }}</span>
+                </span>
+                <button class="btn" type="button" [disabled]="busy()" (click)="revoke(inv)">Revoke</button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <form
+        class="card stack"
+        [formGroup]="renameForm"
+        (ngSubmit)="rename()"
+        novalidate
+        aria-labelledby="rename-title"
+      >
+        <h2 id="rename-title">Rename the team</h2>
+        <app-form-field
+          label="Team name"
+          fieldId="rename-name"
+          hint="3 to 30 characters."
+          [error]="renameFieldError()"
+        >
+          <input
+            id="rename-name"
+            formControlName="name"
+            maxlength="30"
+            aria-describedby="rename-name-hint rename-name-error"
+          />
+        </app-form-field>
+        <button class="btn" type="submit" [disabled]="busy()">Rename</button>
+      </form>
+    }
+  </div>
+}
+
+<app-confirm-dialog
+  #leaveDialog
+  title="Leave this team?"
+  [message]="
+    isAdmin() && (team()?.members?.length ?? 0) > 1
+      ? 'You are the team admin: make another member admin first, or the team will refuse.'
+      : (team()?.members?.length ?? 0) === 1
+        ? 'You are the last member: the team will be disbanded.'
+        : 'You can come back only with a new invitation.'
+  "
+  confirmLabel="Leave"
+  [danger]="true"
+/>
+<app-confirm-dialog
+  #removeDialog
+  title="Remove this member?"
+  [message]="(target()?.nickname ?? '') + ' will leave the team. They can be invited again later.'"
+  confirmLabel="Remove"
+  [danger]="true"
+/>
+<app-confirm-dialog
+  #transferDialog
+  title="Hand over the admin role?"
+  [message]="(target()?.nickname ?? '') + ' becomes the team admin and you become a member.'"
+  confirmLabel="Make admin"
+/>

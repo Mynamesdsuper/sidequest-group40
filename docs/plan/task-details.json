@@ -189,25 +189,44 @@
       "e2e/fixtures/auth.ts (loginAs)"
     ]
   },
-  "R02": {
+  "R02-BE": {
     "assumptions": [
       "A-05",
       "A-06",
-      "A-22",
+      "A-07",
       "A-23"
     ],
     "checklist": [
-      "Create/edit missions with title, teaser, description, category, objectives, optional place, ORDINARY or SECRET_TIMED mode, conditions",
+      "`Missions` model and migration as in the frozen data model; objectives, conditions, ORDINARY or SECRET_TIMED mode, optional place",
       "Lifecycle DRAFT → PUBLISHED → CLOSED → ARCHIVED; only DRAFT can be deleted (A-05)",
       "Edit locking rules after the first acceptance; optimistic locking with `version` (A-06)",
+      "REST API of the `missions` OpenAPI fragment with `validate()` and authorization in the service; `x-status: done`",
+      "Seeds `02-categories` and `03-missions`; objectives never leak (DTO mappers, A-07)",
+      "Unblocks R04 and R07 as soon as it is merged: the pages of part 2 can follow in parallel"
+    ],
+    "e2e": [],
+    "files": [
+      "backend/src/modules/missions/",
+      "backend/src/db/migrations/*-missions-*",
+      "backend/src/db/seeds/02-categories.ts",
+      "backend/src/db/seeds/03-missions.ts"
+    ]
+  },
+  "R02": {
+    "assumptions": [
+      "A-07",
+      "A-22"
+    ],
+    "checklist": [
+      "Create/edit mission pages on the R02-BE API: title, teaser, description, category, objectives, optional place, ORDINARY or SECRET_TIMED mode, conditions",
+      "Publish, close and delete (DRAFT only) actions with the lifecycle of A-05",
       "Reusable `shared/map/` Leaflet component with OSM attribution, picker mode and markers mode (A-22)",
-      "Seeds `02-categories` and `03-missions`; objectives never leak (DTO mappers, A-07)"
+      "E2E-02 and the R02 traceability row; README features table `done`"
     ],
     "e2e": [
       "E2E-02"
     ],
     "files": [
-      "backend/src/modules/missions/",
       "frontend/src/app/features/missions/",
       "frontend/src/app/shared/map/",
       "e2e/tests/p1-*"
@@ -525,6 +544,28 @@
     ],
     "docs": [
       "docs/plan/PLAN.md"
+    ]
+  },
+  "UI-STYLE": {
+    "checklist": [
+      "Contract-change issue agreed by all three before the PR (shared files: `frontend/src/styles/`, `frontend/src/app/shared/ui/`, `frontend/src/app/core/layout/`)",
+      "Visual direction written in `docs/design/ui-style.md`: palette, typography, spacing, radius, elevation, icon style, with the reason for each choice",
+      "`_tokens.scss` updated for the light and the dark theme; every text/background pair checked for WCAG AA contrast (4.5:1, 3:1 for large text)",
+      "Typography with a system font stack or a self-hosted font file under `frontend/src/assets/` (no new npm dependency, ADR 0006); icons as inline SVG",
+      "`shared/ui` components and the layout (header, sidebar, mobile navigation, home) restyled with the tokens only",
+      "Navigation follows the session (reads `AuthService.isAuthenticated()` / `isAdmin()`, no change to `core/auth`): \"Log in\" only when anonymous, personal pages and \"Log out\" only when logged in, \"Admin\" only for ADMIN; unit test for the three cases; guards and backend still enforce access",
+      "Existing token names kept, or renamed in the same PR everywhere they are used, so the pages of P1 and P2 keep working without changes",
+      "Screenshots at 360, 768 and 1280 px in the PR; frontend lint, test and build and the E2E suite green"
+    ],
+    "files": [
+      "frontend/src/styles/",
+      "frontend/src/app/shared/ui/",
+      "frontend/src/app/core/layout/",
+      "docs/design/ui-style.md"
+    ],
+    "docs": [
+      "docs/decisions/adr/0006-alignment-with-the-course.md",
+      "docs/ingsw/ (UC-01 low-fi mockups)"
     ]
   }
 }

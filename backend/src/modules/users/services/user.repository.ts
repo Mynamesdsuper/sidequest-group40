@@ -81,9 +81,13 @@ export class UserRepository {
       : null;
   }
 
-  /** tokenVersion + 1 in one UPDATE: every token issued before stops working (A-02). */
-  async incrementTokenVersion(id: string): Promise<void> {
-    await User.increment('tokenVersion', { by: 1, where: { id } });
+  /**
+   * tokenVersion + 1 in one UPDATE: every token issued before stops working (A-02).
+   * Returns false when no user has this id (nothing was revoked).
+   */
+  async incrementTokenVersion(id: string): Promise<boolean> {
+    const [count] = await User.update({ tokenVersion: plusOne() }, { where: { id } });
+    return count > 0;
   }
 
   // --- Profile and admin (R01, part 2) -----------------------------------------------------------------
@@ -137,12 +141,14 @@ export class UserRepository {
    * Suspension also increments tokenVersion in the same UPDATE, so the user is logged out everywhere at
    * once (A-02, A-04). Reactivation does not: the user simply logs in again.
    */
-  async setStatus(id: string, status: UserStatus): Promise<User | null> {
+  async setStatus(id: string, status: UserStatus): Promise<{ user: User; sessionsRevoked: boolean } | null> {
     const user = await User.findByPk(id);
     if (!user) return null;
     const changes: Partial<Pick<User, 'status' | 'tokenVersion'>> = { status };
-    if (status === 'SUSPENDED' && user.status !== 'SUSPENDED') changes.tokenVersion = user.tokenVersion + 1;
-    return user.update(changes);
+    // Suspending an account that is already suspended changes nothing, so nothing is revoked twice.
+    const sessionsRevoked = status === 'SUSPENDED' && user.status !== 'SUSPENDED';
+    if (sessionsRevoked) changes.tokenVersion = user.tokenVersion + 1;
+    return { user: await user.update(changes), sessionsRevoked };
   }
 
   async setRole(id: string, role: UserRole): Promise<User | null> {
@@ -155,13 +161,19 @@ export class UserRepository {
     return user?.passwordHash ?? null;
   }
 
-  /** New password hash and tokenVersion + 1 together: a password change logs out every session (A-02). */
-  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
-    await User.update(
-      { passwordHash, tokenVersion: User.sequelize!.literal('"tokenVersion" + 1') as unknown as number },
-      { where: { id } },
-    );
+  /**
+   * New password hash and tokenVersion + 1 together: a password change logs out every session (A-02).
+   * Returns false when no user has this id.
+   */
+  async updatePasswordHash(id: string, passwordHash: string): Promise<boolean> {
+    const [count] = await User.update({ passwordHash, tokenVersion: plusOne() }, { where: { id } });
+    return count > 0;
   }
+}
+
+/** "tokenVersion" = "tokenVersion" + 1, computed by PostgreSQL in the UPDATE (no read, no lost update). */
+function plusOne(): number {
+  return User.sequelize!.literal('"tokenVersion" + 1') as unknown as number;
 }
 
 /** The % and _ typed by the user are searched as plain characters, not as LIKE wildcards. */

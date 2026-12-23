@@ -112,6 +112,33 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-22 16:01 · #83 #98 · docs(design): contratti aggiornati per le funzioni account e per la revoca delle sessioni
+- **Cosa:** aggiornati due documenti.
+  - `module-contracts.md`: sei funzioni account di `users` usate solo da `auth`, con i loro tipi (#83); `auth.authenticateToken(token)` (#98); il nuovo evento nell'elenco.
+  - `realtime-events.md`: riga di `user.sessions.revoked` (produttore `users`, abbonati `notifications` e `missions`) e handshake di Socket.IO che usa `authenticateToken`.
+  - Nel README di `users`: l'avviso che `findAuthByEmail` e `getPasswordHash` restituiscono l'hash della password, quindi solo `auth` può usarle.
+- **Perché:** la #83 (approvata da Domenico) chiedeva una PR di documentazione con "Closes #83", perché le funzioni erano già nel codice ma non nel documento congelato; è anche una richiesta della direttiva #91. La #98 richiede di aggiornare gli stessi due documenti. Una sola modifica evita due PR sullo stesso file.
+- **File:** `docs/design/module-contracts.md`, `docs/api/realtime-events.md` (file condivisi, coperti da #83 e #98), `backend/src/modules/users/README.md`.
+- **Come verificare:** confrontare i tipi del documento con `backend/src/modules/users/services/user.repository.ts` e l'evento con `backend/src/shared/events/domain-events.ts` (PR #101).
+- **Prossimi passi:** mergiare dopo la #101 e dopo la conferma di Matteo sul campo `reason`; poi il codice di R02-BE.
+- **Commit/PR:** a5c3328 · #102
+
+### 2026-12-22 15:59 · #98 · feat(auth, users): authenticateToken ed evento user.sessions.revoked
+- **Cosa:** `auth` espone `authenticateToken(token)`, cioè il controllo di `requireAuth` per un token che non arriva da un header HTTP (l'handshake di Socket.IO). Il metodo privato `Authenticator.viewerFor` è diventato pubblico, con il nuovo nome. `users` pubblica il nuovo evento `user.sessions.revoked { userId, reason }` dopo ognuno dei tre punti in cui cresce `tokenVersion`: logout (`LOGOUT`), cambio password (`PASSWORD_CHANGED`), sospensione (`SUSPENDED`).
+- **Perché:** contract-change #98 di Matteo, approvata da Domenico e da me. Senza questa modifica R06A (gateway Socket.IO) avrebbe dovuto copiare la regola del token, e due copie di una regola di sicurezza finiscono per divergere. In più chi fa logout o viene sospeso resterebbe collegato in tempo reale (A-02, A-04). L'evento lo pubblica `users`, l'unico modulo che scrive `tokenVersion`, e solo dopo che la scrittura è riuscita: il Repository ora dice se ha davvero cambiato qualcosa. Una seconda sospensione o una riattivazione non pubblicano niente. Ho proposto io il campo `reason` (da confermare da Matteo): con `SUSPENDED` il modulo `missions` (R02) chiuderà le missioni pubblicate di chi viene sospeso, senza un secondo evento `user.suspended`.
+- **File:** `backend/src/shared/events/domain-events.ts` (file condiviso, coperto dalla #98), `backend/src/modules/auth/{index.ts,services/authenticator.ts,README.md}`, `backend/src/modules/users/{index.ts,services/user.service.ts,services/user.repository.ts,README.md}`, `backend/tests/integration/session-revocation.test.ts`.
+- **Come verificare:** `cd backend && npm test`: 192 verdi, di cui 9 nuovi (token valido, falso, dopo il logout, utente sospeso; un evento per ogni causa, nessun evento per la doppia sospensione, la riattivazione e il cambio di ruolo; l'evento arriva dopo la scrittura nel database).
+- **Prossimi passi:** PR di documentazione su `module-contracts.md` e `realtime-events.md` (chiude #83 e #98); poi il codice di R02-BE.
+- **Commit/PR:** 8453536 · #101 (mergiata il 22/12)
+
+### 2026-12-22 15:54 · R02 · chore: messaggi al gruppo su #89, #98 e #100
+- **Cosa:** d'accordo sulla contract-change #89 di Domenico (transizioni degli inviti dei team). D'accordo sulla #98 di Matteo, con l'impegno a scrivere il codice entro il 23/12 e la proposta del campo `reason`. Aperta la contract-change #100: un metodo `totalPoints(userIds)` sulla porta esistente `ParticipationQueryPort`, per i punti totali del profilo pubblico.
+- **Perché:** richieste della direttiva #91. I punti totali (A-03) sono la somma di `PointsLedger` (A-12), che appartiene a `participations`. Con la porta (Strategy + Dependency Injection) `users` li legge senza import circolari e senza una colonna duplicata; finché R05 non la implementa, la porta risponde 0, come oggi.
+- **File:** nessuno (solo GitHub).
+- **Come verificare:** commenti su #89 e #98; issue #100.
+- **Prossimi passi:** il codice della #98, poi la PR di documentazione che chiude #83 e #98.
+- **Commit/PR:** #89 · #98 · #100
+
 ### 2026-12-18 14:57 · R01 · feat(auth, profile, admin): frontend di R01 ed E2E-01 (R01, parte 3) — DONE
 - **Cosa:** frontend completo di R01.
   - `core/auth`: `AuthService` con token e utente in signal e in `localStorage`, ripristinati al reload; `authInterceptor`, che su un 401 chiude la sessione e porta al login con `returnUrl`; `authGuard` e `adminGuard`.
@@ -338,6 +365,70 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-22 16:54 · COORD · PR della ripianificazione, contract-change UI-STYLE e nuove direttive
+- **Cosa:** aperta la PR #103 (ripianificazione + task UI-STYLE, revisori Vincenzo e Matteo); aperta la contract-change #104 per lo stile comune e il menu che segue la sessione (file condivisi del frontend e un locator della E2E-01 di P1); create le direttive #105 (P1: R02-BE entro il 28/12, poi R07 e R03; risposta sulla #104) e #106 (P2: R06A entro il 29/12; risposte su #98, #100, #104; review di #101 e #102), con scadenza 24/12. Approvate le PR #101 e #102 di Vincenzo (codice e documentazione della #98 e della #83), d'accordo sulla #100, mergiata la #99.
+- **Perché:** il controllo del 22/12 sulla #91 è positivo: Vincenzo ha confermato e ha aperto `feature/R02-BE-missions` oggi, quindi le date dello scenario B valgono senza ricalcolo (R02-BE ha un giorno di margine, R06A nessuno). Le direttive rendono ufficiali le nuove finestre e raccolgono le risposte che bloccano R06A (#98, review di #101/#102 da parte di Matteo per CODEOWNERS). La PR del codice UI-STYLE si apre solo dopo il merge della #103 e l'accordo di tutti sulla #104.
+- **File:** `PROGRESS.md`; su GitHub #103, #104, #105, #106, review di #101 e #102, commento sulla #100.
+- **Come verificare:** `npm run directive -- --list`; `gh pr view 103`; `gh issue view 104`.
+- **Prossimi passi:** dopo il merge della #103: `npm run issues:sync` (issue di UI-STYLE), scadenze delle milestone M3–M7 su GitHub, riga "Window" delle issue dei task spostati; PR di UI-STYLE dopo gli accordi sulla #104; PR `docs(design)` per la #89.
+- **Commit/PR:** #103.
+
+### 2026-12-22 03:40 · COORD · accordo sulla contract-change #98 (token del socket e revoca delle sessioni)
+- **Cosa:** commentato l'accordo di P3 nella #98 di Matteo (R06A): funzione pubblica `auth.authenticateToken(token)` per l'handshake Socket.IO ed evento di dominio `user.sessions.revoked`, con cui `notifications` disconnette i socket di un utente dopo logout, cambio password o sospensione.
+- **Perché:** il gateway deve applicare la stessa regola di `requireAuth` (firma, scadenza, `tokenVersion`, utente non sospeso) senza copiarla né importare file interni di `auth`; senza l'evento un utente sospeso continuerebbe a ricevere notifiche (A-02, A-04). Proposto che l'evento lo emetta `users`, perché `tokenVersion` cresce solo in tre punti di `user.repository.ts` (`incrementTokenVersion`, `updatePasswordHash`, `setStatus` verso `SUSPENDED`): così lo emette solo il modulo che possiede il dato e nessun caso viene dimenticato. `auth` e `users` sono di Vincenzo: se è d'accordo ma non ha tempo, Matteo può aprire la PR con lui come revisore obbligatorio (CODEOWNERS).
+- **File:** nessuno (commento nella #98).
+- **Come verificare:** `gh issue view 98 --comments`.
+- **Prossimi passi:** accordo di Vincenzo nella #98, poi la PR; per R12 le room di squadra ricevono la stessa disconnessione senza modifiche.
+- **Commit/PR:** #98 (commento del 22/12); questa voce nella PR #103.
+
+### 2026-12-22 01:05 · R10 · DONE: squadre di esplorazione mergiate su `develop`
+- **Cosa:** la PR #88 è stata mergiata con squash su `develop` il 21/12 (`a9f185f`) dopo le approvazioni di Matteo e di Vincenzo; la issue #14 si è chiusa con `Closes #14`. Entrano il modulo `teams` (migrazione, dominio `TeamName`/`TeamRoster`/`TeamInvitationState`, `TeamRepository`, `TeamService`, `TeamInvitationService`, 13 rotte, `TeamMembershipPort`, seed `04-teams`), le pagine `/teams` e `/teams/:id`, la E2E-09 e la riga di tracciabilità. Barra del README ricalcolata: 15/51 task, 2/15 requisiti.
+- **Perché:** R10 è il primo requisito di P3 e il primo del pacchetto B: R11 (partecipazione di squadra) e R12 (aggiornamenti live) si appoggiano su `TeamMembershipPort` e sugli eventi `team.*`. La barra la aggiorna solo il coordinatore a ogni task chiuso, per non riscrivere lo stesso blocco del README su più branch.
+- **File:** `README.md` (barra); il codice è nella #88.
+- **Come verificare:** `npm run deps -- R10` → DONE; su `develop` i workflow `ci` e `sonar` di `a9f185f` sono verdi; `cd e2e && npx playwright test` → 12 test verdi (E2E-09 su desktop e mobile). Nota: dopo il pull di `develop` va lanciato `cd backend && npm run db:migrate`, altrimenti `/teams` risponde 500 (tabella `TeamInvitations` mancante, errore `42P01`).
+- **Prossimi passi:** contract-change #89 (manca l'accordo di Vincenzo), poi la PR `docs(design)` su `data-model.md` con `Closes #89`; R11 resta bloccato da R04, R05A e R05B.
+- **Commit/PR:** #88 (`a9f185f`); questa voce nella PR #99.
+
+### 2026-12-22 01:00 · DOC-SONAR · DONE: contract-change #80 chiusa, nessun problema aperto su SonarCloud
+- **Cosa:** la PR #97 (`fix/sonar-shared-findings`) è stata mergiata su `develop` il 21/12 (`d1153fc`) e ha chiuso la #80. Sull'analisi di `develop` dopo il merge di R10: 0 bug, 0 code smell, 0 vulnerabilità, duplicazione 0%, copertura 96,3% su 3339 righe. S9383 (`server.ts`) e S8786 (regex `EMAIL`) risultano `FIXED` dal 21/12; S2187 (`module-boundaries.test.ts`) risulta già `FIXED` dal 18/12.
+- **Perché:** il falso positivo S2187 previsto nella voce del 13/12 non serve più, perché SonarCloud ha chiuso da solo il problema in un'analisi successiva; segnarlo a mano avrebbe lasciato una "resolution" manuale da spiegare nel report. Questi numeri sono il punto di partenza del report SonarCloud di DOC-SONAR (#40).
+- **File:** nessuno (il codice è nella #97).
+- **Come verificare:** `gh issue view 80` → CLOSED; API pubblica `https://sonarcloud.io/api/issues/search?componentKeys=Mynamesdsuper_sidequest-group40&rules=typescript:S2187,typescript:S9383,typescript:S8786` → tre problemi `CLOSED`/`FIXED`.
+- **Prossimi passi:** DOC-SONAR dopo FREEZE (report, commento, eventuali correzioni).
+- **Commit/PR:** #97 (`d1153fc`); questa voce nella PR #99.
+
+### 2026-12-21 03:47 · COORD · chore(plan): nuovo task UI-STYLE per la grafica d'insieme
+- **Cosa:** nuovo task **UI-STYLE** (P3, M4, 24/12 → 06/01): palette, tipografia, spaziature e icone descritte in `docs/design/ui-style.md`; token (`_tokens.scss`, tema chiaro e scuro), componenti `shared/ui` e layout ridisegnati con contrasto WCAG AA; menu laterale che segue la sessione (oggi è una lista fissa dello scaffold: mostra "Log in" anche dopo il login e "Admin" a tutti). QA-RESPONSIVE (P1) ora è bloccato anche da UI-STYLE.
+- **Perché:** oggi tutte le schermate usano lo stile di default dello scaffold e nel piano non c'era un lavoro sulla grafica comune. Le pagine di R02–R12 arrivano tra il 29/12 e il 03/02: fissare lo stile prima evita di rifare ogni pagina dopo e dà un'app coerente per la demo TECWEB. Le pagine dei requisiti usano già i token e i componenti condivisi, quindi cambiano aspetto senza toccare i file di P1 e P2. Senza librerie UI e senza nuove dipendenze (ADR 0006). I file sono condivisi: serve una contract-change prima della PR.
+- **File:** `docs/plan/tasks.json`, `docs/plan/task-details.json`, `docs/plan/PLAN.md` (grafo, Gantt, M4, lista P3, QA-RESPONSIVE, checklist TECWEB), guide P1 e P3, PDF rigenerati.
+- **Come verificare:** `npm run plan:validate` (52 task, 0 avvisi), `npm run deps -- UI-STYLE` (READY).
+- **Prossimi passi:** issue di contract-change (bozza pronta) e, dopo il merge, `npm run issues:sync` per la issue del task.
+- **Commit/PR:** #103.
+
+### 2026-12-21 03:39 · COORD · chore(plan): ripianificazione dopo il ritardo di R02 e R06A (scenario B)
+- **Cosa:** nuove date dal M3 in poi. R06A 22/12 → 29/12, R10 chiude entro il 23/12, R07 29/12 → 07/01, R04 30/12 → 10/01, R03 e R08 08/01 → 17/01, R05A 11/01 → 16/01, R05B 17/01 → 22/01, R11 23/01 → 29/01, R12 30/01 → 03/02, **FREEZE 04/02**, documentazione completa 05/03, **REL-V1 20/03**, SUBMIT 21/03 → 25/03 (consegna interna invariata). Milestone M3–M7 spostate alla scadenza del loro ultimo task.
+- **Perché:** R06A (previsto dal 07/12) e R02 (dal 21/12) partono solo il 22/12. Lo scenario A (solo slittamento) portava SUBMIT oltre il 31/03; lo scenario B accorcia le finestre di R07, R04, R03, R08, R05A, R05B, R09, R11, R06B, R12 e sfrutta la divisione di R02 (#94): R04 e R07 partono dopo R02-BE (28/12) invece che dopo tutto R02. Cammino critico: R06A → R04 → R05A → R05B → R11 → R12 → FREEZE; ogni giorno di ritardo in più su R06A sposta FREEZE di un giorno (R02-BE ha un giorno di margine). Margine sul 31/03: 6 giorni.
+- **File:** `docs/plan/tasks.json`, `docs/plan/milestones.json`, `docs/plan/PLAN.md` (scadenze, nota di ripianificazione, Gantt, milestone, liste per persona, tabella documenti), `docs/plan/START-HERE.md`, le tre guide, PDF rigenerati.
+- **Come verificare:** `npm run plan:validate` (0 avvisi; prima c'erano R04/R07 che partivano prima di R02-BE), `npm run deps -- --all`; le date di PLAN e guide coincidono con `tasks.json` (controllo con script).
+- **Prossimi passi:** dopo il merge: date delle milestone su GitHub (`issues:sync` non aggiorna quelle esistenti) e corpi delle issue dei task spostati; nuove directive a Vincenzo e Matteo con le date.
+- **Commit/PR:** #103.
+
+### 2026-12-20 19:44 · COORD · issue di R02-BE, barra aggiornata e skill `session-start`
+- **Cosa:** dopo il merge della #94: `npm run issues:sync` ha creato la #95 (R02-BE, M4, `status:ready` con `npm run deps -- --sync-labels`); la #12 è rinominata "R02 part 2" (milestone M4, nuova finestra 22/12–01/01, checklist e file del solo frontend); nelle #15 (R07) e #16 (R04) il blocco è ora #95. Barra del README ricalcolata (14/51 task, 1/15 requisiti, dopo il merge della #87). Nuova opzione `npm run progress -- --print` (stampa senza scrivere il README) e nuova skill `.claude/skills/session-start/` per tutti e tre: identifica il membro, sincronizza con `develop`, mostra le barre, `deps --mine`, le directive e le PR in attesa; `CLAUDE.md` §3b e §7 rimandano a essa.
+- **Perché:** senza la #95 Vincenzo non poteva aprire la PR del backend con `Closes #…`, e le issue di R04 e R07 indicavano ancora il vecchio blocco. La barra la vede ognuno a inizio sessione con `--print`, ma il README lo riscrive solo il coordinatore con una PR: i numeri cambiano solo quando una issue si chiude al merge, e lo stesso blocco riscritto su più branch andrebbe in conflitto. La skill rende uguale per tutti la routine di inizio sessione che il §3b già chiedeva.
+- **File:** `scripts/progress.mjs`, `README.md`, `CLAUDE.md`, `.claude/skills/session-start/SKILL.md`; su GitHub le issue #95, #12, #15, #16.
+- **Come verificare:** `npm run progress -- --print` non modifica file (`git status` pulito); `node --test scripts/progress.test.mjs` → 3 test verdi; `npm run deps -- R02-BE` → READY; `npm run deps -- R04` → bloccato da R02-BE e R06A.
+- **Prossimi passi:** la cartella `.claude/` va tolta nel CLEANUP (#48) insieme a `CLAUDE.md`; controllo del 22/12 e nuove date di R04, R07 e successivi.
+- **Commit/PR:** `8a662dd`, PR #96.
+
+### 2026-12-20 18:48 · COORD · chore(plan): R02 diviso in backend (R02-BE) e frontend (R02)
+- **Cosa:** nel piano R02 diventa due task di Vincenzo: **R02-BE** (modello `Missions`, ciclo di vita, API REST, seed; 22/12 → 28/12) e **R02** (pagine delle missioni, mappa, E2E-02; 22/12 → 01/01, chiude il requisito). R04 e R07 ora sono bloccati solo da R02-BE; R03 e FREEZE restano bloccati da R02. Entrambi passano da M3 a M4. Aggiornati `tasks.json`, `task-details.json`, `PLAN.md` (tabella requisiti, grafo, Gantt, milestone, lista P1), le tre guide e i PDF rigenerati.
+- **Perché:** R02 (scadenza 20/12) e R06A non sono partiti e bloccano R04 e R07, quindi a cascata R08, R11 e la consegna. Con lo slittamento puro (durate invariate) SUBMIT cadrebbe dopo il 31/03; dividere R02 come è stato fatto per R01 (#82/#84/#85) permette a Matteo e a Vincenzo di iniziare R04 e R07 appena è mergiato il backend, mentre le pagine di R02 vanno avanti in parallelo. È la leva 1 della bozza di ripianificazione per il controllo del 22/12.
+- **File:** `docs/plan/tasks.json`, `docs/plan/task-details.json`, `docs/plan/PLAN.md`, `docs/guides/P1-vincenzo-lubrano.md`, `docs/guides/P2-matteo-marino.md`, `docs/guides/P3-domenico-panaro.md`, PDF del piano e delle guide.
+- **Come verificare:** `npm run plan:validate` → "Plan OK: 51 tasks", con 2 avvisi attesi (R04 e R07 iniziano il 21/12, prima della fine di R02-BE: le loro date si aggiornano con la ripianificazione del 22/12).
+- **Prossimi passi:** accordo di Vincenzo (il task è suo) e di Matteo; dopo il merge `npm run issues:sync` per creare la issue di R02-BE e rinominare la #12 in "R02 part 2"; poi le nuove date di R04, R07 e successivi.
+- **Commit/PR:** `2278fcd`, PR #94.
+
 ### 2026-12-20 02:59 · COORD · chore: barra di avanzamento nel README
 - **Cosa:** nuovo script `npm run progress` (`scripts/progress.mjs`) che riscrive nel README, tra i marker `<!-- progress:start -->` e `<!-- progress:end -->`, le barre di avanzamento: task del piano chiusi (13/50, 26%), requisiti R01–R12 (1/14, 7%) e task per persona. Self-check con `node:test` in `scripts/progress.test.mjs`.
 - **Perché:** chi apre il repository vede subito a che punto siamo senza lanciare `npm run deps -- --all`. I numeri vengono dalle stesse fonti di `deps` (piano in `tasks.json` + issue `task:<ID>` chiuse = DONE), quindi non si possono scrivere a mano sbagliati. La percentuale conta i task e non i giorni: pesata sulla durata pianificata sarebbe il 17%, perché i task chiusi finora sono soprattutto quelli brevi di setup.
@@ -345,6 +436,30 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `node --test scripts/progress.test.mjs` (3 test verdi); `npm run progress` aggiorna il blocco nel README.
 - **Prossimi passi:** il coordinatore rilancia `npm run progress` a ogni task chiuso o milestone (la CI non può pushare su `develop`, quindi non è automatico).
 - **Commit/PR:** `2d503d2`, PR #93 (revisori Vincenzo e Matteo).
+
+### 2026-12-20 02:23 · R10 · contract-change #89: transizioni degli inviti di team
+- **Cosa:** aperta la contract-change #89 per aggiungere alla tabella "State transitions" di `docs/design/data-model.md` due transizioni degli inviti di team: `ACCEPTED → PENDING` (nuovo invito a un ex membro) e `PENDING → REVOKED` quando la squadra si scioglie. Collegata alla #88 con un commento.
+- **Perché:** con `UNIQUE (teamId, inviteeId)` (TI1) un ex membro ha ancora la sua riga in `ACCEPTED`; la tabella congelata permette la riapertura solo da `DECLINED`/`REVOKED`, quindi senza la modifica non potrebbe rientrare, contro TM1. La revoca allo scioglimento era una decisione del piano sulla #14 ma mancava nella tabella. Cambia solo la documentazione, non schema, API o eventi; tocca solo P3.
+- **File:** nessuno nel repo (issue #89); dopo l'accordo, PR `docs(design)` su `data-model.md`.
+- **Come verificare:** `gh issue view 89`; il comportamento è già coperto dai test di integrazione della #88 (reinvito dopo la rimozione, scioglimento).
+- **Prossimi passi:** accordo di Vincenzo e Matteo, poi la PR di documentazione con `Closes #89`.
+- **Commit/PR:** #89, #88.
+
+### 2026-12-20 02:01 · R10 · feat(teams): pagine delle squadre, E2E-09 e documentazione
+- **Cosa:** frontend `features/teams`: `TeamsApi` (le 13 chiamate REST), pagina "Teams" (`/teams`: le mie squadre con ruolo e numero di membri, creazione, inviti ricevuti con accetta/rifiuta) e pagina della squadra (`/teams/:id`: membri e ruoli, esci; per l'admin invita per nickname, inviti pendenti con revoca, rimuovi, rendi admin, rinomina), con stati di caricamento, vuoto ed errore e `ConfirmDialog` per le azioni irreversibili. Spec E2E-09 `e2e/tests/p3-e2e-09-teams.spec.ts`: alice crea la squadra, invita dave ed erin, entrambi accettano, erin esce, alice passa il ruolo di admin a dave. Riga R10 nella tracciabilità (`docs/ingsw/05-traceability/P3.md`, file creato ora) e stato `done` nella tabella del README.
+- **Perché:** completa la Definition of Done di R10. Gli errori dei form (nome già usato, nickname inesistente, squadra piena, invito già pendente) sono mostrati accanto al campo con messaggi chiari, gli altri dal toast dell'interceptor. La pagina di una squadra di cui non si è membri mostra "Team not found", coerente con il 404 del backend (A-16). L'E2E usa tre contesti del browser (un utente ciascuno) e un nome di squadra unico per run e per progetto, perché desktop e mobile condividono lo stesso database.
+- **File:** `frontend/src/app/features/teams/`, `e2e/tests/p3-e2e-09-teams.spec.ts`, `docs/ingsw/05-traceability/P3.md`, `README.md`.
+- **Come verificare:** `cd frontend && npm run lint && npm test -- --watch=false && npx ng build`; `cd e2e && npx playwright test` (12 test verdi, E2E-09 su desktop 1280 px e mobile 390 px).
+- **Prossimi passi:** review di Vincenzo sulla #88; contract-change per la transizione ACCEPTED → PENDING in `data-model.md`.
+- **Commit/PR:** `3c51fe5`, #88.
+
+### 2026-12-20 01:56 · R10 · feat(teams): backend di squadre, membri e inviti di squadra
+- **Cosa:** modulo `teams` lato backend: migrazione `202612200150-teams-create-teams` (`Teams`, `TeamMemberships`, `TeamInvitations` come da data model congelato), classi di dominio `TeamName`, `TeamRoster`, `TeamInvitationState`, `TeamRepository`, `TeamService` e `TeamInvitationService`, controller e le 13 rotte R10 con `validate()`, binding di `TeamMembershipPort` (`isMember`, `isAdmin`, `membersOf`, `teamsOf`), seed `04-teams` (Night Owls: alice admin, bob; Map Makers: carol admin, dave; un invito PENDING a erin), frammento OpenAPI con `x-status: done` e schemi, README del modulo.
+- **Perché:** R10 e A-19: massimo 6 membri, un solo TEAM_ADMIN attivo, l'admin trasferisce il ruolo prima di uscire, l'ultimo membro scioglie la squadra (la riga resta per le partecipazioni di R11, il nome torna libero, gli inviti pendenti diventano REVOKED). Autorizzazione nei service: chi non è membro riceve 404 (A-16), un membro non admin 403. Concorrenza: ogni modifica blocca prima la riga `Team` (`SELECT … FOR UPDATE`) e poi l'invito, sempre in quest'ordine per evitare deadlock; le risposte agli inviti sono `UPDATE … WHERE status = 'PENDING'` (I1). Gli eventi (`team.invitation.created/responded`, `team.member.joined/left`) partono solo dopo il commit; le notifiche le produce `notifications` (R06A, P2). I nickname arrivano dall'API pubblica di `users`, mai dalla tabella. Scelta da segnalare: un invito ACCEPTED viene riaperto come PENDING quando l'ex membro viene invitato di nuovo (TM1 + TI1), transizione che la tabella "State transitions" di `data-model.md` non elenca: serve una piccola contract-change sul documento.
+- **File:** `backend/src/modules/teams/`, `backend/src/db/migrations/202612200150-teams-create-teams.ts`, `backend/src/db/seeds/04-teams.ts`, `backend/tests/unit/teams-domain.test.ts`, `backend/tests/integration/teams.test.ts`.
+- **Come verificare:** `cd backend && npm test` (183 test verdi, 30 nuovi: valori limite di A-19, due accept concorrenti per l'ultimo posto con un 200 e un 409 `TEAM_FULL`, casi negativi di autorizzazione 404/403); `npm run lint`, `npm run typecheck`.
+- **Prossimi passi:** frontend `features/teams` (le mie squadre, dettaglio, inviti ricevuti), E2E-09, riga di tracciabilità, tabella del README; contract-change per la transizione ACCEPTED → PENDING.
+- **Commit/PR:** `fc0f78d`, #88.
 
 ### 2026-12-20 01:46 · DOC-ARCH-DRAFT · DONE: bozze di architettura, tecnologie e diagramma ER su `develop`
 - **Cosa:** la PR #77 è stata mergiata con squash su `develop` il 18/12 (`0eb4aa3`) dopo l'approvazione di Vincenzo; la issue #9 si è chiusa con `Closes #9`. Entrano `docs/ingsw/02-design/architecture.md` (stile, moduli, strati, comunicazione tra moduli, aspetti trasversali, deployment), `docs/ingsw/02-design/technologies-and-communication.md` (tecnologie, REST, Socket.IO, ordine e riconnessione di R12) e `docs/uml/er.puml` (16 tabelle).
@@ -370,6 +485,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Prossimi passi:** review e merge; il resto delle tracce nel CLEANUP (#48).
 - **Commit/PR:** `072919b`, #81.
 
+### 2026-12-13 17:35 · DOC-SONAR · fix(shared): correzioni della contract-change #80 preparate in locale
+- **Cosa:** sul branch `fix/sonar-shared-findings` applicate le due correzioni proposte nella #80: `shutdown()` in `backend/src/server.ts` lascia che `io.close()` chiuda anche `httpServer` e gestisce la sua Promise (`.catch` con log, poi `closeDb()` e uscita); la regex `EMAIL` in `backend/src/shared/validation/validator.ts` diventa `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`. Aggiunti in `backend/tests/unit/validator.test.ts` un indirizzo valido con più punti e i tre casi ora rifiutati (`a@b..c`, `a@.b.c`, `a@b.c.`). S2187 non richiede codice: sarà segnato come falso positivo su SonarCloud.
+- **Perché:** preparare il codice mentre si attende l'accordo di Vincenzo e Matteo sulla #80, così la PR si apre appena arriva l'OK (la regola chiede l'accordo prima della PR, non prima del codice). Il punto è spiegato nella voce delle 17:28: la doppia chiusura del server e la Promise senza gestione (S9383), la regex ambigua (S8786).
+- **File:** `backend/src/server.ts`, `backend/src/shared/validation/validator.ts`, `backend/tests/unit/validator.test.ts`.
+- **Come verificare:** `cd backend && npx jest tests/unit` (38 test verdi), `npm run lint`, `npm run typecheck`. I test di integrazione richiedono il DB (`docker compose up -d db`): in locale non girati perché Docker era spento; li eseguirà la CI sulla PR.
+- **Prossimi passi:** push e PR `Closes #80` dopo l'accordo nella #80; poi nuova analisi `sonar` sulla PR e falso positivo per S2187.
+- **Commit/PR:** #97 (aperta il 2026-12-21 dopo l'accordo di Vincenzo e Matteo nella #80).
+
 ### 2026-12-13 17:28 · DOC-SONAR · contract-change #80 per i 3 problemi della prima analisi di `develop`
 - **Cosa:** aperta la issue #80 (`type:contract-change`) con la proposta di correzione dei tre problemi SonarCloud nei file condivisi: S9383 in `backend/src/server.ts` (lasciare che `io.close()` chiuda anche `httpServer` e gestire la sua Promise con `.catch`/`.finally` prima di `closeDb()`), S8786 in `backend/src/shared/validation/validator.ts` (regex `EMAIL` senza ambiguità `/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/`), S2187 in `backend/tests/unit/module-boundaries.test.ts` (falso positivo da segnare su SonarCloud, nessuna modifica al codice).
 - **Perché:** i file sono condivisi (CODEOWNERS: tutti e tre), quindi serve l'accordo di tutti prima della PR. Correggerli ora costa meno che al freeze e lascia a DOC-SONAR (#40) un report pulito. Nel sorgente di socket.io 4.8.4 `io.close()` è `async` e chiude già il server HTTP: oggi `shutdown()` lo chiude due volte e lascia la Promise senza gestione, quindi un errore dentro `io.close()` sarebbe un rifiuto non gestito e il DB potrebbe non chiudersi. La regex attuale è ambigua perché `[^\s@]+` accetta anche il punto; il limite di 254 caratteri la rende innocua in pratica, ma la nuova è lineare e rifiuta solo domini con etichette vuote (`a@b..c`, `a@.b.c`, `a@b.c.`). `RuleTester.run` crea da solo i blocchi `describe`/`it` di Jest, per questo Sonar non vede test nel file.
@@ -394,6 +517,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `gh run list --branch develop --workflow sonar`; https://sonarcloud.io/summary/overall?id=Mynamesdsuper_sidequest-group40&branch=develop ; `npm run deps -- SONAR-SETUP` → DONE.
 - **Prossimi passi:** controllo `sonarcloud` verde su #77 e #78; i tre problemi in una contract-change prima di DOC-SONAR.
 - **Commit/PR:** #76 (`455afd3`); questa voce nella PR #77.
+
+### 2026-12-01 13:54 · R10 · piano pubblicato nella #14
+- **Cosa:** pubblicato nella issue #14 il piano di implementazione di R10, preparato mentre il task era bloccato da R01: migrazione, classi di dominio (`TeamRoster`, stato degli inviti, nome), service con autorizzazione e lock, rotte, binding di `TeamMembershipPort`, test (unitari, integrazione con accept concorrenti, E2E-09), seed e documentazione; più tre decisioni dentro A-19 (squadra sciolta = 404, inviti pendenti di una squadra sciolta diventano REVOKED, un membro rimosso può essere reinvitato).
+- **Perché:** sfruttare l'attesa di R01 e partire subito appena sbloccato; il piano rende le scelte revisionabili prima del codice.
+- **File:** nessuno nel repository; commento nella #14.
+- **Come verificare:** `gh issue view 14 --comments`.
+- **Prossimi passi:** implementazione dopo il merge di R01.
+- **Commit/PR:** registrata nel primo commit del branch di R10.
 
 ### 2026-12-01 13:45 · SONAR-SETUP · ci(sonar): prima analisi dal workflow, quality gate verde
 - **Cosa:** nella PR #76 il job `sonarcloud` ha eseguito davvero i passi "Backend tests with coverage" e "SonarCloud scan" (il passo "Not configured yet" è saltato) e il quality gate della PR è OK; anche il controllo "SonarCloud Code Analysis" della PR è verde.
