@@ -82,9 +82,9 @@ getSummaries(ids: string[]): Promise<Map<string, UserSummary>>; // decision 3
 createAccount(input: NewAccount): Promise<AuthUser>;                    // 409 EMAIL_TAKEN / NICKNAME_TAKEN
 findAuthByEmail(email: string): Promise<AuthCredentials | null>;       // case-insensitive; includes the password hash
 getAuthState(id: string): Promise<AuthState | null>;                   // { id, role, status, tokenVersion }
-incrementTokenVersion(id: string): Promise<void>;                      // logout (A-02)
+incrementTokenVersion(id: string): Promise<void>;                      // logout (A-02); then publishes user.sessions.revoked LOGOUT
 getPasswordHash(id: string): Promise<string | null>;
-updatePasswordHash(id: string, passwordHash: string): Promise<void>;   // also tokenVersion + 1 (A-02)
+updatePasswordHash(id: string, passwordHash: string): Promise<void>;   // also tokenVersion + 1 (A-02); then publishes user.sessions.revoked PASSWORD_CHANGED
 
 type NewAccount = { email: string; nickname: string; passwordHash: string };
 type AuthUser = { id: string; email: string; nickname: string; role: 'USER' | 'ADMIN'; status: 'ACTIVE' | 'SUSPENDED'; avatarUrl: string | null };
