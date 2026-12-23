@@ -14,7 +14,13 @@ import { attachGateway, createRealtimePort, userRoom } from './services/socket-g
 // The objects of the module, wired by hand (Dependency Injection). The service is built in register() because
 // it needs the Clock of the app.
 function register(ctx: ModuleContext): void {
-  const service = new NotificationService(new NotificationRepository(), ctx.clock);
+  const service = new NotificationService(new NotificationRepository(), ctx.clock, () =>
+    ctx.ports.getPort('realtime'),
+  );
+  // The real NotifierPort (Strategy): the other modules call getPort('notifier').notify(...).
+  ctx.ports.bindPort('notifier', {
+    notify: (userId, type, payload) => service.notify(userId, type, payload),
+  });
   ctx.router.use(createNotificationsRouter(new NotificationsController(service), auth.requireAuth));
 
   // No Socket.IO server in the tests that build only the HTTP app: the RealtimePort keeps its silent default.

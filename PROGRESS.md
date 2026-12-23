@@ -235,6 +235,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-23 13:37 · R06A · feat(notifications): NotifierPort vero, salvataggio e invio di notification:new
+- **Cosa:** il `NotifierPort` vero (`bindPort('notifier', ...)`): `notify(userId, type, payload)` salva la notifica e la invia subito con `notification:new` a tutte le schede dell'utente, con lo stesso oggetto di `GET /me/notifications`. Chiude il passo 3 di R06A.
+- **Perché:** gli altri moduli avvisano gli utenti solo tramite il port (Strategy), senza conoscere `notifications`. Prima si salva e poi si invia: il database è la fonte di verità, così non esistono notifiche "fantasma" che spariscono ricaricando la pagina, e l'`id` (generato dal database) è già noto al frontend. Il `RealtimePort` è letto a ogni chiamata, perché quello vero esiste solo con il server Socket.IO. Il metodo `notify` l'ho scritto io.
+- **File:** `backend/src/modules/notifications/services/notification.service.ts`, `services/notification.repository.ts`, `index.ts`, `backend/tests/integration/notifications-notifier.test.ts`.
+- **Come verificare:** in `backend`, `npm run test:integration -- notifications-notifier` (3 test, incluso "se il salvataggio fallisce non si invia niente"); `npm test` (212 verdi).
+- **Prossimi passi:** passo 4, i subscriber che trasformano gli eventi di dominio in notifiche; poi il frontend (passo 5).
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-23 13:24 · R06A · direttiva #106: risposte alle contract-change e conferma delle date
 - **Cosa:** commentata la direttiva #106 (date del nuovo piano #103 accettate, PR di R06A confermata per il 27/12, stato dei lavori); approvati il campo `reason` di `user.sessions.revoked` (#98), `ParticipationQueryPort.totalPoints` (#100) e lo stile comune UI-STYLE (#104).
 - **Perché:** la direttiva chiedeva le risposte entro il 24/12. Su #100: `participations` implementerà `totalPoints` con R05B, restituendo 0 per ogni utente senza punti. Su #104: chiesto di tenere in `shell.html` lo spazio `topbar-actions`, dove andrà la campanella del passo 5. Le PR #101 e #102 erano già state revisionate e mergiate il 22/12.

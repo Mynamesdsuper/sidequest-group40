@@ -1,7 +1,7 @@
 import type { Clock } from '../../../shared/clock';
 import { NotFoundError } from '../../../shared/errors';
 import { toLimitOffset, toPage } from '../../../shared/http/pagination';
-import type { Viewer } from '../../../shared/ports';
+import type { NotificationType, RealtimePort, Viewer } from '../../../shared/ports';
 import {
   toNotificationDto,
   type ListNotificationsQuery,
@@ -15,7 +15,15 @@ export class NotificationService {
   constructor(
     private readonly notifications: NotificationRepository,
     private readonly clock: Clock,
+    // Read at every call: the real RealtimePort exists only when the app has a Socket.IO server.
+    private readonly realtime: () => RealtimePort,
   ) {}
+
+  /** NotifierPort.notify (realtime-events.md §4): stores the notification, then pushes it to every tab of the user. */
+  async notify(userId: string, type: NotificationType, payload: object): Promise<void> {
+    const notification = await this.notifications.create(userId, type, payload);
+    this.realtime().emitToUser(userId, 'notification:new', toNotificationDto(notification));
+  }
 
   async list(viewer: Viewer, query: ListNotificationsQuery): Promise<NotificationPageDto> {
     const { limit, offset } = toLimitOffset(query.page, query.pageSize);

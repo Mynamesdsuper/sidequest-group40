@@ -1,8 +1,13 @@
+import type { NotificationType } from '../../../shared/ports';
 import { Notification } from '../models';
 
 // Repository pattern: the only place of the `notifications` module that reads and writes the Notifications table.
 // Every query filters by userId, so a user can never read or change another user's notifications.
 export class NotificationRepository {
+  async create(userId: string, type: NotificationType, payload: object): Promise<Notification> {
+    return Notification.create({ userId, type, payload });
+  }
+
   async list(
     userId: string,
     unreadOnly: boolean,
