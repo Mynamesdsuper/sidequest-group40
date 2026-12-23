@@ -112,13 +112,24 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-22 16:01 · #83 #98 · docs(design): contratti aggiornati per le funzioni account e per la revoca delle sessioni
+- **Cosa:** aggiornati due documenti.
+  - `module-contracts.md`: sei funzioni account di `users` usate solo da `auth`, con i loro tipi (#83); `auth.authenticateToken(token)` (#98); il nuovo evento nell'elenco.
+  - `realtime-events.md`: riga di `user.sessions.revoked` (produttore `users`, abbonati `notifications` e `missions`) e handshake di Socket.IO che usa `authenticateToken`.
+  - Nel README di `users`: l'avviso che `findAuthByEmail` e `getPasswordHash` restituiscono l'hash della password, quindi solo `auth` può usarle.
+- **Perché:** la #83 (approvata da Domenico) chiedeva una PR di documentazione con "Closes #83", perché le funzioni erano già nel codice ma non nel documento congelato; è anche una richiesta della direttiva #91. La #98 richiede di aggiornare gli stessi due documenti. Una sola modifica evita due PR sullo stesso file.
+- **File:** `docs/design/module-contracts.md`, `docs/api/realtime-events.md` (file condivisi, coperti da #83 e #98), `backend/src/modules/users/README.md`.
+- **Come verificare:** confrontare i tipi del documento con `backend/src/modules/users/services/user.repository.ts` e l'evento con `backend/src/shared/events/domain-events.ts` (PR #101).
+- **Prossimi passi:** mergiare dopo la #101 e dopo la conferma di Matteo sul campo `reason`; poi il codice di R02-BE.
+- **Commit/PR:** a5c3328 · #102
+
 ### 2026-12-22 15:59 · #98 · feat(auth, users): authenticateToken ed evento user.sessions.revoked
 - **Cosa:** `auth` espone `authenticateToken(token)`, cioè il controllo di `requireAuth` per un token che non arriva da un header HTTP (l'handshake di Socket.IO). Il metodo privato `Authenticator.viewerFor` è diventato pubblico, con il nuovo nome. `users` pubblica il nuovo evento `user.sessions.revoked { userId, reason }` dopo ognuno dei tre punti in cui cresce `tokenVersion`: logout (`LOGOUT`), cambio password (`PASSWORD_CHANGED`), sospensione (`SUSPENDED`).
 - **Perché:** contract-change #98 di Matteo, approvata da Domenico e da me. Senza questa modifica R06A (gateway Socket.IO) avrebbe dovuto copiare la regola del token, e due copie di una regola di sicurezza finiscono per divergere. In più chi fa logout o viene sospeso resterebbe collegato in tempo reale (A-02, A-04). L'evento lo pubblica `users`, l'unico modulo che scrive `tokenVersion`, e solo dopo che la scrittura è riuscita: il Repository ora dice se ha davvero cambiato qualcosa. Una seconda sospensione o una riattivazione non pubblicano niente. Ho proposto io il campo `reason` (da confermare da Matteo): con `SUSPENDED` il modulo `missions` (R02) chiuderà le missioni pubblicate di chi viene sospeso, senza un secondo evento `user.suspended`.
 - **File:** `backend/src/shared/events/domain-events.ts` (file condiviso, coperto dalla #98), `backend/src/modules/auth/{index.ts,services/authenticator.ts,README.md}`, `backend/src/modules/users/{index.ts,services/user.service.ts,services/user.repository.ts,README.md}`, `backend/tests/integration/session-revocation.test.ts`.
 - **Come verificare:** `cd backend && npm test`: 192 verdi, di cui 9 nuovi (token valido, falso, dopo il logout, utente sospeso; un evento per ogni causa, nessun evento per la doppia sospensione, la riattivazione e il cambio di ruolo; l'evento arriva dopo la scrittura nel database).
 - **Prossimi passi:** PR di documentazione su `module-contracts.md` e `realtime-events.md` (chiude #83 e #98); poi il codice di R02-BE.
-- **Commit/PR:** 7513078 · #101
+- **Commit/PR:** 8453536 · #101 (mergiata il 22/12)
 
 ### 2026-12-22 15:54 · R02 · chore: messaggi al gruppo su #89, #98 e #100
 - **Cosa:** d'accordo sulla contract-change #89 di Domenico (transizioni degli inviti dei team). D'accordo sulla #98 di Matteo, con l'impegno a scrivere il codice entro il 23/12 e la proposta del campo `reason`. Aperta la contract-change #100: un metodo `totalPoints(userIds)` sulla porta esistente `ParticipationQueryPort`, per i punti totali del profilo pubblico.
