@@ -12,8 +12,16 @@ export type ParticipationStatus =
   | 'ABANDONED'
   | 'EXPIRED';
 
+/** Why every token of a user stopped working (tokenVersion + 1, A-02). Contract-change #98. */
+export type SessionRevocationReason = 'LOGOUT' | 'PASSWORD_CHANGED' | 'SUSPENDED';
+
 export interface DomainEvents {
   'user.registered': { userId: string };
+  /**
+   * Published by `users` after each increment of tokenVersion. `notifications` disconnects the user's
+   * sockets; `missions` closes the PUBLISHED missions of a SUSPENDED user (A-04).
+   */
+  'user.sessions.revoked': { userId: string; reason: SessionRevocationReason };
   'mission.published': { missionId: string; authorId: string };
   'mission.updated': { missionId: string; authorId: string };
   'mission.closed': { missionId: string; authorId: string; by: 'AUTHOR' | 'ADMIN' | 'SUSPENSION' };

@@ -24,11 +24,13 @@ Generated from `docs/plan/tasks.json`. Task IDs, dates and dependencies are auth
 | Sat 21 – Sun 22 Nov 2026 | Scaffold parts merged: SCAFFOLD-BE (P3), SCAFFOLD-FE (P1, taken over by P3), SCAFFOLD-E2E (P2) — **done** 18–19 Nov |
 | Tue 24 Nov 2026 | Code scaffold integrated: CI, Sonar workflow, branch protection (task SCAFFOLD, P3) — **done** 23 Nov |
 | Sun 29 Nov 2026 | Sprint 0 done: assumptions, data model, API and event contracts frozen |
-| **Sun 31 Jan 2027** | **Feature freeze: all of R01–R12 merged into `develop`** |
-| 1–7 Feb 2027 | Stabilization buffer (bug fixes only; R12 may close here at the latest) |
-| Sun 28 Feb 2027 | All documentation complete |
-| Mon 15 Mar 2027 | Release `v1.0.0` on `main` |
+| **Thu 4 Feb 2027** | **Feature freeze: all of R01–R12 merged into `develop`** |
+| 5–11 Feb 2027 | Stabilization buffer (bug fixes only; R12 may close here at the latest) |
+| Fri 5 Mar 2027 | All documentation complete, CLEANUP done |
+| Sat 20 Mar 2027 | Release `v1.0.0` on `main` |
 | Thu 25 Mar 2027 | Submission on Teams (the official hard deadline is 31 Mar 2027) |
+
+Replanned on 22 Dec 2026: R06A and R02 started late (22 Dec instead of 7 Dec and 21 Dec). The dates from M3 on were propagated along the blockers, with shorter windows for R07, R04, R03, R08, R05A, R05B, R09, R11, R06B and R12, and a shorter submission window (21–25 Mar). Critical path: R06A → R04 → R05A → R05B → R11 → R12 → FREEZE. Each further day of delay on R06A moves the feature freeze by one day (R02-BE has one day of slack); the margin to 31 Mar is 6 days.
 
 # 2. The team and their responsibilities
 
@@ -228,6 +230,7 @@ flowchart LR
   R07["R07"]
   R04["R04"]
   DOC_DESIGN_DRAFT["DOC-DESIGN-DRAFT"]
+  UI_STYLE["UI-STYLE"]
   R03["R03"]
   R05A["R05A"]
   R05B["R05B"]
@@ -263,6 +266,7 @@ flowchart LR
   SCAFFOLD_E2E --> SCAFFOLD
   SCAFFOLD --> R01
   SCAFFOLD --> SONAR_SETUP
+  SCAFFOLD --> UI_STYLE
   S0_DATAMODEL --> DOC_ARCH_DRAFT
   S0_API --> DOC_ARCH_DRAFT
   S0_ASSUMPTIONS --> DOC_STATE
@@ -299,6 +303,7 @@ flowchart LR
   R09 --> R06B
   R11 --> R12
   R03 --> QA_RESPONSIVE
+  UI_STYLE --> QA_RESPONSIVE
   R03 --> E2E_CATALOGUE
   R03 --> FREEZE
   R06B --> FREEZE
@@ -342,7 +347,7 @@ flowchart LR
   classDef p3 fill:#ffe1bf,stroke:#d9801a,color:#4a2a05
   class SCAFFOLD_FE,S0_ASSUMPTIONS,R01,R02_BE,R02,R07,R03,QA_SEED,QA_RESPONSIVE,E2E_CATALOGUE,DOC_SRS,TW_README,TW_SCHEDA,DOC_GIT p1
   class SCAFFOLD_E2E,S0_EVENTS,DOC_STATE,DOC_UC01_DRAFT,R06A,R04,R05A,R05B,R09,R06B,DOC_UC01,DOC_TESTPLAN,DOC_UNIT_TIMER,DOC_DESIGN_EXAMPLE p2
-  class SCAFFOLD_BE,SCAFFOLD,S0_DATAMODEL,S0_API,SONAR_SETUP,DOC_ARCH_DRAFT,R10,DOC_DESIGN_DRAFT,R08,R11,R12,FREEZE,STABILIZE,DOC_ARCH,DOC_SONAR,DOC_UNIT_TEAM,DOC_TRACE,CLEANUP,REL_RC,REL_DRYRUN,REL_V1,SUBMIT p3
+  class SCAFFOLD_BE,SCAFFOLD,S0_DATAMODEL,S0_API,SONAR_SETUP,DOC_ARCH_DRAFT,R10,DOC_DESIGN_DRAFT,UI_STYLE,R08,R11,R12,FREEZE,STABILIZE,DOC_ARCH,DOC_SONAR,DOC_UNIT_TEAM,DOC_TRACE,CLEANUP,REL_RC,REL_DRYRUN,REL_V1,SUBMIT p3
 ```
 
 </div>
@@ -359,13 +364,13 @@ gantt
   R01 :r01, 2026-11-25, 12d
   R02-BE :r02_be, 2026-12-22, 7d
   R02 :r02, 2026-12-22, 11d
-  R07 :r07, 2026-12-21, 14d
-  R03 :r03, 2027-01-04, 14d
+  R07 :r07, 2026-12-29, 10d
+  R03 :r03, 2027-01-08, 10d
   QA-SEED :qa_seed, 2027-01-18, 7d
   QA-RESPONSIVE :qa_responsive, 2027-01-25, 7d
   E2E-CATALOGUE :e2e_catalogue, 2027-01-25, 7d
   DOC-SRS :doc_srs, 2027-02-01, 21d
-  TW-README :tw_readme, 2027-02-01, 21d
+  TW-README :tw_readme, 2027-02-05, 21d
   TW-SCHEDA :tw_scheda, 2027-02-15, 7d
   DOC-GIT :doc_git, 2027-02-15, 14d
   section P2 Matteo
@@ -373,12 +378,12 @@ gantt
   S0-EVENTS :s0_events, 2026-11-23, 7d
   DOC-STATE :doc_state, 2026-11-30, 14d
   DOC-UC01-DRAFT :doc_uc01_draft, 2026-11-30, 21d
-  R06A :r06a, 2026-12-07, 10d
-  R04 :r04, 2026-12-21, 14d
-  R05A :r05a, 2027-01-04, 7d
-  R05B :r05b, 2027-01-11, 7d
-  R09 :r09, 2027-01-18, 7d
-  R06B :r06b, 2027-01-25, 7d
+  R06A :r06a, 2026-12-22, 8d
+  R04 :r04, 2026-12-30, 12d
+  R05A :r05a, 2027-01-11, 6d
+  R05B :r05b, 2027-01-17, 6d
+  R09 :r09, 2027-01-18, 6d
+  R06B :r06b, 2027-01-25, 5d
   DOC-UC01 :doc_uc01, 2027-02-01, 14d
   DOC-TESTPLAN :doc_testplan, 2027-02-01, 21d
   DOC-UNIT-TIMER :doc_unit_timer, 2027-02-08, 14d
@@ -392,22 +397,23 @@ gantt
   S0-API :s0_api, 2026-11-23, 7d
   SONAR-SETUP :sonar_setup, 2026-11-30, 7d
   DOC-ARCH-DRAFT :doc_arch_draft, 2026-11-30, 7d
-  R10 :r10, 2026-12-07, 14d
+  R10 :r10, 2026-12-07, 17d
   DOC-DESIGN-DRAFT :doc_design_draft, 2026-12-21, 14d
-  R08 :r08, 2027-01-04, 14d
-  R11 :r11, 2027-01-18, 9d
-  R12 :r12, 2027-01-27, 5d
-  FREEZE :freeze, 2027-01-31, 1d
-  STABILIZE :stabilize, 2027-02-01, 7d
-  DOC-ARCH :doc_arch, 2027-02-01, 21d
-  DOC-SONAR :doc_sonar, 2027-02-01, 21d
+  UI-STYLE :ui_style, 2026-12-24, 14d
+  R08 :r08, 2027-01-08, 10d
+  R11 :r11, 2027-01-23, 7d
+  R12 :r12, 2027-01-30, 5d
+  FREEZE :freeze, 2027-02-04, 1d
+  STABILIZE :stabilize, 2027-02-05, 7d
+  DOC-ARCH :doc_arch, 2027-02-05, 21d
+  DOC-SONAR :doc_sonar, 2027-02-05, 21d
   DOC-UNIT-TEAM :doc_unit_team, 2027-02-08, 14d
-  DOC-TRACE :doc_trace, 2027-02-22, 7d
-  CLEANUP :cleanup, 2027-02-28, 1d
-  REL-RC :rel_rc, 2027-03-01, 8d
-  REL-DRYRUN :rel_dryrun, 2027-03-09, 6d
-  REL-V1 :rel_v1, 2027-03-15, 1d
-  SUBMIT :submit, 2027-03-16, 10d
+  DOC-TRACE :doc_trace, 2027-02-26, 7d
+  CLEANUP :cleanup, 2027-03-05, 1d
+  REL-RC :rel_rc, 2027-03-06, 8d
+  REL-DRYRUN :rel_dryrun, 2027-03-14, 6d
+  REL-V1 :rel_v1, 2027-03-20, 1d
+  SUBMIT :submit, 2027-03-21, 5d
 ```
 
 ## Milestones
@@ -417,11 +423,11 @@ gantt
 | M0 | Setup | 2026-11-17 | SETUP |
 | M1 | Sprint 0 – Analysis and contracts | 2026-11-29 | SCAFFOLD-BE, SCAFFOLD-FE, SCAFFOLD-E2E, SCAFFOLD, S0-ASSUMPTIONS, S0-DATAMODEL, S0-API, S0-EVENTS |
 | M2 | Foundations (R01) | 2026-12-06 | R01, SONAR-SETUP, DOC-ARCH-DRAFT |
-| M3 | Missions, notifications, teams | 2026-12-20 | DOC-STATE, DOC-UC01-DRAFT, R06A, R10 |
-| M4 | Holiday sprint | 2027-01-03 | R02-BE, R02, R07, R04, DOC-DESIGN-DRAFT |
-| M5 | Core gameplay | 2027-01-17 | R03, R05A, R05B, R08 |
-| M6 | Feature freeze | 2027-01-31 | R09, R11, QA-SEED, R06B, R12, QA-RESPONSIVE, E2E-CATALOGUE, FREEZE |
-| M7 | Documentation and quality | 2027-02-28 | STABILIZE, DOC-SRS, TW-README, TW-SCHEDA, DOC-GIT, DOC-UC01, DOC-TESTPLAN, DOC-UNIT-TIMER, DOC-DESIGN-EXAMPLE, DOC-ARCH, DOC-SONAR, DOC-UNIT-TEAM, DOC-TRACE, CLEANUP |
+| M3 | Missions, notifications, teams | 2026-12-29 | DOC-STATE, DOC-UC01-DRAFT, R06A, R10 |
+| M4 | Holiday sprint | 2027-01-10 | R02-BE, R02, R07, R04, DOC-DESIGN-DRAFT, UI-STYLE |
+| M5 | Core gameplay | 2027-01-22 | R03, R05A, R05B, R08 |
+| M6 | Feature freeze | 2027-02-04 | R09, R11, QA-SEED, R06B, R12, QA-RESPONSIVE, E2E-CATALOGUE, FREEZE |
+| M7 | Documentation and quality | 2027-03-05 | STABILIZE, DOC-SRS, TW-README, TW-SCHEDA, DOC-GIT, DOC-UC01, DOC-TESTPLAN, DOC-UNIT-TIMER, DOC-DESIGN-EXAMPLE, DOC-ARCH, DOC-SONAR, DOC-UNIT-TEAM, DOC-TRACE, CLEANUP |
 | M8 | Release and submission | 2027-03-25 | REL-RC, REL-DRYRUN, REL-V1, SUBMIT |
 
 # 10. Step-by-step plan per person
@@ -450,12 +456,12 @@ gantt
    - Deliverables: Create/edit mission pages on the R02-BE API; Reusable `shared/map/` Leaflet component with OSM attribution, picker mode and markers mode (A-22); E2E-02
    - You hand over to: FREEZE (P3)
 5. **R07** – R07 Restricted visibility and access enforcement
-   - Dates: 2026-12-21 → 2027-01-03 (milestone M4)
+   - Dates: 2026-12-29 → 2027-01-07 (milestone M4)
    - Blocked by: R02-BE
    - Deliverables: PUBLIC/RESTRICTED visibility; `MissionAccess` allow-list; bind `MissionAccessPort`; Unauthorized users get **404** from detail, objectives, proofs and every related endpoint; mission absent from list, map and search (A-16)
    - You hand over to: R08 (P3), FREEZE (P3)
 6. **R03** – R03 Exploration and search: list, map, filters, secret preview
-   - Dates: 2027-01-04 → 2027-01-17 (milestone M5)
+   - Dates: 2027-01-08 → 2027-01-17 (milestone M5)
    - Blocked by: R02, R07
    - Deliverables: List and interactive map for guests and users; search by keyword, category, availability, mode, participation type, bounding box (A-24); Availability read through `ParticipationQueryPort` (AVAILABLE until R09 binds it)
    - You hand over to: FREEZE (P3)
@@ -466,7 +472,7 @@ gantt
    - You hand over to: nobody directly (internal or later gating)
 8. **QA-RESPONSIVE** – Responsive and error-handling audit of all screens (issues filed to owners)
    - Dates: 2027-01-25 → 2027-01-31 (milestone M6)
-   - Blocked by: R03
+   - Blocked by: R03, UI-STYLE
    - Deliverables: Responsive and error-handling audit of all screens (issues filed to owners)
    - You hand over to: nobody directly (internal or later gating)
 9. **E2E-CATALOGUE** – Verify the >=10 E2E catalogue is complete, non-duplicate and green in CI
@@ -480,7 +486,7 @@ gantt
    - Deliverables: SRS: glossary, actors, use case diagram (VP), personas, NFR and domain requirements, assumptions rationale
    - You hand over to: DOC-TRACE (P3)
 11. **TW-README** – Final README (TECWEB B.3)
-   - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
+   - Dates: 2027-02-05 → 2027-02-25 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: Final README (TECWEB B.3)
    - You hand over to: REL-RC (P3)
@@ -518,32 +524,32 @@ gantt
    - Deliverables: UC-01 Cockburn description and low-fi mockups
    - You hand over to: nobody directly (internal or later gating)
 5. **R06A** – R06 part A: notification infrastructure (persistence, REST, Socket.IO gateway, bell)
-   - Dates: 2026-12-07 → 2026-12-16 (milestone M3)
+   - Dates: 2026-12-22 → 2026-12-29 (milestone M3)
    - Blocked by: R01, S0-EVENTS, S0-API
    - Deliverables: Notification persistence, REST (`GET /me/notifications`, mark read one/all), pagination; Socket.IO gateway with JWT handshake in `auth.token`; bind `NotifierPort` and `RealtimePort`
    - You hand over to: R08 (P3), R12 (P3), FREEZE (P3)
 6. **R04** – R04 Acceptance and server-authoritative timer
-   - Dates: 2026-12-21 → 2027-01-03 (milestone M4)
+   - Dates: 2026-12-30 → 2027-01-10 (milestone M4)
    - Blocked by: R02-BE, R06A
    - Deliverables: Accept a mission: server stores `deadlineAt = acceptedAt + timeLimit` from `Clock`; secret objectives revealed only now (A-07, A-08); Responses carry `deadlineAt` and `serverNow`; frontend countdown uses the server offset
    - You hand over to: R11 (P3), FREEZE (P3)
 7. **R05A** – R05 part A: progress, SELF/ANSWER verification, abandon, outcomes (USER and TEAM capable)
-   - Dates: 2027-01-04 → 2027-01-10 (milestone M5)
+   - Dates: 2027-01-11 → 2027-01-16 (milestone M5)
    - Blocked by: R04
    - Deliverables: Objective progress with SELF and ANSWER verification (normalized answers, hash, max 5 wrong attempts); Outcomes ACTIVE → SUBMITTED → COMPLETED/FAILED, ABANDONED, EXPIRED (A-11); withdrawal is explicit and irreversible (A-14)
    - You hand over to: R11 (P3), FREEZE (P3)
 8. **R05B** – R05 part B: text/image proofs, author review, points ledger, reusable FE components
-   - Dates: 2027-01-11 → 2027-01-17 (milestone M5)
+   - Dates: 2027-01-17 → 2027-01-22 (milestone M5)
    - Blocked by: R05A
    - Deliverables: TEXT_PROOF and IMAGE_PROOF upload (JPEG/PNG/WebP, max 5 MB, random names, served only through an authenticated endpoint); Author review: approve or reject with reason; rejected objectives can be resubmitted while time remains
    - You hand over to: R11 (P3), FREEZE (P3)
 9. **R09** – R09 Capacity, waitlist and last-slot concurrency
-   - Dates: 2027-01-18 → 2027-01-24 (milestone M6)
+   - Dates: 2027-01-18 → 2027-01-23 (milestone M6)
    - Blocked by: R04, R05A
    - Deliverables: `maxParticipants` and slot counting (ACTIVE/SUBMITTED/COMPLETED occupy; TEAM missions count teams); Last-slot race: transaction with `SELECT … FOR UPDATE` on the mission row; loser gets 409 `MISSION_FULL` (integration test with concurrent requests)
    - You hand over to: FREEZE (P3)
 10. **R06B** – R06 part B: personal area (created, participating, waitlist, notification history)
-   - Dates: 2027-01-25 → 2027-01-31 (milestone M6)
+   - Dates: 2027-01-25 → 2027-01-29 (milestone M6)
    - Blocked by: R04, R05B, R09
    - Deliverables: Personal area: missions created, missions participating, waitlist entries, with status; Notification history page
    - You hand over to: FREEZE (P3)
@@ -612,7 +618,7 @@ gantt
    - Deliverables: Architecture draft: components, technologies, communication, ER
    - You hand over to: nobody directly (internal or later gating)
 9. **R10** – R10 Exploration teams
-   - Dates: 2026-12-07 → 2026-12-20 (milestone M3)
+   - Dates: 2026-12-07 → 2026-12-23 (milestone M3)
    - Blocked by: R01, S0-DATAMODEL, S0-API, S0-EVENTS
    - Deliverables: Create team (unique name 3–30, max 6 members), TEAM_ADMIN and MEMBER roles; Invite by nickname, accept/decline; leave; admin removes members; admin transfers role before leaving; last member disbands
    - You hand over to: nobody directly (internal or later gating)
@@ -621,73 +627,79 @@ gantt
    - Blocked by: DOC-ARCH-DRAFT
    - Deliverables: Design drafts: domain class diagram, persistence chapter, components diagram
    - You hand over to: nobody directly (internal or later gating)
-11. **R08** – R08 Invitations to restricted missions
-   - Dates: 2027-01-04 → 2027-01-17 (milestone M5)
+11. **UI-STYLE** – Visual style: palette, typography, design tokens, shared UI components and layout
+   - Dates: 2026-12-24 → 2027-01-06 (milestone M4)
+   - Blocked by: SCAFFOLD
+   - Deliverables: One visual style for every screen: palette, typography, spacing and icons written in `docs/design/ui-style.md`; tokens (`_tokens.scss`), `shared/ui` components and layout restyled with WCAG AA contrast; navigation that follows the session (no "Log in" after login, "Admin" only for admins); needs a contract-change (shared files); no new dependency
+   - You hand over to: QA-RESPONSIVE (P1)
+   - Note: added on 21 Dec 2026; the feature pages of P1 and P2 use the tokens, so they change look without edits to their files.
+12. **R08** – R08 Invitations to restricted missions
+   - Dates: 2027-01-08 → 2027-01-17 (milestone M5)
    - Blocked by: R07, R06A
    - Deliverables: Invitations by nickname to RESTRICTED missions; one record per (mission, invitee); re-invite reopens as PENDING; duplicate PENDING → 409; Accept grants access through `missions.grantAccess` (does not accept the mission nor reserve a slot); decline; revoke removes access, started participation continues
    - You hand over to: nobody directly (internal or later gating)
-12. **R11** – R11 Team participation with shared, consistent progress
-   - Dates: 2027-01-18 → 2027-01-26 (milestone M6)
+13. **R11** – R11 Team participation with shared, consistent progress
+   - Dates: 2027-01-23 → 2027-01-29 (milestone M6)
    - Blocked by: R10, R04, R05A, R05B
    - Deliverables: TEAM missions: only TEAM_ADMIN accepts on behalf of the team; team needs at least `minTeamSize` members; Wraps the `participations` public API; 409 `ALREADY_PARTICIPATING` for individual + team or two teams
    - You hand over to: nobody directly (internal or later gating)
-13. **R12** – R12 Live cooperative updates with ordering and reconnection
-   - Dates: 2027-01-27 → 2027-01-31 (milestone M6)
+14. **R12** – R12 Live cooperative updates with ordering and reconnection
+   - Dates: 2027-01-30 → 2027-02-03 (milestone M6)
    - Blocked by: R11, R06A
    - Deliverables: One Socket.IO room per team participation; `team-progress:join/leave` with ack `{ ok, lastSeq }` authorized through `TeamMembershipPort`; `TeamProgressEvent` appended with strictly increasing `seq` in the same transaction; emit only after commit
    - You hand over to: nobody directly (internal or later gating)
-14. **FREEZE** – Feature freeze: R01-R12 merged into develop
-   - Dates: 2027-01-31 → 2027-01-31 (milestone M6)
+15. **FREEZE** – Feature freeze: R01-R12 merged into develop
+   - Dates: 2027-02-04 → 2027-02-04 (milestone M6)
    - Blocked by: R01, R02, R03, R04, R05A, R05B, R06A, R06B, R07, R08, R09, R10, R11, R12
    - Deliverables: Every R task issue is closed and merged into `develop`; CI green on `develop`; announce the freeze to the team (bug fixes only from now)
    - You hand over to: TW-README (P1), TW-SCHEDA (P1), DOC-GIT (P1)
-15. **STABILIZE** – Stabilization week: bug fixes only
-   - Dates: 2027-02-01 → 2027-02-07 (milestone M7)
+16. **STABILIZE** – Stabilization week: bug fixes only
+   - Dates: 2027-02-05 → 2027-02-11 (milestone M7)
    - Blocked by: FREEZE
    - Deliverables: Stabilization week: bug fixes only
    - You hand over to: nobody directly (internal or later gating)
-16. **DOC-ARCH** – Architecture and design chapter final (VP class, sequence, ER diagrams)
-   - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
+17. **DOC-ARCH** – Architecture and design chapter final (VP class, sequence, ER diagrams)
+   - Dates: 2027-02-05 → 2027-02-25 (milestone M7)
    - Blocked by: FREEZE, DOC-DESIGN-DRAFT, DOC-STATE
    - Deliverables: Architecture and design chapter final (VP class, sequence, ER diagrams)
    - You hand over to: nobody directly (internal or later gating)
-17. **DOC-SONAR** – SonarCloud report, commentary and fixes
-   - Dates: 2027-02-01 → 2027-02-21 (milestone M7)
+18. **DOC-SONAR** – SonarCloud report, commentary and fixes
+   - Dates: 2027-02-05 → 2027-02-25 (milestone M7)
    - Blocked by: FREEZE, SONAR-SETUP
    - Deliverables: SonarCloud report, commentary and fixes
    - You hand over to: nobody directly (internal or later gating)
-18. **DOC-UNIT-TEAM** – Documented unit tests: TeamProgressReducer.apply(state, update)
+19. **DOC-UNIT-TEAM** – Documented unit tests: TeamProgressReducer.apply(state, update)
    - Dates: 2027-02-08 → 2027-02-21 (milestone M7)
    - Blocked by: R11
    - Deliverables: Documented unit tests: TeamProgressReducer.apply(state, update)
    - You hand over to: nobody directly (internal or later gating)
-19. **DOC-TRACE** – Traceability table and INGSW PDF assembly
-   - Dates: 2027-02-22 → 2027-02-28 (milestone M7)
+20. **DOC-TRACE** – Traceability table and INGSW PDF assembly
+   - Dates: 2027-02-26 → 2027-03-04 (milestone M7)
    - Blocked by: DOC-SRS, DOC-ARCH, DOC-TESTPLAN, DOC-UC01
    - Deliverables: Traceability table and INGSW PDF assembly
    - You hand over to: nobody directly (internal or later gating)
-20. **CLEANUP** – Remove Claude Code traces from the final repository (files and history)
-   - Dates: 2027-02-28 → 2027-02-28 (milestone M7)
+21. **CLEANUP** – Remove Claude Code traces from the final repository (files and history)
+   - Dates: 2027-03-05 → 2027-03-05 (milestone M7)
    - Blocked by: STABILIZE, DOC-TRACE, DOC-GIT
    - Deliverables: Agree the final list of what to remove at the Monday sync; everyone has merged their work, no open PRs, all member branches pushed; Files: remove or move out of the repository `CLAUDE.md`; remove the Claude Code references from README, CONTRIBUTING, docs/plan/ (PLAN.md, setup-prompt.md, task data and the PDFs), docs/guides/ (starter prompts and PDFs), docs/design/scaffold-spec.md, PROGRESS.md wording and the .github templates; regenerate the PDFs
    - You hand over to: nobody directly (internal or later gating)
-21. **REL-RC** – Release candidate: code and docs frozen, full CI green, tag v1.0.0-rc.1
-   - Dates: 2027-03-01 → 2027-03-08 (milestone M8)
+22. **REL-RC** – Release candidate: code and docs frozen, full CI green, tag v1.0.0-rc.1
+   - Dates: 2027-03-06 → 2027-03-13 (milestone M8)
    - Blocked by: CLEANUP, STABILIZE, DOC-TRACE, DOC-SONAR, DOC-UNIT-TIMER, DOC-UNIT-TEAM, DOC-DESIGN-EXAMPLE, DOC-GIT, TW-README, TW-SCHEDA
    - Deliverables: Release candidate: code and docs frozen, full CI green, tag v1.0.0-rc.1
    - You hand over to: nobody directly (internal or later gating)
-22. **REL-DRYRUN** – Exam dry-run: demo rehearsal and cross-module knowledge sessions (everyone explains everyone's code)
-   - Dates: 2027-03-09 → 2027-03-14 (milestone M8)
+23. **REL-DRYRUN** – Exam dry-run: demo rehearsal and cross-module knowledge sessions (everyone explains everyone's code)
+   - Dates: 2027-03-14 → 2027-03-19 (milestone M8)
    - Blocked by: REL-RC
    - Deliverables: Exam dry-run: demo rehearsal and cross-module knowledge sessions (everyone explains everyone's code)
    - You hand over to: nobody directly (internal or later gating)
-23. **REL-V1** – Release v1.0.0: merge develop into main, tag, final PDFs
-   - Dates: 2027-03-15 → 2027-03-15 (milestone M8)
+24. **REL-V1** – Release v1.0.0: merge develop into main, tag, final PDFs
+   - Dates: 2027-03-20 → 2027-03-20 (milestone M8)
    - Blocked by: REL-DRYRUN
    - Deliverables: Release PR `develop` → `main` with a merge commit; tag `v1.0.0`; Final PDFs generated and committed; README and summary sheet up to date
    - You hand over to: nobody directly (internal or later gating)
-24. **SUBMIT** – Submit repository URL on the Teams assignment
-   - Dates: 2027-03-16 → 2027-03-25 (milestone M8)
+25. **SUBMIT** – Submit repository URL on the Teams assignment
+   - Dates: 2027-03-21 → 2027-03-25 (milestone M8)
    - Blocked by: REL-V1
    - Deliverables: Post the repository URL on the Teams assignment before 25 Mar 2027; Check the repo is public and contains no `node_modules`, secrets or course PDFs
    - You hand over to: nobody directly (internal or later gating)
@@ -700,14 +712,14 @@ gantt
 |---|---|---|---|
 | SRS: glossary, actors + use case diagram, personas, NFR and domain requirements, assumptions rationale | P1 | DOC-SRS | 2027-02-21 |
 | UC-01 Cockburn use case + mockups | P2 | DOC-UC01-DRAFT / DOC-UC01 | 2026-12-20 / 2027-02-14 |
-| Architecture, technologies and communication, persistence, class diagram, dynamic diagrams | P3 (state diagram P2) | DOC-ARCH-DRAFT, DOC-DESIGN-DRAFT, DOC-STATE, DOC-ARCH | 2026-12-06 … 2027-02-21 |
+| Architecture, technologies and communication, persistence, class diagram, dynamic diagrams | P3 (state diagram P2) | DOC-ARCH-DRAFT, DOC-DESIGN-DRAFT, DOC-STATE, DOC-ARCH | 2026-12-06 … 2027-02-25 |
 | Design example (server-authoritative timer, secret objective protection) | P2 | DOC-DESIGN-EXAMPLE | 2027-02-28 |
 | Git analysis | P1 | DOC-GIT | 2027-02-28 |
-| SonarCloud report | P3 | DOC-SONAR | 2027-02-21 |
+| SonarCloud report | P3 | DOC-SONAR | 2027-02-25 |
 | Test plan + methodology | P2 | DOC-TESTPLAN | 2027-02-21 |
 | Unit tests `TimerPolicy.evaluate` | P2 | DOC-UNIT-TIMER | 2027-02-21 |
 | Unit tests `TeamProgressReducer.apply` | P3 | DOC-UNIT-TEAM | 2027-02-21 |
-| Traceability table + PDF assembly | P3 | DOC-TRACE | 2027-02-28 |
+| Traceability table + PDF assembly | P3 | DOC-TRACE | 2027-03-04 |
 
 UML is drafted in PlantUML (`docs/uml/`) and redrawn in **Visual Paradigm** (CASE tool required); PNGs go into `docs/ingsw/img/`. Structure: `docs/ingsw/README.md`.
 
@@ -757,7 +769,7 @@ Both are pure domain classes (no DB); dependencies (Clock, membership) are injec
 - [ ] List of implemented features (P1)
 
 **TECWEB (Appendix B)**
-- [ ] SPA with a framework, responsive on every flow (all, QA-RESPONSIVE by P1)
+- [ ] SPA with a framework, responsive on every flow (all; common visual style UI-STYLE by P3, QA-RESPONSIVE by P1)
 - [ ] Backend with a web framework, documented APIs, server-side authN/authZ (all)
 - [ ] Persistence for accounts, missions, acceptances, progress, notifications (all)
 - [ ] Server-authoritative timer; secret objectives never sent early (P2)
@@ -798,11 +810,11 @@ Both are pure domain classes (no DB); dependencies (Clock, membership) are injec
 | **Inconsistent conventions across the scaffold parts** | SCAFFOLD-BE sets TypeScript strict, ESLint and Prettier first; SCAFFOLD-FE and SCAFFOLD-E2E rebase on it; SCAFFOLD checks the whole spec is covered |
 | **DB contention on the last slot** (R09) | `SELECT … FOR UPDATE` on the mission row inside a transaction; concurrent integration test; E2E-08 |
 | **Realtime ordering** (R12) | Per-participation `seq` appended in the same transaction, emit after commit, snapshot on gap/reconnect; UT-2 and E2E-11 |
-| **Holiday availability** (M4 Holiday sprint 21 Dec – 3 Jan) | Lighter tasks in M4; stabilization buffer 1–7 Feb; R12 may close there at the latest |
+| **Holiday availability** (M4 Holiday sprint 21 Dec – 10 Jan) | Lighter tasks in M4; stabilization buffer 5–11 Feb; R12 may close there at the latest |
 | **Sonar setup** | Task SONAR-SETUP early (30 Nov – 6 Dec) with exact steps in P3's guide; `sonar.yml` skips gracefully without token |
 | **"Everyone must know everything"** | Review rotation, every member explains their own code, REL-DRYRUN cross-module sessions |
 | **Non-taught technologies challenged at the exam** | ADR 0006 rationale in every guide; re-check Angular and test tools when the course covers them |
-| **Traces of the AI assistant in the delivered repo** | Task CLEANUP (28 Feb 2027, P3) before REL-RC: remove files, rewrite commit trailers, everyone re-clones; do it only after DOC-GIT |
+| **Traces of the AI assistant in the delivered repo** | Task CLEANUP (5 Mar 2027, P3) before REL-RC: remove files, rewrite commit trailers, everyone re-clones; do it only after DOC-GIT |
 | **Secret leak** (objectives before acceptance) | DTO mappers + tests; E2E-03; security invariants in CLAUDE.md |
 
 # 15. Appendix

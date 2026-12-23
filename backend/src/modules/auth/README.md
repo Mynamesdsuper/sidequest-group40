@@ -10,7 +10,7 @@
 Register, login, logout and password change with JWT (`tokenVersion`, A-02) and the authentication middleware exported to every module: `requireAuth`, `optionalAuth`, `requireRole(role)`.
 
 ## Public API (`index.ts`)
-Middleware `requireAuth`, `optionalAuth`, `requireRole(role)`. Contract: `docs/design/module-contracts.md`.
+Middleware `requireAuth`, `optionalAuth`, `requireRole(role)`, and `authenticateToken(token): Promise<Viewer>`: the same check for a token that does not come from an HTTP header (the Socket.IO handshake of `notifications`, R06A; contract-change #98). Contract: `docs/design/module-contracts.md`.
 
 ```ts
 router.get('/me/teams', requireAuth, controller.list);                 // logged-in users only (401)
@@ -30,6 +30,7 @@ A token is accepted only if its signature and expiry are valid, the user is ACTI
 
 ## Events
 - Emitted: `user.registered` `{ userId }` after a successful registration (Observer; no subscriber yet).
+- Logout and password change go through `users`, which publishes `user.sessions.revoked` (see the `users` README).
 - Consumed: none.
 
 ## Layout
