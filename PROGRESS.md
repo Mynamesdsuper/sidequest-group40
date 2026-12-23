@@ -112,6 +112,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-23 09:36 · R02-BE · chore: conflitti risolti e risposte a #102, #104, #105
+- **Cosa:** risolti i conflitti in `PROGRESS.md` della #102 e di questo branch, nati dopo il merge della #101: ho tenuto tutte le voci, in ordine di ora. Applicata sulla #102 la nota di Domenico (i commenti delle due funzioni account dicono che pubblicano l'evento) e chiesto di riapprovarla. Risposto alla direttiva #105 (confermato il 28/12 per R02-BE, la #103 va bene) e alla contract-change #104 (d'accordo).
+- **Perché:** il push dopo il merge toglie le approvazioni, quindi bisogna spiegare ai revisori cosa è cambiato. Sulla #104: cambia solo il selettore del pulsante "Log out" nel mio E2E-01, con lo stesso comportamento.
+- **File:** `PROGRESS.md`; `docs/design/module-contracts.md` (nella #102).
+- **Come verificare:** #102 di nuovo mergiabile; commenti su #102, #104 e #105.
+- **Prossimi passi:** migration e modelli di R02-BE, poi la PR in bozza; una piccola PR per rendere atomica la sospensione (nota di Domenico sulla #101).
+- **Commit/PR:** bca47c3 · 5a20104 · #102
+
 ### 2026-12-22 15:59 · #98 · feat(auth, users): authenticateToken ed evento user.sessions.revoked
 - **Cosa:** `auth` espone `authenticateToken(token)`, cioè il controllo di `requireAuth` per un token che non arriva da un header HTTP (l'handshake di Socket.IO). Il metodo privato `Authenticator.viewerFor` è diventato pubblico, con il nuovo nome. `users` pubblica il nuovo evento `user.sessions.revoked { userId, reason }` dopo ognuno dei tre punti in cui cresce `tokenVersion`: logout (`LOGOUT`), cambio password (`PASSWORD_CHANGED`), sospensione (`SUSPENDED`).
 - **Perché:** contract-change #98 di Matteo, approvata da Domenico e da me. Senza questa modifica R06A (gateway Socket.IO) avrebbe dovuto copiare la regola del token, e due copie di una regola di sicurezza finiscono per divergere. In più chi fa logout o viene sospeso resterebbe collegato in tempo reale (A-02, A-04). L'evento lo pubblica `users`, l'unico modulo che scrive `tokenVersion`, e solo dopo che la scrittura è riuscita: il Repository ora dice se ha davvero cambiato qualcosa. Una seconda sospensione o una riattivazione non pubblicano niente. Ho proposto io il campo `reason` (da confermare da Matteo): con `SUSPENDED` il modulo `missions` (R02) chiuderà le missioni pubblicate di chi viene sospeso, senza un secondo evento `user.suspended`.
