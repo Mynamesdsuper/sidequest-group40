@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-23 13:24 · R06A · direttiva #106: risposte alle contract-change e conferma delle date
+- **Cosa:** commentata la direttiva #106 (date del nuovo piano #103 accettate, PR di R06A confermata per il 27/12, stato dei lavori); approvati il campo `reason` di `user.sessions.revoked` (#98), `ParticipationQueryPort.totalPoints` (#100) e lo stile comune UI-STYLE (#104).
+- **Perché:** la direttiva chiedeva le risposte entro il 24/12. Su #100: `participations` implementerà `totalPoints` con R05B, restituendo 0 per ogni utente senza punti. Su #104: chiesto di tenere in `shell.html` lo spazio `topbar-actions`, dove andrà la campanella del passo 5. Le PR #101 e #102 erano già state revisionate e mergiate il 22/12.
+- **File:** nessuno (commenti su #98, #100, #104, #106).
+- **Come verificare:** https://github.com/Mynamesdsuper/sidequest-group40/issues/106
+- **Prossimi passi:** `NotifierPort`, subscriber, frontend; chiudere #92 e #106 quando la PR di R06A è aperta.
+- **Commit/PR:** #106.
+
 ### 2026-12-23 13:17 · R06A · feat(notifications): gateway Socket.IO con handshake JWT e RealtimePort
 - **Cosa:** aggiunto il gateway Socket.IO: l'handshake controlla il JWT in `auth.token` con `auth.authenticateToken` (#98, PR #101) e rifiuta con `UNAUTHORIZED`; ogni connessione entra nella stanza `user:<id>`; il `RealtimePort` vero (`emitToUser`, `emitToRoom`, `joinRoom`, `leaveRoom`) sostituisce quello muto; all'evento `user.sessions.revoked` si chiudono tutti i socket dell'utente. Portato `develop` nel branch per avere `authenticateToken`.
 - **Perché:** passo 3 di R06A (`realtime-events.md` §2). Il token si controlla con la stessa funzione di `requireAuth`, così HTTP e socket hanno una sola regola. Il messaggio di rifiuto è sempre `UNAUTHORIZED`: non dice se il token è scaduto, falso o dell'utente sospeso. La chiusura al logout applica A-02 e A-04 anche ai socket (Observer sul bus degli eventi). Handshake e chiusura dei socket scritti da me.
 - **File:** `backend/src/modules/notifications/services/socket-gateway.ts`, `backend/src/modules/notifications/index.ts`, `backend/tests/unit/notifications-gateway.test.ts`.
 - **Come verificare:** in `backend`, `npx jest --selectProjects unit notifications-gateway` (5 test dell'handshake); `npm test` (209 verdi).
 - **Prossimi passi:** `NotifierPort` (salvare la notifica e inviare `notification:new`), poi i subscriber degli eventi (passo 4) e il frontend (passo 5). La chiusura dei socket non ha un test automatico: va provata con il frontend.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `397897b`.
 
 ### 2026-12-21 22:42 · R06A · decisione: contract-change #98 per il gateway Socket.IO
 - **Cosa:** aperta la contract-change #98 verso `auth` (P1): una funzione pubblica `authenticateToken(token)` e un evento `user.sessions.revoked` (logout, cambio password, sospensione).
