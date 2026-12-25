@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-25 19:32 · R06A · feat(notifications): chiamate REST delle notifiche nel frontend
+- **Cosa:** `NotificationsApi` con `list` (`GET me/notifications`, filtri `unread`, `page`, `pageSize` solo se dati), `markRead(id)` e `markAllRead()` (`POST`, risposta 204); i tipi `NotificationType`, `AppNotification` e `NotificationPage`, uguali al DTO del backend.
+- **Perché:** gli indirizzi delle rotte stanno in un posto solo e i componenti (campanella e pagina) chiamano solo i metodi, come un Repository lato frontend. Il token lo aggiunge l'`authInterceptor`. Il tipo si chiama `AppNotification` perché `Notification` è già un'API del browser. `markRead` e `markAllRead` li ho scritti io.
+- **File:** `frontend/src/app/features/notifications/notifications.api.ts`, `notifications.api.spec.ts`.
+- **Come verificare:** in `frontend`, `npx ng test --watch=false --include src/app/features/notifications/notifications.api.spec.ts` (3 test).
+- **Prossimi passi:** stato condiviso delle notifiche (elenco, contatore, ascolto di `notification:new`), campanella e pagina.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-25 19:10 · R06A · feat(realtime): RealtimeService del frontend con socket.io-client
 - **Cosa:** il `RealtimeService` del frontend non è più uno stub: un solo socket per tutta l'app, che si collega con il JWT in `auth.token` quando l'utente è loggato e si stacca al logout; `on<T>(evento)` restituisce un Observable dei payload e toglie il listener quando ci si disiscrive. Primo pezzo del passo 5 di R06A.
 - **Perché:** il servizio segue da solo la sessione con un `effect` sul signal `AuthService.token`, così nessun altro file (né `core/auth` né il layout) deve ricordarsi di chiamare `connect` o `disconnect`. Il socket si crea con `autoConnect: false` tramite `SOCKET_FACTORY`, che nei test è sostituito da un socket finto (Dependency Injection). La regola dell'`effect` (collegati se c'è il token, altrimenti staccati) l'ho scritta io.
 - **File:** `frontend/src/app/core/realtime/realtime.service.ts`, `frontend/src/app/core/realtime/realtime.service.spec.ts`.
 - **Come verificare:** in `frontend`, `npx ng test --watch=false --include src/app/core/realtime/realtime.service.spec.ts` (4 test).
 - **Prossimi passi:** API REST delle notifiche nel frontend, la campanella nello spazio `topbar-actions` e la pagina delle notifiche.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `2481ef4`.
 
 ### 2026-12-25 18:38 · R06A · feat(notifications): subscriber degli eventi di dominio (seconda parte)
 - **Cosa:** completati i subscriber: `participation.status.changed` (con lo stato nuovo, a ogni destinatario del partecipante), `waitlist.offered` e `waitlist.offer.expired` (per un team solo all'admin), `team.member.joined` (agli altri membri, non a chi è entrato), `team.member.left` (ai membri rimasti, e alla persona rimossa se `by = ADMIN`). Chiude il passo 4 di R06A: tutti gli 11 tipi di `realtime-events.md` §4 hanno il loro evento.
