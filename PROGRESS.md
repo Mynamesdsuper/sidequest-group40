@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-25 18:38 · R06A · feat(notifications): subscriber degli eventi di dominio (seconda parte)
+- **Cosa:** completati i subscriber: `participation.status.changed` (con lo stato nuovo, a ogni destinatario del partecipante), `waitlist.offered` e `waitlist.offer.expired` (per un team solo all'admin), `team.member.joined` (agli altri membri, non a chi è entrato), `team.member.left` (ai membri rimasti, e alla persona rimossa se `by = ADMIN`). Chiude il passo 4 di R06A: tutti gli 11 tipi di `realtime-events.md` §4 hanno il loro evento.
+- **Perché:** i destinatari seguono la tabella §4. Per la lista d'attesa di un team avvisa solo l'admin perché è lui che conferma il posto. Gli eventi di team sono pubblicati dopo il commit, quindi `membersOf` contiene già il nuovo membro (che va escluso) e non contiene più chi è uscito. Ogni `notify` è atteso con `await`, così un errore di salvataggio arriva al log del bus. Il caso `participation.status.changed` l'ho scritto io.
+- **File:** `backend/src/modules/notifications/services/notification-subscribers.ts`, `backend/tests/unit/notifications-subscribers.test.ts`.
+- **Come verificare:** in `backend`, `npx jest --selectProjects unit notifications-subscribers` (11 test).
+- **Prossimi passi:** passo 5, il frontend: `RealtimeService`, la campanella in `topbar-actions` e la pagina delle notifiche; poi la PR di R06A.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-25 18:13 · R06A · feat(notifications): subscriber degli eventi di dominio (prima parte)
 - **Cosa:** la classe `NotificationSubscribers` (Observer) trasforma gli eventi degli altri moduli in notifiche: `participation.accepted` → `mission.accepted` all'autore, `participation.objective.reviewed` → `proof.reviewed` al partecipante (per un team, a ogni membro attuale), `invitation.created/responded/revoked` → `invitation.received/responded/revoked`, `team.invitation.created` → `team.invitation.received`. `recipientsOf(participant)` risolve i destinatari: l'utente, oppure i membri attuali del team con `TeamMembershipPort.membersOf` (decisione 5b).
 - **Perché:** passo 4 di R06A (`realtime-events.md` §1 e §4). I moduli non si importano a vicenda: pubblicano eventi e `notifications` ascolta. I membri di un team si leggono al momento della consegna, così chi è uscito dal team non riceve più notifiche. `recipientsOf` e il caso `proof.reviewed` li ho scritti io.
 - **File:** `backend/src/modules/notifications/services/notification-subscribers.ts`, `backend/src/modules/notifications/index.ts`, `backend/tests/unit/notifications-subscribers.test.ts`.
 - **Come verificare:** in `backend`, `npx jest --selectProjects unit notifications-subscribers` (6 test).
 - **Prossimi passi:** seconda parte del passo 4: `participation.status.changed`, `waitlist.offered`, `waitlist.offer.expired` (per un team, all'admin), `team.member.joined` e `team.member.left`; poi il frontend (passo 5).
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `f232628`.
 
 ### 2026-12-23 13:37 · R06A · feat(notifications): NotifierPort vero, salvataggio e invio di notification:new
 - **Cosa:** il `NotifierPort` vero (`bindPort('notifier', ...)`): `notify(userId, type, payload)` salva la notifica e la invia subito con `notification:new` a tutte le schede dell'utente, con lo stesso oggetto di `GET /me/notifications`. Chiude il passo 3 di R06A.

@@ -12,7 +12,7 @@ const TEAM = 'team-id';
 
 const fakeTeams: TeamMembershipPort = {
   isMember: async () => false,
-  isAdmin: async () => false,
+  isAdmin: async (teamId, userId) => teamId === TEAM && userId === BOB,
   membersOf: async (teamId) => (teamId === TEAM ? [BOB, CAROL] : []),
   teamsOf: async () => [],
 };
@@ -98,5 +98,66 @@ describe('domain events -> notifications', () => {
     expect(sent).toEqual([
       { userId: CAROL, type: 'team.invitation.received', payload: { invitationId: 'ti-id', teamId: TEAM } },
     ]);
+  });
+
+  test('participation.status.changed: the NEW status to every member of the team', async () => {
+    await bus.publish('participation.status.changed', {
+      ...ids,
+      authorId: ALICE,
+      participant: { type: 'TEAM', teamId: TEAM },
+      from: 'ACTIVE',
+      to: 'COMPLETED',
+    });
+    const payload = { ...ids, status: 'COMPLETED' };
+    expect(sent).toEqual([
+      { userId: BOB, type: 'participation.status.changed', payload },
+      { userId: CAROL, type: 'participation.status.changed', payload },
+    ]);
+  });
+
+  test('waitlist.offered / offer.expired: for a team, only the team admin', async () => {
+    const participant = { type: 'TEAM' as const, teamId: TEAM };
+    const offerExpiresAt = new Date('2026-12-25T10:00:00Z');
+    await bus.publish('waitlist.offered', {
+      entryId: 'w-id',
+      missionId: 'm-id',
+      participant,
+      offerExpiresAt,
+    });
+    await bus.publish('waitlist.offer.expired', { entryId: 'w-id', missionId: 'm-id', participant });
+    expect(sent).toEqual([
+      {
+        userId: BOB,
+        type: 'waitlist.offered',
+        payload: { entryId: 'w-id', missionId: 'm-id', offerExpiresAt: '2026-12-25T10:00:00.000Z' },
+      },
+      { userId: BOB, type: 'waitlist.offer.expired', payload: { entryId: 'w-id', missionId: 'm-id' } },
+    ]);
+  });
+
+  test('waitlist.offered: a USER entry goes to that user', async () => {
+    await bus.publish('waitlist.offered', {
+      entryId: 'w-id',
+      missionId: 'm-id',
+      participant: { type: 'USER', userId: CAROL },
+      offerExpiresAt: new Date('2026-12-25T10:00:00Z'),
+    });
+    expect(sent.map((n) => n.userId)).toEqual([CAROL]);
+  });
+
+  test('team.member.joined: the other members, not the one who joined', async () => {
+    await bus.publish('team.member.joined', { teamId: TEAM, userId: CAROL });
+    expect(sent).toEqual([
+      { userId: BOB, type: 'team.member.joined', payload: { teamId: TEAM, userId: CAROL } },
+    ]);
+  });
+
+  test('team.member.left: the remaining members, plus the removed user when the admin removed them', async () => {
+    await bus.publish('team.member.left', { teamId: TEAM, userId: ALICE, by: 'SELF' });
+    expect(sent.map((n) => n.userId)).toEqual([BOB, CAROL]);
+    sent.length = 0;
+    await bus.publish('team.member.left', { teamId: TEAM, userId: ALICE, by: 'ADMIN' });
+    expect(sent.map((n) => n.userId)).toEqual([BOB, CAROL, ALICE]);
+    expect(sent[0].payload).toEqual({ teamId: TEAM, userId: ALICE, by: 'ADMIN' });
   });
 });
