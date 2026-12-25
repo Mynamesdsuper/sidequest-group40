@@ -5,6 +5,7 @@ import { NotificationsController } from './notifications.controller';
 import { createNotificationsRouter } from './notifications.routes';
 import { NotificationRepository } from './services/notification.repository';
 import { NotificationService } from './services/notification.service';
+import { NotificationSubscribers } from './services/notification-subscribers';
 import { attachGateway, createRealtimePort, userRoom } from './services/socket-gateway';
 
 // Public API of the `notifications` module (owner P2, R06). Other modules may import ONLY
@@ -21,6 +22,11 @@ function register(ctx: ModuleContext): void {
   ctx.ports.bindPort('notifier', {
     notify: (userId, type, payload) => service.notify(userId, type, payload),
   });
+  // The domain events of the other modules become notifications (Observer).
+  new NotificationSubscribers(
+    (userId, type, payload) => service.notify(userId, type, payload),
+    () => ctx.ports.getPort('teamMembership'),
+  ).subscribe(ctx.bus);
   ctx.router.use(createNotificationsRouter(new NotificationsController(service), auth.requireAuth));
 
   // No Socket.IO server in the tests that build only the HTTP app: the RealtimePort keeps its silent default.

@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-25 18:13 · R06A · feat(notifications): subscriber degli eventi di dominio (prima parte)
+- **Cosa:** la classe `NotificationSubscribers` (Observer) trasforma gli eventi degli altri moduli in notifiche: `participation.accepted` → `mission.accepted` all'autore, `participation.objective.reviewed` → `proof.reviewed` al partecipante (per un team, a ogni membro attuale), `invitation.created/responded/revoked` → `invitation.received/responded/revoked`, `team.invitation.created` → `team.invitation.received`. `recipientsOf(participant)` risolve i destinatari: l'utente, oppure i membri attuali del team con `TeamMembershipPort.membersOf` (decisione 5b).
+- **Perché:** passo 4 di R06A (`realtime-events.md` §1 e §4). I moduli non si importano a vicenda: pubblicano eventi e `notifications` ascolta. I membri di un team si leggono al momento della consegna, così chi è uscito dal team non riceve più notifiche. `recipientsOf` e il caso `proof.reviewed` li ho scritti io.
+- **File:** `backend/src/modules/notifications/services/notification-subscribers.ts`, `backend/src/modules/notifications/index.ts`, `backend/tests/unit/notifications-subscribers.test.ts`.
+- **Come verificare:** in `backend`, `npx jest --selectProjects unit notifications-subscribers` (6 test).
+- **Prossimi passi:** seconda parte del passo 4: `participation.status.changed`, `waitlist.offered`, `waitlist.offer.expired` (per un team, all'admin), `team.member.joined` e `team.member.left`; poi il frontend (passo 5).
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-23 13:37 · R06A · feat(notifications): NotifierPort vero, salvataggio e invio di notification:new
 - **Cosa:** il `NotifierPort` vero (`bindPort('notifier', ...)`): `notify(userId, type, payload)` salva la notifica e la invia subito con `notification:new` a tutte le schede dell'utente, con lo stesso oggetto di `GET /me/notifications`. Chiude il passo 3 di R06A.
 - **Perché:** gli altri moduli avvisano gli utenti solo tramite il port (Strategy), senza conoscere `notifications`. Prima si salva e poi si invia: il database è la fonte di verità, così non esistono notifiche "fantasma" che spariscono ricaricando la pagina, e l'`id` (generato dal database) è già noto al frontend. Il `RealtimePort` è letto a ogni chiamata, perché quello vero esiste solo con il server Socket.IO. Il metodo `notify` l'ho scritto io.
 - **File:** `backend/src/modules/notifications/services/notification.service.ts`, `services/notification.repository.ts`, `index.ts`, `backend/tests/integration/notifications-notifier.test.ts`.
 - **Come verificare:** in `backend`, `npm run test:integration -- notifications-notifier` (3 test, incluso "se il salvataggio fallisce non si invia niente"); `npm test` (212 verdi).
 - **Prossimi passi:** passo 4, i subscriber che trasformano gli eventi di dominio in notifiche; poi il frontend (passo 5).
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `3d390ab`.
 
 ### 2026-12-23 13:24 · R06A · direttiva #106: risposte alle contract-change e conferma delle date
 - **Cosa:** commentata la direttiva #106 (date del nuovo piano #103 accettate, PR di R06A confermata per il 27/12, stato dei lavori); approvati il campo `reason` di `user.sessions.revoked` (#98), `ParticipationQueryPort.totalPoints` (#100) e lo stile comune UI-STYLE (#104).
