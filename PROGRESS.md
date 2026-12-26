@@ -373,6 +373,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Prossimi passi:** dopo il merge: date delle milestone su GitHub (`issues:sync` non aggiorna quelle esistenti) e corpi delle issue dei task spostati; nuove directive a Vincenzo e Matteo con le date.
 - **Commit/PR:** #103.
 
+### 2026-12-20 20:48 · DOC-DESIGN-DRAFT · PNG dei diagrammi da PlantUML; ridisegno in Visual Paradigm spostato a DOC-ARCH
+- **Cosa:** generati con PlantUML 1.2026.10 i PNG dei quattro diagrammi e messi in `docs/ingsw/img/`: `components.png`, `domain-model.png`, `design-classes.png`, `er.png`. Collegati nei capitoli `architecture.md` §2, `class-diagram.md` §2 e §3, `persistence.md` §2, con la nota che sono bozze da sostituire con il disegno in Visual Paradigm.
+- **Perché:** è la prima verifica che i `.puml` si visualizzano (nessun errore di sintassi). Visual Paradigm Community Edition non importa né PlantUML né XMI (funzioni delle edizioni a pagamento), quindi il ridisegno è tutto manuale. Come per DOC-STATE (#78, concordato con Matteo), la bozza usa l'export di PlantUML e il ridisegno in VP passa a DOC-ARCH, che lo prevede già nel titolo e lavora sul codice definitivo: così non si ridisegna due volte. Per DOC-ARCH si verifica se il corso o l'università danno una licenza accademica di VP (con l'import XMI le classi entrerebbero da sole).
+- **File:** `docs/ingsw/img/components.png`, `domain-model.png`, `design-classes.png`, `er.png`; `docs/ingsw/02-design/architecture.md`, `class-diagram.md`, `persistence.md`.
+- **Come verificare:** aprire i tre capitoli nell'anteprima Markdown; `java -jar plantuml.jar -tpng docs/uml/*.puml` rigenera gli stessi PNG.
+- **Prossimi passi:** PR #90 pronta per la review di Vincenzo, con `Closes #17`; ridisegno in VP in DOC-ARCH.
+- **Commit/PR:** #90.
+
 ### 2026-12-20 19:44 · COORD · issue di R02-BE, barra aggiornata e skill `session-start`
 - **Cosa:** dopo il merge della #94: `npm run issues:sync` ha creato la #95 (R02-BE, M4, `status:ready` con `npm run deps -- --sync-labels`); la #12 è rinominata "R02 part 2" (milestone M4, nuova finestra 22/12–01/01, checklist e file del solo frontend); nelle #15 (R07) e #16 (R04) il blocco è ora #95. Barra del README ricalcolata (14/51 task, 1/15 requisiti, dopo il merge della #87). Nuova opzione `npm run progress -- --print` (stampa senza scrivere il README) e nuova skill `.claude/skills/session-start/` per tutti e tre: identifica il membro, sincronizza con `develop`, mostra le barre, `deps --mine`, le directive e le PR in attesa; `CLAUDE.md` §3b e §7 rimandano a essa.
 - **Perché:** senza la #95 Vincenzo non poteva aprire la PR del backend con `Closes #…`, e le issue di R04 e R07 indicavano ancora il vecchio blocco. La barra la vede ognuno a inizio sessione con `--print`, ma il README lo riscrive solo il coordinatore con una PR: i numeri cambiano solo quando una issue si chiude al merge, e lo stesso blocco riscritto su più branch andrebbe in conflitto. La skill rende uguale per tutti la routine di inizio sessione che il §3b già chiedeva.
@@ -396,6 +404,22 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `node --test scripts/progress.test.mjs` (3 test verdi); `npm run progress` aggiorna il blocco nel README.
 - **Prossimi passi:** il coordinatore rilancia `npm run progress` a ogni task chiuso o milestone (la CI non può pushare su `develop`, quindi non è automatico).
 - **Commit/PR:** `2d503d2`, PR #93 (revisori Vincenzo e Matteo).
+
+### 2026-12-20 02:56 · COORD · directive #91 (P1, R02) e #92 (P2, R06A)
+- **Cosa:** create due directive con priorità alta e scadenza 22/12: #91 a Vincenzo (avviare R02, review di #88, #89 e #90, PR `docs(design)` per la #83) e #92 a Matteo (avviare R06A, merge della #87, nuova approvazione della #81, risposta su #80 e #89). Sollecitati anche con commenti su #88, #89, #81 e #80.
+- **Perché:** R06A doveva chiudersi il 16/12 e R02 scade il 20/12, ma nessuno dei due ha un branch. Sono sul percorso critico: bloccano R04 e R07, e a cascata R08 e R11 (miei, dal 04/01 e dal 18/01).
+- **File:** `PROGRESS.md` (questa voce); su GitHub le issue #91 e #92.
+- **Come verificare:** `npm run directive -- --list`.
+- **Prossimi passi:** controllare risposte e branch il 22/12; se R02 o R06A non partono, ripianificare R08 e R11 con il team.
+- **Commit/PR:** questa voce nella #90.
+
+### 2026-12-20 02:45 · DOC-DESIGN-DRAFT · docs(ingsw): bozze di diagramma dei componenti, diagrammi delle classi e capitolo sulla persistenza
+- **Cosa:** `docs/uml/components.puml` (diagramma UML dei componenti: SPA, gateway, 8 moduli con i port forniti e usati, core condiviso, DB). `docs/uml/domain-class.puml` con due diagrammi: modello di dominio (16 entità, associazioni con molteplicità, enumerazioni) e classi di design dei moduli già fatti (`auth`, `users`, `teams` della #88) con port, Repository, adapter ed EventBus, più le classi pianificate `TimerPolicy` e `TeamProgressReducer`. Nuovi capitoli `docs/ingsw/02-design/class-diagram.md` e `persistence.md`. In `architecture.md` applicate le note 3 e 4 di Vincenzo sulla #77 (Repository come classi sopra i modelli; `auth` non tocca `Users`); le note 1 e 2 (verifica completa del token nell'handshake Socket.IO, codici d'errore del socket) sono registrate tra i punti di DOC-ARCH, perché dipendono dalla contract-change #83 e dal contratto degli eventi di P2.
+- **Perché:** l'Appendice C chiede il diagramma delle classi di design e il modello di persistenza con entità, vincoli e relazioni. Il capitolo sulla persistenza spiega il *perché* (PostgreSQL, Repository, migrazioni, regole sia nel DB sia nel codice, tre tecniche di concorrenza dell'ADR 0005) e rimanda a `data-model.md` per le colonne, così non si duplicano. I pattern sono chiamati come nel corso (ADR 0006): Strategy, Dependency Injection, Adapter, Observer, Repository, Singleton.
+- **File:** `docs/uml/components.puml`, `docs/uml/domain-class.puml`, `docs/ingsw/02-design/class-diagram.md`, `docs/ingsw/02-design/persistence.md`, `docs/ingsw/02-design/architecture.md`, `docs/ingsw/02-design/technologies-and-communication.md`.
+- **Come verificare:** aprire i `.puml` con l'estensione PlantUML di VS Code o in Visual Paradigm; confrontare `persistence.md` §4 con `data-model.md` e con le migrazioni di `Users` e della #88.
+- **Prossimi passi:** ridisegnare i tre diagrammi in Visual Paradigm ed esportare i PNG in `docs/ingsw/img/` (checklist della #17); poi PR con `Closes #17`, review di Vincenzo.
+- **Commit/PR:** `3290545`, #90 (bozza).
 
 ### 2026-12-20 02:23 · R10 · contract-change #89: transizioni degli inviti di team
 - **Cosa:** aperta la contract-change #89 per aggiungere alla tabella "State transitions" di `docs/design/data-model.md` due transizioni degli inviti di team: `ACCEPTED → PENDING` (nuovo invito a un ex membro) e `PENDING → REVOKED` quando la squadra si scioglie. Collegata alla #88 con un commento.
