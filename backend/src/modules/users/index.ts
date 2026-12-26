@@ -1,3 +1,4 @@
+import { eventBus } from '../../shared/events';
 import type { ModuleContext, ModuleDefinition } from '../../shared/module';
 import * as auth from '../auth';
 import { ProfilePolicy } from './domain/profile-policy';
@@ -12,9 +13,11 @@ import { createUsersRouter } from './users.routes';
 // Public API of the `users` module (owner P1, R01). Other modules may import ONLY
 // from this file (enforced by the ESLint rule local/module-boundaries).
 
-// The objects of the module, wired by hand (Dependency Injection): one repository, one service.
+// The objects of the module, wired by hand (Dependency Injection): one repository, one service. The service
+// receives the process-wide event bus (the same object as ctx.bus): it is built here, before register() runs,
+// because `auth` calls the account functions below.
 const repository = new UserRepository();
-const service = new UserService(repository, new ProfilePolicy(NICKNAME_PATTERN));
+const service = new UserService(repository, new ProfilePolicy(NICKNAME_PATTERN), eventBus);
 
 /**
  * `auth` imports this module, and this module needs the auth middleware: the import of '../auth' is circular.
@@ -42,17 +45,18 @@ export const findByNickname = (nickname: string): Promise<UserSummary | null> =>
 export const getSummaries = (ids: string[]): Promise<Map<string, UserSummary>> => service.getSummaries(ids);
 
 // --- Account functions used only by the `auth` module (R01) ---------------------------------------------
-// Added by contract-change #83 on docs/design/module-contracts.md (pending approval): the frozen public API had
+// Added by contract-change #83 on docs/design/module-contracts.md: the frozen public API had
 // no way for `auth` to create an account, check or change a password, or read and increment tokenVersion.
 
 export const createAccount = (input: NewAccount): Promise<AuthUser> => repository.createAccount(input);
 export const findAuthByEmail = (email: string) => repository.findAuthByEmail(email);
 export const getAuthState = (id: string): Promise<AuthState | null> => repository.getAuthState(id);
-export const incrementTokenVersion = (id: string): Promise<void> => repository.incrementTokenVersion(id);
+/** Logout: tokenVersion + 1, then the event user.sessions.revoked (reason LOGOUT). */
+export const incrementTokenVersion = (id: string): Promise<void> => service.revokeSessions(id);
 export const getPasswordHash = (id: string): Promise<string | null> => repository.getPasswordHash(id);
-/** Also increments tokenVersion: a password change logs out every session (A-02). */
+/** Also increments tokenVersion (every session is logged out, A-02), then user.sessions.revoked (PASSWORD_CHANGED). */
 export const updatePasswordHash = (id: string, passwordHash: string): Promise<void> =>
-  repository.updatePasswordHash(id, passwordHash);
+  service.changePasswordHash(id, passwordHash);
 
 export { NICKNAME_PATTERN } from './models';
 export type { UserRole, UserStatus } from './models';
