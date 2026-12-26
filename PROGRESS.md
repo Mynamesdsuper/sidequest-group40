@@ -325,6 +325,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-26 21:27 · UI-STYLE · rebase su develop, issue #108 e allineamento di GitHub alla ripianificazione
+- **Cosa:** branch di UI-STYLE ribasato su `develop` (dopo #101, #102, #103), voce del 21/12 corretta (E2E 12/12). Su GitHub, dopo il merge della #103: `npm run issues:sync` ha creato la issue #108 di UI-STYLE (stato `ready` con il workflow `deps-labeler`), scadenze delle milestone M3–M7 aggiornate (29/12, 10/01, 22/01, 04/02, 05/03) e riga "Window" aggiornata nelle 23 issue dei task spostati.
+- **Perché:** la contract-change #104 ha l'accordo di Vincenzo (23/12, locator di E2E-01) e di Matteo (23/12, che chiede di tenere lo spazio `topbar-actions` nella barra in alto per la campanella di R06A: resta in `shell.html`). `issues:sync` crea solo le issue mancanti e non aggiorna milestone e issue esistenti, quindi date e scadenze andavano corrette a parte; `--refresh-bodies` non è stato usato perché riscrive tutte le 52 issue.
+- **File:** `PROGRESS.md`; su GitHub la issue #108, le milestone M3–M7 e le issue dei task spostati.
+- **Come verificare:** `npm run deps -- UI-STYLE` (READY); `gh api repos/Mynamesdsuper/sidequest-group40/milestones`; `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`; `cd e2e && npx playwright test`.
+- **Prossimi passi:** review di Vincenzo; dopo il merge, voce DONE e domande d'esame.
+- **Commit/PR:** #109.
+
 ### 2026-12-22 16:54 · COORD · PR della ripianificazione, contract-change UI-STYLE e nuove direttive
 - **Cosa:** aperta la PR #103 (ripianificazione + task UI-STYLE, revisori Vincenzo e Matteo); aperta la contract-change #104 per lo stile comune e il menu che segue la sessione (file condivisi del frontend e un locator della E2E-01 di P1); create le direttive #105 (P1: R02-BE entro il 28/12, poi R07 e R03; risposta sulla #104) e #106 (P2: R06A entro il 29/12; risposte su #98, #100, #104; review di #101 e #102), con scadenza 24/12. Approvate le PR #101 e #102 di Vincenzo (codice e documentazione della #98 e della #83), d'accordo sulla #100, mergiata la #99.
 - **Perché:** il controllo del 22/12 sulla #91 è positivo: Vincenzo ha confermato e ha aperto `feature/R02-BE-missions` oggi, quindi le date dello scenario B valgono senza ricalcolo (R02-BE ha un giorno di margine, R06A nessuno). Le direttive rendono ufficiali le nuove finestre e raccolgono le risposte che bloccano R06A (#98, review di #101/#102 da parte di Matteo per CODEOWNERS). La PR del codice UI-STYLE si apre solo dopo il merge della #103 e l'accordo di tutti sulla #104.
@@ -356,6 +364,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `gh issue view 80` → CLOSED; API pubblica `https://sonarcloud.io/api/issues/search?componentKeys=Mynamesdsuper_sidequest-group40&rules=typescript:S2187,typescript:S9383,typescript:S8786` → tre problemi `CLOSED`/`FIXED`.
 - **Prossimi passi:** DOC-SONAR dopo FREEZE (report, commento, eventuali correzioni).
 - **Commit/PR:** #97 (`d1153fc`); questa voce nella PR #99.
+
+### 2026-12-21 21:52 · UI-STYLE · feat(ui): stile comune "mappa da campo" e menu che segue la sessione (in locale)
+- **Cosa:** nuovi token in `_tokens.scss` (OKLCH, tema chiaro e scuro): neutri tinti verso il verde-petrolio, primario verde-petrolio per azioni e pagina corrente, accento vermiglio riservato a missioni segrete e timer; scala tipografica fissa, raggi, ombre, durate e scala degli z-index. Stati completi di pulsanti e campi, classi `badge`, toast e banner con sfondo tinto, layout con logo, icona del menu in SVG e navigazione su `surface-2`. Il menu ora mostra "Log in" solo ai visitatori, le pagine personali e "Log out" solo a chi è collegato, "Admin" solo agli amministratori (`visibleLinks()` con 4 test). Documento `docs/design/ui-style.md` con scelte, tabella dei contrasti e screenshot prima/dopo.
+- **Perché:** fino a oggi c'era solo lo stile di default dello scaffold, e il menu (lista fissa) mostrava "Log in" dopo il login e "Admin" a tutti. Tra tre direzioni disegnate (campo, segnaletica, indaco) Domenico ha scelto "campo": calma e leggibile all'aperto, con il colore che ha un significato. Senza librerie UI e senza dipendenze (ADR 0006). Nascondere una voce del menu è solo comodità: guard e backend controllano comunque.
+- **File:** `frontend/src/styles/`, `frontend/src/app/core/layout/` (nav-links, shell, nuovo `nav-links.spec.ts`), `frontend/src/app/shared/ui/` (toast, dialog, banner, empty state), `frontend/src/app/app.spec.ts`, `e2e/tests/p1-e2e-01-account-lifecycle.spec.ts` (il pulsante "Log out" cercato dentro `main`, perché ora ce n'è uno anche nel menu), `docs/design/ui-style.md`, `docs/design/img/`.
+- **Come verificare:** `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` (36 test verdi); `cd e2e && npx playwright test` (12/12, compresa E2E-09 di R10); tutte le 46 coppie di colori superano WCAG AA (tabella in `ui-style.md`).
+- **Prossimi passi:** push e PR dopo l'accordo dei tre sulla contract-change #104 e il merge della ripianificazione #103 (entrambi arrivati il 23/12): vedi la voce del 26/12.
+- **Commit/PR:** da aggiungere.
 
 ### 2026-12-21 03:47 · COORD · chore(plan): nuovo task UI-STYLE per la grafica d'insieme
 - **Cosa:** nuovo task **UI-STYLE** (P3, M4, 24/12 → 06/01): palette, tipografia, spaziature e icone descritte in `docs/design/ui-style.md`; token (`_tokens.scss`, tema chiaro e scuro), componenti `shared/ui` e layout ridisegnati con contrasto WCAG AA; menu laterale che segue la sessione (oggi è una lista fissa dello scaffold: mostra "Log in" anche dopo il login e "Admin" a tutti). QA-RESPONSIVE (P1) ora è bloccato anche da UI-STYLE.

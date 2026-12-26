@@ -1,12 +1,15 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { ToastContainer } from '../../shared/ui/toast-container';
-import { NAV_LINKS } from './nav-links';
+import { ToastService } from '../../shared/ui/toast.service';
+import { AuthService } from '../auth';
+import { NAV_LINKS, visibleLinks } from './nav-links';
 
 /**
  * Application shell: top bar, side navigation (an off-canvas drawer below 48rem), content, footer, toasts.
+ * The navigation follows the session: it reads AuthService and shows only the pages the visitor can open.
  * A route that shows a map sets `data: { showsMap: true }` and the footer adds the OpenStreetMap credit.
  */
 @Component({
@@ -18,8 +21,13 @@ import { NAV_LINKS } from './nav-links';
 })
 export class Shell {
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly toasts = inject(ToastService);
 
-  protected readonly links = NAV_LINKS;
+  protected readonly loggedIn = this.auth.isAuthenticated;
+  protected readonly links = computed(() =>
+    visibleLinks(NAV_LINKS, { authenticated: this.auth.isAuthenticated(), admin: this.auth.isAdmin() }),
+  );
   protected readonly navOpen = signal(false);
   protected readonly showMapCredit = toSignal(
     this.router.events.pipe(
@@ -35,6 +43,16 @@ export class Shell {
 
   protected closeNav(): void {
     this.navOpen.set(false);
+  }
+
+  /** Same flow as the profile page: the local session is cleared even if the request fails. */
+  protected logout(): void {
+    this.closeNav();
+    const leave = () => {
+      this.toasts.success('You are logged out.');
+      void this.router.navigateByUrl('/auth/login');
+    };
+    this.auth.logout().subscribe({ complete: leave, error: leave });
   }
 
   private currentRouteShowsMap(): boolean {

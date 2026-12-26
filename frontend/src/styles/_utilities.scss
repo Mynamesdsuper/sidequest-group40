@@ -22,6 +22,11 @@
   color: var(--color-text-muted);
 }
 
+// Digits of equal width, so counters and timers do not jump while they change.
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

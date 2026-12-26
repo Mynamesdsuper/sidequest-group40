@@ -30,9 +30,10 @@ import { Component, ElementRef, input, viewChild } from '@angular/core';
       border-radius: var(--radius-lg);
       background: var(--color-surface);
       color: var(--color-text);
+      box-shadow: var(--shadow-md);
     }
     dialog::backdrop {
-      background: rgb(0 0 0 / 0.5);
+      background: var(--color-backdrop);
     }
     .actions {
       justify-content: end;
