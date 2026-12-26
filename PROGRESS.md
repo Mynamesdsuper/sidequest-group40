@@ -331,7 +331,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `PROGRESS.md`; su GitHub la issue #108, le milestone M3–M7 e le issue dei task spostati.
 - **Come verificare:** `npm run deps -- UI-STYLE` (READY); `gh api repos/Mynamesdsuper/sidequest-group40/milestones`; `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`; `cd e2e && npx playwright test`.
 - **Prossimi passi:** review di Vincenzo; dopo il merge, voce DONE e domande d'esame.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** #109.
 
 ### 2026-12-22 16:54 · COORD · PR della ripianificazione, contract-change UI-STYLE e nuove direttive
 - **Cosa:** aperta la PR #103 (ripianificazione + task UI-STYLE, revisori Vincenzo e Matteo); aperta la contract-change #104 per lo stile comune e il menu che segue la sessione (file condivisi del frontend e un locator della E2E-01 di P1); create le direttive #105 (P1: R02-BE entro il 28/12, poi R07 e R03; risposta sulla #104) e #106 (P2: R06A entro il 29/12; risposte su #98, #100, #104; review di #101 e #102), con scadenza 24/12. Approvate le PR #101 e #102 di Vincenzo (codice e documentazione della #98 e della #83), d'accordo sulla #100, mergiata la #99.
