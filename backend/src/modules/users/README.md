@@ -21,7 +21,7 @@ Own profile, public profile (A-03) and admin user management (A-04).
 ## Public API (`index.ts`)
 `getPublicProfile(id)` (404 if unknown, never email or full name), `findByNickname(nickname)` (case-insensitive, `UserSummary | null`), `getSummaries(ids)` (`Map<id, UserSummary>`, unknown ids left out). `UserSummary = { id, nickname, avatarUrl }`. Contract: `docs/design/module-contracts.md`.
 
-Used only by `auth` (contract-change #83): `createAccount`, `findAuthByEmail`, `getAuthState`, `incrementTokenVersion`, `getPasswordHash`, `updatePasswordHash`. They return plain objects, never the Sequelize model, so the password hash cannot leak into a response.
+Used only by `auth` (contract-change #83): `createAccount`, `findAuthByEmail`, `getAuthState`, `incrementTokenVersion`, `getPasswordHash`, `updatePasswordHash`. They return plain objects, never the Sequelize model, so the password hash cannot leak into a response. **Warning:** `findAuthByEmail` and `getPasswordHash` return password hashes, so only `auth` may import them (module-contracts.md, `users`).
 
 ## Design
 - `domain/ProfilePolicy`: the profile editing rules (nickname format, http(s) avatar, `""` → null). Pure, unit-tested.
@@ -35,7 +35,7 @@ Used only by `auth` (contract-change #83): `createAccount`, `findAuthByEmail`, `
 - Seed `01-users`: the demo accounts of `docs/design/scaffold-spec.md` §7.6, with fixed IDs exported as `DEMO_USER_IDS` for the other seeds.
 
 ## Events
-- Emitted: none yet. `user.suspended` (A-04: `missions` closes the PUBLISHED missions of a suspended user) needs a contract-change on the event catalogue, agreed in #61.
+- Emitted: `user.sessions.revoked` `{ userId, reason: LOGOUT | PASSWORD_CHANGED | SUSPENDED }` (contract-change #98), after each successful `tokenVersion` increment: logout (`incrementTokenVersion`), password change (`updatePasswordHash`), suspension (`PATCH /users/{id}/status`, only on a real ACTIVE → SUSPENDED change). `notifications` disconnects the user's sockets; `missions` closes the PUBLISHED missions of a SUSPENDED user (A-04, R02). It replaces the `user.suspended` event discussed in #61.
 - Consumed: none.
 
 ## Layout
