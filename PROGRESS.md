@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-27 22:19 · R06A · feat(notifications): stato condiviso delle notifiche nel frontend
+- **Cosa:** `NotificationsStore` (Singleton di Angular) con i signal `items` e `unreadCount`: carica la prima pagina al login, svuota tutto al logout, mette in cima ogni `notification:new` arrivato dal socket e lo conta come non letto; `markRead` e `markAllRead` aggiornano lo stato solo dopo la risposta del server.
+- **Perché:** la campanella e la pagina leggono gli stessi dati, così segnare una notifica come letta nella pagina fa calare subito il pallino. I signal si aggiornano sostituendo l'array (`[nuova, ...list]`, `list.map`), mai modificandolo, altrimenti Angular non vede il cambiamento. Una notifica già letta non genera chiamate e non porta il contatore sotto zero. `received` e `markRead` li ho scritti io.
+- **File:** `frontend/src/app/features/notifications/notifications.store.ts`, `notifications.store.spec.ts`.
+- **Come verificare:** in `frontend`, `npx ng test --watch=false --include src/app/features/notifications/notifications.store.spec.ts` (5 test).
+- **Prossimi passi:** la campanella nello spazio `topbar-actions` e la pagina `/notifications`; poi la PR.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-25 19:32 · R06A · feat(notifications): chiamate REST delle notifiche nel frontend
 - **Cosa:** `NotificationsApi` con `list` (`GET me/notifications`, filtri `unread`, `page`, `pageSize` solo se dati), `markRead(id)` e `markAllRead()` (`POST`, risposta 204); i tipi `NotificationType`, `AppNotification` e `NotificationPage`, uguali al DTO del backend.
 - **Perché:** gli indirizzi delle rotte stanno in un posto solo e i componenti (campanella e pagina) chiamano solo i metodi, come un Repository lato frontend. Il token lo aggiunge l'`authInterceptor`. Il tipo si chiama `AppNotification` perché `Notification` è già un'API del browser. `markRead` e `markAllRead` li ho scritti io.
 - **File:** `frontend/src/app/features/notifications/notifications.api.ts`, `notifications.api.spec.ts`.
 - **Come verificare:** in `frontend`, `npx ng test --watch=false --include src/app/features/notifications/notifications.api.spec.ts` (3 test).
 - **Prossimi passi:** stato condiviso delle notifiche (elenco, contatore, ascolto di `notification:new`), campanella e pagina.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `d36c258`.
 
 ### 2026-12-25 19:10 · R06A · feat(realtime): RealtimeService del frontend con socket.io-client
 - **Cosa:** il `RealtimeService` del frontend non è più uno stub: un solo socket per tutta l'app, che si collega con il JWT in `auth.token` quando l'utente è loggato e si stacca al logout; `on<T>(evento)` restituisce un Observable dei payload e toglie il listener quando ci si disiscrive. Primo pezzo del passo 5 di R06A.
