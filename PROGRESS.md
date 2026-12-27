@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-27 22:31 · R06A · feat(notifications): campanella nella barra in alto
+- **Cosa:** componente `NotificationBell`: link a `/notifications` con icona SVG e pallino rosso con le non lette (vuoto a 0, "9+" oltre 9), visibile solo da loggati; messo nello spazio `topbar-actions` di `shell.html` tramite `public-api.ts`.
+- **Perché:** il numero legge `NotificationsStore.unreadCount`, quindi si aggiorna da solo quando arriva `notification:new` o si segna una notifica come letta. Il numero sul pallino è `aria-hidden` e l'`aria-label` del link dice "Notifications, N unread" per gli screen reader. Solo variabili di stile condivise (`_tokens.scss`), nessuna libreria (ADR 0006). `shell.html` e `shell.ts` sono condivisi: la modifica è di due righe nello spazio che la specifica dello scaffold riserva a P2, da segnalare nella PR. La regola del pallino (`badge`) l'ho scritta io.
+- **File:** `frontend/src/app/features/notifications/notification-bell.ts`, `notification-bell.spec.ts`, `public-api.ts`; `frontend/src/app/core/layout/shell.html`, `shell.ts`.
+- **Come verificare:** in `frontend`, `npm test` (47 verdi); `npm start`, login come bob: la campanella mostra 1.
+- **Prossimi passi:** la pagina `/notifications` (elenco, testo per tipo, segna come letta, segna tutte); poi la PR.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-27 22:19 · R06A · feat(notifications): stato condiviso delle notifiche nel frontend
 - **Cosa:** `NotificationsStore` (Singleton di Angular) con i signal `items` e `unreadCount`: carica la prima pagina al login, svuota tutto al logout, mette in cima ogni `notification:new` arrivato dal socket e lo conta come non letto; `markRead` e `markAllRead` aggiornano lo stato solo dopo la risposta del server.
 - **Perché:** la campanella e la pagina leggono gli stessi dati, così segnare una notifica come letta nella pagina fa calare subito il pallino. I signal si aggiornano sostituendo l'array (`[nuova, ...list]`, `list.map`), mai modificandolo, altrimenti Angular non vede il cambiamento. Una notifica già letta non genera chiamate e non porta il contatore sotto zero. `received` e `markRead` li ho scritti io.
 - **File:** `frontend/src/app/features/notifications/notifications.store.ts`, `notifications.store.spec.ts`.
 - **Come verificare:** in `frontend`, `npx ng test --watch=false --include src/app/features/notifications/notifications.store.spec.ts` (5 test).
 - **Prossimi passi:** la campanella nello spazio `topbar-actions` e la pagina `/notifications`; poi la PR.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `ae772cc`.
 
 ### 2026-12-25 19:32 · R06A · feat(notifications): chiamate REST delle notifiche nel frontend
 - **Cosa:** `NotificationsApi` con `list` (`GET me/notifications`, filtri `unread`, `page`, `pageSize` solo se dati), `markRead(id)` e `markAllRead()` (`POST`, risposta 204); i tipi `NotificationType`, `AppNotification` e `NotificationPage`, uguali al DTO del backend.

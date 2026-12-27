@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { NotificationBell } from '../../features/notifications/public-api';
 import { ToastContainer } from '../../shared/ui/toast-container';
 import { NAV_LINKS } from './nav-links';
 
@@ -11,7 +12,7 @@ import { NAV_LINKS } from './nav-links';
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastContainer],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastContainer, NotificationBell],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   host: { '(document:keydown.escape)': 'closeNav()' },
