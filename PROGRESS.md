@@ -325,6 +325,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-22 16:56 · R10 · docs(design): transizioni degli inviti di team (contract-change #89)
+- **Cosa:** nella tabella "State transitions" di `docs/design/data-model.md` (MissionInvitation e TeamInvitation) aggiunte le due transizioni concordate nella #89: `PENDING → REVOKED` anche quando la squadra si scioglie, e `ACCEPTED → PENDING` (solo inviti di team) quando un ex membro viene invitato di nuovo; un membro ancora attivo riceve 409 `ALREADY_MEMBER`.
+- **Perché:** con `UNIQUE (teamId, inviteeId)` (TI1) l'ex membro ha ancora la riga in `ACCEPTED`, e la tabella congelata permetteva la riapertura solo da `DECLINED`/`REVOKED`: senza la modifica non potrebbe rientrare, contro TM1. Gli inviti pendenti di una squadra sciolta non devono più essere accettabili (A-19). Il codice di R10 (#88) si comporta già così (`TeamRoster.assertCanJoin`, revoca nello scioglimento in `team.repository.ts`); accordo di Matteo il 20/12 e di Vincenzo il 22/12.
+- **File:** `docs/design/data-model.md`.
+- **Come verificare:** confronto con `backend/src/modules/teams/services/team-invitation.service.ts` e `team.repository.ts`; i test di integrazione di `backend/tests/integration/teams.test.ts` coprono reinvito dopo l'uscita e scioglimento.
+- **Prossimi passi:** nessuno per R10; gli inviti di missione (R08) restano invariati.
+- **Commit/PR:** #107.
+
 ### 2026-12-22 16:54 · COORD · PR della ripianificazione, contract-change UI-STYLE e nuove direttive
 - **Cosa:** aperta la PR #103 (ripianificazione + task UI-STYLE, revisori Vincenzo e Matteo); aperta la contract-change #104 per lo stile comune e il menu che segue la sessione (file condivisi del frontend e un locator della E2E-01 di P1); create le direttive #105 (P1: R02-BE entro il 28/12, poi R07 e R03; risposta sulla #104) e #106 (P2: R06A entro il 29/12; risposte su #98, #100, #104; review di #101 e #102), con scadenza 24/12. Approvate le PR #101 e #102 di Vincenzo (codice e documentazione della #98 e della #83), d'accordo sulla #100, mergiata la #99.
 - **Perché:** il controllo del 22/12 sulla #91 è positivo: Vincenzo ha confermato e ha aperto `feature/R02-BE-missions` oggi, quindi le date dello scenario B valgono senza ricalcolo (R02-BE ha un giorno di margine, R06A nessuno). Le direttive rendono ufficiali le nuove finestre e raccolgono le risposte che bloccano R06A (#98, review di #101/#102 da parte di Matteo per CODEOWNERS). La PR del codice UI-STYLE si apre solo dopo il merge della #103 e l'accordo di tutti sulla #104.
