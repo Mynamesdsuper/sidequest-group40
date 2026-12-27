@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-27 23:16 · R06A · PR #111 aperta, direttive chiuse
+- **Cosa:** aperta la PR #111 di R06A verso `develop` (`Closes #13`), revisori P3 e P1 da CODEOWNERS; chiusa la direttiva #106 (la #92 era già chiusa).
+- **Perché:** la PR era promessa per il 27/12 nella #92 e nella #106. Prima dell'apertura: backend 223 test, frontend 51 test, lint e build verdi, e prova manuale nel browser (campanella, pagina, notifica in tempo reale da alice a bob tramite un invito a un team).
+- **File:** nessuno nuovo.
+- **Come verificare:** https://github.com/Mynamesdsuper/sidequest-group40/pull/111
+- **Prossimi passi:** rispondere alla revisione e far diventare verde la CI; dopo il merge, voce "DONE"; poi R04 (dal 30/12, quando R02-BE è mergiato).
+- **Commit/PR:** #111.
+
 ### 2026-12-27 23:04 · R06A · fix(shared): Socket.IO agganciato dopo Express (contract-change #110)
 - **Cosa:** in `server.ts` Socket.IO si aggancia al server HTTP **dopo** Express (`io.attach(httpServer)`); `createSocketServer` crea il server senza agganciarlo.
 - **Perché:** provando R06A nel browser, la prima connessione del `RealtimeService` mandava in crash il backend (`ERR_HTTP_HEADERS_SENT`): Socket.IO, agganciato prima, non conosceva Express, così entrambi rispondevano alla richiesta `/socket.io/`. Bug dello scaffold mai emerso perché nessun client si collegava prima di R06A, e i test non avviano un server HTTP vero. File condivisi: contract-change #110 per P3, correzione inclusa nella PR di R06A come commit separato.
 - **File:** `backend/src/server.ts`, `backend/src/shared/realtime/socket-server.ts`.
 - **Come verificare:** `npm run dev` in `backend`, poi `curl "http://localhost:3000/socket.io/?EIO=4&transport=polling"` risponde `0{"sid":...}` e il processo resta acceso; login nel browser funzionante.
 - **Prossimi passi:** prova manuale completa nel browser, poi la PR di R06A.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `3bcea2a`.
 
 ### 2026-12-27 22:52 · R06A · docs(notifications): README del modulo e riga di tracciabilità
 - **Cosa:** aggiornato il README del modulo (stato, eventi ascoltati, struttura) e creata la riga di R06A in `docs/ingsw/05-traceability/P2.md` (requisito → casi d'uso → componenti → test). Formattato `notification-subscribers.ts`.
