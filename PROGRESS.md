@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-27 22:45 · R06A · feat(notifications): pagina /notifications
+- **Cosa:** la pagina `/notifications` sostituisce il segnaposto: elenco delle notifiche più recenti, non lette in grassetto, clic che segna come letta e apre la pagina collegata, pulsante "Mark all as read", stato vuoto; `describe(n)` dà testo e link per ognuno degli 11 tipi. Chiude il passo 5 di R06A.
+- **Perché:** i payload contengono solo ID (A-07), quindi i testi sono generici e il link porta dove si vedono i dettagli. L'invito a un team porta a `/teams` e non alla pagina del team, perché chi non è membro riceverebbe "non trovato". I link puntano per ora alle pagine elenco (`shortcut:`): le pagine di dettaglio arrivano con R02, R04 e R09. La cronologia completa con paginazione è di R06B. I tre casi dei team in `describe` li ho scritti io.
+- **File:** `frontend/src/app/features/notifications/notifications-page.ts`, `notification-text.ts`, `notification-text.spec.ts`, `notifications.routes.ts`.
+- **Come verificare:** in `frontend`, `npm test` (51 verdi), `npx ng build`; `npm start`, login come bob, aprire la campanella.
+- **Prossimi passi:** controlli completi e PR di R06A; chiudere le direttive #92 e #106.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-27 22:31 · R06A · feat(notifications): campanella nella barra in alto
 - **Cosa:** componente `NotificationBell`: link a `/notifications` con icona SVG e pallino rosso con le non lette (vuoto a 0, "9+" oltre 9), visibile solo da loggati; messo nello spazio `topbar-actions` di `shell.html` tramite `public-api.ts`.
 - **Perché:** il numero legge `NotificationsStore.unreadCount`, quindi si aggiorna da solo quando arriva `notification:new` o si segna una notifica come letta. Il numero sul pallino è `aria-hidden` e l'`aria-label` del link dice "Notifications, N unread" per gli screen reader. Solo variabili di stile condivise (`_tokens.scss`), nessuna libreria (ADR 0006). `shell.html` e `shell.ts` sono condivisi: la modifica è di due righe nello spazio che la specifica dello scaffold riserva a P2, da segnalare nella PR. La regola del pallino (`badge`) l'ho scritta io.
 - **File:** `frontend/src/app/features/notifications/notification-bell.ts`, `notification-bell.spec.ts`, `public-api.ts`; `frontend/src/app/core/layout/shell.html`, `shell.ts`.
 - **Come verificare:** in `frontend`, `npm test` (47 verdi); `npm start`, login come bob: la campanella mostra 1.
 - **Prossimi passi:** la pagina `/notifications` (elenco, testo per tipo, segna come letta, segna tutte); poi la PR.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `55ccaf9`.
 
 ### 2026-12-27 22:19 · R06A · feat(notifications): stato condiviso delle notifiche nel frontend
 - **Cosa:** `NotificationsStore` (Singleton di Angular) con i signal `items` e `unreadCount`: carica la prima pagina al login, svuota tutto al logout, mette in cima ogni `notification:new` arrivato dal socket e lo conta come non letto; `markRead` e `markAllRead` aggiornano lo stato solo dopo la risposta del server.
