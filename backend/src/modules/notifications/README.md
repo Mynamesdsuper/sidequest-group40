@@ -4,17 +4,17 @@
 |---|---|
 | Owner | P2 – Matteo Marino |
 | Requirements | R06 |
-| Status | R06A in progress: table, model, seed and REST routes done; Socket.IO gateway and subscribers to do |
+| Status | R06A done: persistence, REST, Socket.IO gateway, NotifierPort and RealtimePort, subscribers, bell and page. R06B (notification history in the personal area) to do |
 
 ## Responsibility
 Notification persistence and REST, the Socket.IO gateway with the JWT handshake; binds the real `NotifierPort` and `RealtimePort`.
 
 ## Public API (`index.ts`)
-None: other modules notify through `NotifierPort` and `RealtimePort`. Contract: `docs/design/module-contracts.md`.
+None: other modules notify through `NotifierPort` and push live events through `RealtimePort`. Contract: `docs/design/module-contracts.md`.
 
 ## Events
-- Emitted: to be listed when implemented (catalogue: `backend/src/shared/events/domain-events.ts`).
-- Consumed: to be listed when implemented.
+- Emitted: none.
+- Consumed (`services/notification-subscribers.ts`): `participation.accepted`, `participation.objective.reviewed`, `participation.status.changed`, `waitlist.offered`, `waitlist.offer.expired`, `invitation.created`, `invitation.responded`, `invitation.revoked`, `team.invitation.created`, `team.member.joined`, `team.member.left` (each becomes the notification of `docs/api/realtime-events.md` §4); `user.sessions.revoked` disconnects the user's sockets.
 
 ## Layout
-`index.ts` (register + public API) · `notifications.routes.ts` · `notifications.controller.ts` · `services/` · `domain/` (pure OOP classes) · `models/` · `dto/` · `notifications.openapi.yaml`.
+`index.ts` (register + wiring) · `notifications.routes.ts` · `notifications.controller.ts` · `services/` (`notification.repository.ts`, `notification.service.ts`, `socket-gateway.ts`, `notification-subscribers.ts`) · `models/` · `dto/` · `notifications.openapi.yaml`.

@@ -235,13 +235,21 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-27 22:52 · R06A · docs(notifications): README del modulo e riga di tracciabilità
+- **Cosa:** aggiornato il README del modulo (stato, eventi ascoltati, struttura) e creata la riga di R06A in `docs/ingsw/05-traceability/P2.md` (requisito → casi d'uso → componenti → test). Formattato `notification-subscribers.ts`.
+- **Perché:** voci della Definition of Done prima della PR. La tabella di tracciabilità è la base del documento INGSW (DOC-TRACE). Controlli completi: backend 223 test verdi, frontend 51 test verdi, lint e build ok.
+- **File:** `backend/src/modules/notifications/README.md`, `docs/ingsw/05-traceability/P2.md`.
+- **Come verificare:** lettura dei due file; `npm test` in `backend` e in `frontend`.
+- **Prossimi passi:** aprire la PR di R06A e chiudere le direttive #92 e #106.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-27 22:45 · R06A · feat(notifications): pagina /notifications
 - **Cosa:** la pagina `/notifications` sostituisce il segnaposto: elenco delle notifiche più recenti, non lette in grassetto, clic che segna come letta e apre la pagina collegata, pulsante "Mark all as read", stato vuoto; `describe(n)` dà testo e link per ognuno degli 11 tipi. Chiude il passo 5 di R06A.
 - **Perché:** i payload contengono solo ID (A-07), quindi i testi sono generici e il link porta dove si vedono i dettagli. L'invito a un team porta a `/teams` e non alla pagina del team, perché chi non è membro riceverebbe "non trovato". I link puntano per ora alle pagine elenco (`shortcut:`): le pagine di dettaglio arrivano con R02, R04 e R09. La cronologia completa con paginazione è di R06B. I tre casi dei team in `describe` li ho scritti io.
 - **File:** `frontend/src/app/features/notifications/notifications-page.ts`, `notification-text.ts`, `notification-text.spec.ts`, `notifications.routes.ts`.
 - **Come verificare:** in `frontend`, `npm test` (51 verdi), `npx ng build`; `npm start`, login come bob, aprire la campanella.
 - **Prossimi passi:** controlli completi e PR di R06A; chiudere le direttive #92 e #106.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** `7f25437`.
 
 ### 2026-12-27 22:31 · R06A · feat(notifications): campanella nella barra in alto
 - **Cosa:** componente `NotificationBell`: link a `/notifications` con icona SVG e pallino rosso con le non lette (vuoto a 0, "9+" oltre 9), visibile solo da loggati; messo nello spazio `topbar-actions` di `shell.html` tramite `public-api.ts`.
