@@ -34,7 +34,7 @@ export class NotificationSubscribers {
     bus.subscribe('participation.status.changed', async (event) => {
       const recipients = await this.recipientsOf(event.participant);
       for (const userId of recipients) {
-          await this.notify(userId, 'participation.status.changed', {
+        await this.notify(userId, 'participation.status.changed', {
           missionId: event.missionId,
           participationId: event.participationId,
           status: event.to,
