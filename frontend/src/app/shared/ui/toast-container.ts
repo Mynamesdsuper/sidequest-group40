@@ -26,7 +26,7 @@ import { ToastService } from './toast.service';
       position: fixed;
       inset-block-end: var(--space-4);
       inset-inline: var(--space-4);
-      z-index: 1000;
+      z-index: var(--z-toast);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -39,17 +39,28 @@ import { ToastService } from './toast.service';
       gap: var(--space-3);
       width: min(100%, 32rem);
       padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
-      border-inline-start: 4px solid var(--color-primary);
       background: var(--color-surface);
       box-shadow: var(--shadow-md);
+      animation: toast-in var(--duration) var(--ease-out);
       pointer-events: auto;
     }
     .toast-error {
       border-color: var(--color-danger);
+      background: var(--color-danger-soft);
+      color: var(--color-danger);
     }
     .toast-success {
       border-color: var(--color-success);
+      background: var(--color-success-soft);
+      color: var(--color-success);
+    }
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+      }
     }
     span {
       flex: 1;
@@ -58,6 +69,7 @@ import { ToastService } from './toast.service';
       min-width: 2rem;
       min-height: 2rem;
       border: 0;
+      border-radius: var(--radius-sm);
       background: none;
       font-size: 1.25rem;
       cursor: pointer;

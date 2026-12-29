@@ -1,20 +1,33 @@
-// Design tokens as CSS custom properties. Components use only these variables, so the dark theme
-// is a single override block below.
+// Design tokens as CSS custom properties (UI-STYLE, docs/design/ui-style.md). Components use only these
+// variables, so the dark theme is a single override block below. Colors are OKLCH; every text/background pair
+// meets WCAG AA (the ratios are listed in docs/design/ui-style.md).
 :root {
   color-scheme: light dark;
 
-  --color-bg: #f7f7fb;
-  --color-surface: #ffffff;
-  --color-surface-2: #eef0f6;
-  --color-text: #1b1d26;
-  --color-text-muted: #5b6072;
-  --color-border: #d6d9e3;
-  --color-primary: #3b5bdb;
-  --color-primary-contrast: #ffffff;
-  --color-success: #2b8a3e;
-  --color-warning: #b35c00;
-  --color-danger: #c92a2a;
-  --color-focus: #f59f00;
+  // Neutrals tinted toward the brand hue 165 (green-teal of a topographic map).
+  --color-bg: oklch(0.985 0.004 165);
+  --color-surface: oklch(1 0 0);
+  --color-surface-2: oklch(0.955 0.012 165);
+  --color-text: oklch(0.23 0.025 165);
+  --color-text-muted: oklch(0.46 0.022 165);
+  --color-border: oklch(0.88 0.012 165);
+  --color-border-strong: oklch(0.62 0.02 165);
+  --color-primary: oklch(0.47 0.085 168);
+  --color-primary-hover: oklch(0.41 0.08 168);
+  --color-primary-soft: oklch(0.94 0.03 168);
+  --color-primary-contrast: oklch(1 0 0);
+  --color-accent: oklch(0.54 0.19 38);
+  --color-accent-soft: oklch(0.955 0.025 45);
+  --color-accent-contrast: oklch(1 0 0);
+  --color-success: oklch(0.48 0.11 150);
+  --color-success-soft: oklch(0.95 0.035 150);
+  --color-warning: oklch(0.52 0.12 65);
+  --color-warning-soft: oklch(0.96 0.04 80);
+  --color-danger: oklch(0.52 0.19 27);
+  --color-danger-soft: oklch(0.96 0.025 27);
+  --color-danger-contrast: oklch(1 0 0);
+  --color-focus: oklch(0.52 0.16 255);
+  --color-backdrop: oklch(0.2 0.02 165 / 0.45);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -24,19 +37,35 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-pill: 999px;
 
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-size-sm: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
-  --font-size-md: clamp(0.95rem, 0.92rem + 0.15vw, 1rem);
-  --font-size-lg: clamp(1.1rem, 1rem + 0.4vw, 1.25rem);
-  --font-size-xl: clamp(1.35rem, 1.15rem + 0.9vw, 1.75rem);
-  --font-size-2xl: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem);
+  // One family (system UI font: no download, no dependency) and a fixed rem scale with ratio ~1.2.
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-weight-medium: 500;
+  --font-weight-bold: 650;
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
-  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.12);
+  --shadow-sm: 0 1px 2px oklch(0.2 0.02 165 / 0.08);
+  --shadow-md: 0 6px 20px oklch(0.2 0.02 165 / 0.14);
+
+  // Motion: short and only for state changes.
+  --duration-fast: 150ms;
+  --duration: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  // Stacking order: one scale instead of arbitrary numbers.
+  --z-sticky: 20;
+  --z-overlay: 30;
+  --z-drawer: 40;
+  --z-toast: 60;
+  --z-skip-link: 70;
 
   --topbar-height: 3.5rem;
   --sidenav-width: 15rem;
@@ -45,18 +74,30 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #12141b;
-    --color-surface: #1b1e28;
-    --color-surface-2: #252937;
-    --color-text: #e8eaf2;
-    --color-text-muted: #a3a8ba;
-    --color-border: #343949;
-    --color-primary: #7c96ff;
-    --color-primary-contrast: #0d1020;
-    --color-success: #69db7c;
-    --color-warning: #ffa94d;
-    --color-danger: #ff8787;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 4px 16px rgb(0 0 0 / 0.5);
+    --color-bg: oklch(0.17 0.012 165);
+    --color-surface: oklch(0.21 0.014 165);
+    --color-surface-2: oklch(0.25 0.016 165);
+    --color-text: oklch(0.94 0.01 165);
+    --color-text-muted: oklch(0.74 0.02 165);
+    --color-border: oklch(0.33 0.015 165);
+    --color-border-strong: oklch(0.55 0.02 165);
+    --color-primary: oklch(0.76 0.11 168);
+    --color-primary-hover: oklch(0.82 0.1 168);
+    --color-primary-soft: oklch(0.3 0.045 168);
+    --color-primary-contrast: oklch(0.17 0.012 165);
+    --color-accent: oklch(0.74 0.15 42);
+    --color-accent-soft: oklch(0.29 0.05 40);
+    --color-accent-contrast: oklch(0.17 0.012 165);
+    --color-success: oklch(0.78 0.14 150);
+    --color-success-soft: oklch(0.28 0.045 150);
+    --color-warning: oklch(0.82 0.13 78);
+    --color-warning-soft: oklch(0.3 0.05 75);
+    --color-danger: oklch(0.73 0.15 25);
+    --color-danger-soft: oklch(0.29 0.06 25);
+    --color-danger-contrast: oklch(0.17 0.012 165);
+    --color-focus: oklch(0.76 0.12 250);
+    --color-backdrop: oklch(0 0 0 / 0.6);
+    --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
+    --shadow-md: 0 6px 20px oklch(0 0 0 / 0.5);
   }
 }
