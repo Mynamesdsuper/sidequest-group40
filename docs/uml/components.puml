@@ -1,0 +1,100 @@
+@startuml components
+' Component diagram of SideQuest (DOC-DESIGN-DRAFT, owner P3).
+' Sources: docs/ingsw/02-design/architecture.md §2–§5, docs/design/module-contracts.md (FROZEN by S0-API).
+' Draft in PlantUML, to be redrawn in Visual Paradigm for the INGSW PDF (DOC-ARCH).
+' Provided interfaces (lollipops) are the ports (Strategy), bound with bindPort (Dependency Injection).
+' Dashed arrows are dependencies: calls to a public API (index.ts) or uses of a port.
+
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam packageStyle rectangle
+left to right direction
+
+node "Browser" {
+  component "Angular SPA" as SPA {
+    component "core/api\n(error interceptor)" as FeApi
+    component "core/auth\n(AuthService, guards)" as FeAuth
+    component "core/realtime\n(RealtimeService)" as FeRt
+    component "features/*\n(lazy-loaded pages)" as FeFeatures
+    component "shared/ui\n(own components)" as FeUi
+  }
+}
+
+node "Backend (Node.js, one process)" {
+  component "Express app\n/api/v1" as Http
+  component "Socket.IO gateway" as Ws
+
+  package "modules" {
+    component "auth (P1)" as Auth
+    component "users (P1)" as Users
+    component "missions (P1)" as Missions
+    component "participations (P2)" as Parts
+    component "notifications (P2)" as Notifs
+    component "dashboard (P2)" as Dash
+    component "invitations (P3)" as Invs
+    component "teams (P3)" as Teams
+  }
+
+  package "shared core" {
+    component "EventBus\n(Observer)" as Bus
+    component "Port registry\nbindPort / getPort" as Ports
+    component "Clock" as Clock
+    component "Validator, AppError" as Valid
+    component "db (Sequelize,\nmigrator, seeder)" as Db
+  }
+}
+
+database "PostgreSQL 17" as Pg
+cloud "OpenStreetMap tiles" as Osm
+
+' Provided ports
+interface "MissionAccessPort" as PMA
+interface "ParticipationQueryPort" as PPQ
+interface "TeamMembershipPort" as PTM
+interface "NotifierPort" as PN
+interface "RealtimePort" as PR
+
+Missions -- PMA
+Parts -- PPQ
+Teams -- PTM
+Notifs -- PN
+Notifs -- PR
+
+' Client to server
+FeFeatures ..> FeApi
+FeFeatures ..> FeAuth
+FeFeatures ..> FeRt
+FeFeatures ..> FeUi
+FeApi ..> Http : REST + JSON (JWT)
+FeRt ..> Ws : Socket.IO (JWT in handshake)
+FeFeatures ..> Osm : Leaflet map tiles
+
+Http ..> Auth : requireAuth\noptionalAuth\nrequireRole
+Ws ..> Auth : token check
+Notifs ..> Ws : pushes events
+
+' Public APIs (index.ts)
+Auth ..> Users : account functions
+Teams ..> Users : findByNickname\ngetSummaries
+Invs ..> Users : findByNickname
+Teams ..> Parts : accept, submitObjective\n(team participation, R11)
+Parts ..> Missions : getMissionForParticipation
+Dash ..> Missions : listByAuthor
+Dash ..> Parts : listForUser
+
+' Ports used
+Invs ..> PMA : grant / revoke
+Parts ..> PMA : canView
+Missions ..> PPQ : hasStarted, availability
+Parts ..> PTM : isMember, teamsOf
+Notifs ..> PTM : membersOf\n(team recipients)
+Teams ..> PR : team rooms (R12)
+
+' Shared core
+modules ..> Bus : publish after commit /\nsubscribe (notifications\nstores and pushes)
+modules ..> Ports
+modules ..> Clock
+modules ..> Valid
+modules ..> Db
+Db ..> Pg : SQL
+@enduml
