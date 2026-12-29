@@ -325,6 +325,30 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-29 20:42 · DOC-DESIGN-DRAFT · DONE: bozze di design mergiate (#90)
+- **Cosa:** la PR #90 è stata mergiata il 27/12 (approvata da Matteo e Vincenzo, `6c75c20`) e ha chiuso la #17. Nel repository ci sono il diagramma dei componenti (`docs/uml/components.puml`), il modello di dominio e le classi di design (`docs/uml/domain-class.puml`), i capitoli `class-diagram.md` e `persistence.md` e i PNG in `docs/ingsw/img/`. Barra del README aggiornata con `npm run progress` (17/52 task).
+- **Perché:** l'Appendice C chiede diagramma delle classi di design e modello di persistenza; averli in bozza adesso, mentre i moduli si scrivono, permette di confrontarli con il codice a ogni PR invece di ricostruirli alla fine. Il ridisegno in Visual Paradigm resta in DOC-ARCH (#39), come annotato nella #17.
+- **File:** `README.md` (barra), `PROGRESS.md`; i file della bozza sono arrivati con la #90.
+- **Come verificare:** `npm run deps -- DOC-DESIGN-DRAFT` (DONE); `npm run progress -- --print`; aprire i tre capitoli in `docs/ingsw/02-design/`.
+- **Prossimi passi:** DOC-ARCH dopo il freeze: ridisegno in Visual Paradigm, diagrammi di sequenza, sezioni "To complete in DOC-ARCH" dei tre capitoli.
+- **Commit/PR:** #90 (`6c75c20`); questa voce: da aggiungere.
+
+### 2026-12-29 20:41 · UI-STYLE · DONE: stile comune e menu che segue la sessione (#109)
+- **Cosa:** la PR #109 è stata mergiata da Matteo il 29/12 (`80c4e82`) dopo la sua nuova approvazione; ha chiuso la #108. Prima del merge era servito un altro merge di `develop` nel branch (`386618b`, conflitto solo in `PROGRESS.md` dopo #107 e #90; nessun file di codice cambiato su `develop`).
+- **Perché:** chiude il task aggiunto dalla ripianificazione (#103) con l'accordo di tutti sulla contract-change #104. Da qui le pagine nuove (R02, R04, R06A, R08) usano i token e le classi comuni di `frontend/src/styles/`, documentati in `docs/design/ui-style.md`.
+- **File:** nessuno in più; il lavoro è nella #109.
+- **Come verificare:** `npm run deps -- UI-STYLE` (DONE); su `develop` `cd frontend && npm test && npm run build`, `cd e2e && npx playwright test`.
+- **Prossimi passi:** chiudere la contract-change #104 (il codice è mergiato). Dopo il merge della #111 (R06A): la campanella usa una classe locale `.badge` che si somma a quella globale (osservazione nella review della #111), da sistemare con Matteo se lui non la cambia.
+- **Commit/PR:** #109 (`80c4e82`).
+
+### 2026-12-29 20:40 · COORD · review di R06A, contract-change #110, controllo su R02-BE, direttive #91 e #92 chiuse
+- **Cosa:** 26/12: commento sulla #104 che rimanda alla #109; chiuse le direttive #91 e #92 (R02 e R06A erano partiti, le date nuove sono in #105 e #106). 29/12: d'accordo sulla contract-change #110 di Matteo (Socket.IO agganciato dopo Express) e approvata la PR #111 di R06A con quattro osservazioni non bloccanti; commento sulla #105 a Vincenzo perché la PR di R02-BE, prevista per il 28/12, non c'è (risposta entro il 30/12 alle 21:00).
+- **Perché:** la #110 corregge un errore dello scaffold (mio): `engine.io` `attach()` copia gli handler `request` presenti in quel momento, Express aggiunto dopo riceveva anche `/socket.io/` e la doppia risposta (`ERR_HTTP_HEADERS_SENT`) chiudeva il processo alla prima connessione. Verificato nel codice di `engine.io` 6.6.11 e `socket.io` 4.8.4: le opzioni CORS restano e `io.close()` chiude ancora il server HTTP. R02-BE aveva un giorno di margine, ora usato: blocca R07 e R04, che è sul percorso critico verso il freeze del 4/02.
+- **File:** `PROGRESS.md`; su GitHub #104, #91, #92, #105, #110, #111.
+- **Come verificare:** `gh issue view 110 --comments`; `gh pr view 111 --comments`; `gh issue view 105 --comments`; `npm run directive -- --list`.
+- **Prossimi passi:** il 30/12 sera controllare la risposta di Vincenzo; senza risposta, ripianificare R04 e R07 o prendere una parte di R02-BE. La #111 si mergia dopo l'accordo di Vincenzo sulla #110.
+- **Commit/PR:** da aggiungere.
+
 ### 2026-12-26 21:27 · UI-STYLE · rebase su develop, issue #108 e allineamento di GitHub alla ripianificazione
 - **Cosa:** branch di UI-STYLE ribasato su `develop` (dopo #101, #102, #103), voce del 21/12 corretta (E2E 12/12). Su GitHub, dopo il merge della #103: `npm run issues:sync` ha creato la issue #108 di UI-STYLE (stato `ready` con il workflow `deps-labeler`), scadenze delle milestone M3–M7 aggiornate (29/12, 10/01, 22/01, 04/02, 05/03) e riga "Window" aggiornata nelle 23 issue dei task spostati.
 - **Perché:** la contract-change #104 ha l'accordo di Vincenzo (23/12, locator di E2E-01) e di Matteo (23/12, che chiede di tenere lo spazio `topbar-actions` nella barra in alto per la campanella di R06A: resta in `shell.html`). `issues:sync` crea solo le issue mancanti e non aggiorna milestone e issue esistenti, quindi date e scadenze andavano corrette a parte; `--refresh-bodies` non è stato usato perché riscrive tutte le 52 issue.
