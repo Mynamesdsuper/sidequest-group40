@@ -331,7 +331,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `README.md` (barra), `PROGRESS.md`; i file della bozza sono arrivati con la #90.
 - **Come verificare:** `npm run deps -- DOC-DESIGN-DRAFT` (DONE); `npm run progress -- --print`; aprire i tre capitoli in `docs/ingsw/02-design/`.
 - **Prossimi passi:** DOC-ARCH dopo il freeze: ridisegno in Visual Paradigm, diagrammi di sequenza, sezioni "To complete in DOC-ARCH" dei tre capitoli.
-- **Commit/PR:** #90 (`6c75c20`); questa voce: da aggiungere.
+- **Commit/PR:** #90 (`6c75c20`); questa voce nella #112.
 
 ### 2026-12-29 20:41 · UI-STYLE · DONE: stile comune e menu che segue la sessione (#109)
 - **Cosa:** la PR #109 è stata mergiata da Matteo il 29/12 (`80c4e82`) dopo la sua nuova approvazione; ha chiuso la #108. Prima del merge era servito un altro merge di `develop` nel branch (`386618b`, conflitto solo in `PROGRESS.md` dopo #107 e #90; nessun file di codice cambiato su `develop`).
@@ -347,7 +347,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `PROGRESS.md`; su GitHub #104, #91, #92, #105, #110, #111.
 - **Come verificare:** `gh issue view 110 --comments`; `gh pr view 111 --comments`; `gh issue view 105 --comments`; `npm run directive -- --list`.
 - **Prossimi passi:** il 30/12 sera controllare la risposta di Vincenzo; senza risposta, ripianificare R04 e R07 o prendere una parte di R02-BE. La #111 si mergia dopo l'accordo di Vincenzo sulla #110.
-- **Commit/PR:** da aggiungere.
+- **Commit/PR:** #112.
 
 ### 2026-12-26 21:27 · UI-STYLE · rebase su develop, issue #108 e allineamento di GitHub alla ripianificazione
 - **Cosa:** branch di UI-STYLE ribasato su `develop` (dopo #101, #102, #103), voce del 21/12 corretta (E2E 12/12). Su GitHub, dopo il merge della #103: `npm run issues:sync` ha creato la issue #108 di UI-STYLE (stato `ready` con il workflow `deps-labeler`), scadenze delle milestone M3–M7 aggiornate (29/12, 10/01, 22/01, 04/02, 05/03) e riga "Window" aggiornata nelle 23 issue dei task spostati.
