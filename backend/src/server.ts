@@ -7,8 +7,10 @@ import { createSocketServer } from './shared/realtime/socket-server';
 // Entry point: one HTTP server for both the REST API (Express) and Socket.IO.
 const config = getConfig();
 const httpServer = http.createServer();
-const io = createSocketServer(httpServer, config.FRONTEND_ORIGIN);
+const io = createSocketServer(config.FRONTEND_ORIGIN);
 httpServer.on('request', createApp({ io }));
+// After Express: Socket.IO then serves /socket.io/ and hands every other request to Express.
+io.attach(httpServer);
 
 httpServer.listen(config.PORT, () => {
   console.log(
