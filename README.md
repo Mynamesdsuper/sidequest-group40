@@ -89,13 +89,13 @@ With the backend running: Swagger UI at http://localhost:3000/api/docs, raw Open
 
 | Req | Feature | Owner | Status |
 |---|---|---|---|
-| R01 | Accounts, access, profile | P1 | planned |
-| R02 | Mission creation and publication | P1 | planned |
+| R01 | Accounts, access, profile | P1 | done |
+| R02 | Mission creation and publication | P1 | done |
 | R03 | Exploration and search | P1 | planned |
 | R04 | Acceptance and server-authoritative timer | P2 | planned |
 | R05 | Progress, proofs, completion | P2 | planned |
 | R06 | Personal area and live notifications | P2 | planned |
-| R07 | Restricted visibility | P1 | planned |
+| R07 | Restricted visibility | P1 | done |
 | R08 | Invitations | P3 | planned |
 | R09 | Capacity and waitlist | P2 | planned |
 | R10 | Exploration teams | P3 | done |

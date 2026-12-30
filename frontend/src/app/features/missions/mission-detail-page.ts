@@ -1,13 +1,16 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth';
 import { MapView, type MapMarker } from '../../shared/map';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog';
+import { EmptyState } from '../../shared/ui/empty-state';
 import { ErrorBanner } from '../../shared/ui/error-banner';
 import { LoadingSpinner } from '../../shared/ui/loading-spinner';
 import { PageHeader } from '../../shared/ui/page-header';
 import { ToastService } from '../../shared/ui/toast.service';
+import { MissionAccessPanel } from './mission-access-panel';
 import { ACTION_LABELS, availableActions, statusLabel, type MissionAction } from './mission-status';
 import { MissionsApi, type MissionDetail } from './missions.api';
 
@@ -43,7 +46,17 @@ const CONFIRM: Record<Exclude<MissionAction, 'edit' | 'duplicate' | 'publish'>, 
 /** A mission seen by its author or an admin (R02): details, objectives, map and the lifecycle actions (A-05). */
 @Component({
   selector: 'app-mission-detail-page',
-  imports: [DatePipe, RouterLink, PageHeader, ErrorBanner, LoadingSpinner, ConfirmDialog, MapView],
+  imports: [
+    DatePipe,
+    RouterLink,
+    PageHeader,
+    EmptyState,
+    ErrorBanner,
+    LoadingSpinner,
+    ConfirmDialog,
+    MapView,
+    MissionAccessPanel,
+  ],
   templateUrl: './mission-detail-page.html',
   styles: `
     .layout {
@@ -74,7 +87,7 @@ const CONFIRM: Record<Exclude<MissionAction, 'edit' | 'duplicate' | 'publish'>, 
     }
   `,
 })
-export class MissionDetailPage implements OnInit {
+export class MissionDetailPage {
   readonly id = input.required<string>();
 
   private readonly api = inject(MissionsApi);
@@ -85,6 +98,8 @@ export class MissionDetailPage implements OnInit {
 
   protected readonly mission = signal<MissionDetail | null>(null);
   protected readonly loadError = signal<string | null>(null);
+  /** 404: the mission does not exist or the viewer may not see it (A-16); the page does not say which. */
+  protected readonly notFound = signal(false);
   protected readonly busy = signal(false);
   protected readonly pending = signal<Pending | null>(null);
 
@@ -111,18 +126,31 @@ export class MissionDetailPage implements OnInit {
         ]
       : [];
   });
+  /** The allow-list panel (R07): the author of a RESTRICTED mission only. */
+  protected readonly showsAccess = computed(
+    () => this.isAuthor() && this.mission()?.visibility === 'RESTRICTED',
+  );
   protected readonly statusLabel = statusLabel;
   protected readonly actionLabels = ACTION_LABELS;
 
-  ngOnInit(): void {
-    this.load();
+  constructor() {
+    // Reload when the id changes: after Duplicate the router reuses this page for the new mission.
+    effect(() => {
+      const id = this.id();
+      untracked(() => this.load(id));
+    });
   }
 
-  protected load(): void {
+  protected load(id = this.id()): void {
+    this.mission.set(null);
     this.loadError.set(null);
-    this.api.get(this.id()).subscribe({
+    this.notFound.set(false);
+    this.api.get(id).subscribe({
       next: (m) => this.mission.set(m),
-      error: () => this.loadError.set('This mission does not exist, or you cannot see it.'),
+      error: (err: unknown) => {
+        if (err instanceof HttpErrorResponse && err.status === 404) this.notFound.set(true);
+        else this.loadError.set('The mission could not be loaded.');
+      },
     });
   }
 

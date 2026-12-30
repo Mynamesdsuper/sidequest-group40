@@ -1,7 +1,9 @@
 import { Router, type RequestHandler } from 'express';
 import { validate } from '../../shared/validation';
 import {
+  accessUserParams,
   createMissionBody,
+  grantAccessBody,
   missionIdParams,
   searchMissionsQuery,
   updateMissionBody,
@@ -39,5 +41,20 @@ export function createMissionsRouter(controller: MissionsController, guards: Mis
   router.post('/missions/:id/close', requireAuth, byId, controller.close);
   router.post('/missions/:id/archive', requireAuth, byId, controller.archive);
   router.post('/missions/:id/duplicate', requireAuth, byId, controller.duplicate);
+
+  // Allow-list of a RESTRICTED mission (R07): the author only, checked in MissionAccessService.
+  router.get('/missions/:id/access', requireAuth, byId, controller.listAccess);
+  router.post(
+    '/missions/:id/access',
+    requireAuth,
+    validate({ params: missionIdParams, body: grantAccessBody }),
+    controller.grantAccess,
+  );
+  router.delete(
+    '/missions/:id/access/:userId',
+    requireAuth,
+    validate({ params: accessUserParams }),
+    controller.revokeAccess,
+  );
   return router;
 }
