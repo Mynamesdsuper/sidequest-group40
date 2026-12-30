@@ -1,5 +1,37 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
+import { validate } from '../../shared/validation';
+import { createMissionBody, missionIdParams, updateMissionBody } from './dto/mission.dto';
+import type { MissionsController } from './missions.controller';
 
-// Routes of the `missions` module, with their full path under /api/v1 (e.g. router.get('/teams', ...)).
-// TODO(R02, P1): add the routes, each with validate(...) and the controller handler.
-export const router = Router();
+/** The auth middleware, given by index.ts (they come from the `auth` module). */
+export interface MissionsGuards {
+  requireAuth: RequestHandler;
+  optionalAuth: RequestHandler;
+}
+
+// Routes of the `missions` module, with their full path under /api/v1 (missions.openapi.yaml).
+// Order of each route: authentication -> request validation -> controller. Who may act (author, admin) and who
+// may see (A-16) are checked in the service, so the rule holds for every caller.
+export function createMissionsRouter(controller: MissionsController, guards: MissionsGuards): Router {
+  const { requireAuth, optionalAuth } = guards;
+  const byId = validate({ params: missionIdParams });
+  const router = Router();
+
+  router.get('/categories', controller.listCategories);
+
+  router.post('/missions', requireAuth, validate({ body: createMissionBody }), controller.create);
+  router.get('/missions/:id', optionalAuth, byId, controller.getDetail);
+  router.patch(
+    '/missions/:id',
+    requireAuth,
+    validate({ params: missionIdParams, body: updateMissionBody }),
+    controller.update,
+  );
+  router.delete('/missions/:id', requireAuth, byId, controller.remove);
+
+  router.post('/missions/:id/publish', requireAuth, byId, controller.publish);
+  router.post('/missions/:id/close', requireAuth, byId, controller.close);
+  router.post('/missions/:id/archive', requireAuth, byId, controller.archive);
+  router.post('/missions/:id/duplicate', requireAuth, byId, controller.duplicate);
+  return router;
+}
