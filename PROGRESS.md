@@ -118,7 +118,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/modules/users/services/user.repository.ts`, `backend/tests/integration/session-revocation.test.ts`.
 - **Come verificare:** `npm test`: 309 verdi. Il test nuovo lancia 5 sospensioni in parallelo e si aspetta 1 evento e `tokenVersion + 1`. Con il codice vecchio fallisce 3 volte su 3.
 - **Prossimi passi:** nessuno.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** 68bba7f · #118
 
 ### 2026-12-30 12:50 · R02-BE · feat(missions): dominio, API REST, API pubblica e missioni demo
 - **Cosa:** il backend delle missioni è completo.
