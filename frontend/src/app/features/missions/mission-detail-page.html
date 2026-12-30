@@ -1,0 +1,112 @@
+@if (loadError()) {
+  <app-page-header title="Mission" />
+  <app-error-banner [message]="loadError()!" [retryable]="true" (retry)="load()" />
+  <p><a routerLink="/missions">Back to my missions</a></p>
+} @else if (!mission()) {
+  <app-loading-spinner label="Loading the mission…" />
+} @else {
+  @let m = mission()!;
+  <app-page-header [title]="m.title" [subtitle]="m.teaser">
+    @for (a of actions(); track a) {
+      <button
+        type="button"
+        [class]="a === 'publish' ? 'btn btn-primary' : a === 'delete' ? 'btn btn-danger' : 'btn'"
+        [disabled]="busy()"
+        (click)="run(a)"
+      >
+        {{ actionLabels[a] }}
+      </button>
+    }
+  </app-page-header>
+
+  <div class="layout">
+    <section class="card stack" aria-labelledby="facts-title">
+      <h2 id="facts-title" class="visually-hidden">Details</h2>
+      <div class="cluster">
+        <span class="badge" data-testid="mission-status" [class.badge-success]="m.status === 'PUBLISHED'">{{
+          statusLabel(m.status)
+        }}</span>
+        @if (m.mode === 'SECRET_TIMED') {
+          <span class="badge badge-accent">Secret · timed</span>
+        }
+        @if (m.visibility === 'RESTRICTED') {
+          <span class="badge">Restricted</span>
+        }
+        <span class="badge">{{ m.category.name }}</span>
+      </div>
+      <dl class="facts">
+        @if (m.timeLimitSec !== null) {
+          <dt>Time limit</dt>
+          <dd>{{ minutes(m.timeLimitSec) }} minutes</dd>
+        }
+        <dt>Played by</dt>
+        <dd>
+          @if (m.participationType === 'TEAM') {
+            Teams of {{ m.minTeamSize }}–{{ m.maxTeamSize }} ({{ m.minContributors }} must contribute)
+          } @else {
+            Single players
+          }
+        </dd>
+        <dt>Capacity</dt>
+        <dd>{{ m.maxParticipants ?? 'Unlimited' }}</dd>
+        <dt>Attempts</dt>
+        <dd>{{ m.maxAttempts }}</dd>
+        <dt>Points</dt>
+        <dd>{{ m.totalPoints }} in {{ m.objectiveCount }} objectives</dd>
+        @if (m.publishedAt) {
+          <dt>Published</dt>
+          <dd>{{ m.publishedAt | date: 'medium' }}</dd>
+        }
+        @if (m.conditions) {
+          <dt>Conditions</dt>
+          <dd>{{ m.conditions }}</dd>
+        }
+      </dl>
+      @if (m.description) {
+        <p class="description">{{ m.description }}</p>
+      }
+    </section>
+
+    @if (m.location) {
+      <section class="card stack" aria-labelledby="place-title">
+        <h2 id="place-title">Place</h2>
+        <p>
+          {{ m.location.placeName ?? 'On the map' }}
+          @if (m.location.approximate) {
+            <span class="text-muted">(approximate area: the exact spot is shown after acceptance)</span>
+          }
+        </p>
+        <app-map-view [markers]="markers()" />
+      </section>
+    }
+
+    <section class="card stack" aria-labelledby="objectives-title">
+      <h2 id="objectives-title">Objectives</h2>
+      @if (m.preview) {
+        <p class="text-muted">This is a secret mission: its objectives are shown only after you accept it.</p>
+      } @else if (!m.objectives?.length) {
+        <p class="text-muted">No objectives yet. Add at least one to publish the mission.</p>
+      } @else {
+        <ol>
+          @for (o of m.objectives; track o.id) {
+            <li>
+              <strong>{{ o.title }}</strong> · {{ o.points }} points
+              <br />
+              <span class="text-muted">{{ o.description }}</span>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
+    <p><a routerLink="/missions">Back to my missions</a></p>
+  </div>
+}
+
+<app-confirm-dialog
+  #confirm
+  [title]="pending()?.title ?? ''"
+  [message]="pending()?.message"
+  [confirmLabel]="pending()?.confirmLabel ?? 'Confirm'"
+  [danger]="pending()?.danger ?? false"
+/>

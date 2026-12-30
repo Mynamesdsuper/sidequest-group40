@@ -1,6 +1,11 @@
 import { Router, type RequestHandler } from 'express';
 import { validate } from '../../shared/validation';
-import { createMissionBody, missionIdParams, updateMissionBody } from './dto/mission.dto';
+import {
+  createMissionBody,
+  missionIdParams,
+  searchMissionsQuery,
+  updateMissionBody,
+} from './dto/mission.dto';
 import type { MissionsController } from './missions.controller';
 
 /** The auth middleware, given by index.ts (they come from the `auth` module). */
@@ -19,6 +24,7 @@ export function createMissionsRouter(controller: MissionsController, guards: Mis
 
   router.get('/categories', controller.listCategories);
 
+  router.get('/missions', optionalAuth, validate({ query: searchMissionsQuery }), controller.search);
   router.post('/missions', requireAuth, validate({ body: createMissionBody }), controller.create);
   router.get('/missions/:id', optionalAuth, byId, controller.getDetail);
   router.patch(

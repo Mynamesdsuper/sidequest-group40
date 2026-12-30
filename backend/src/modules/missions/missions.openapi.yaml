@@ -41,6 +41,7 @@ paths:
       x-requirement: R03
       x-status: planned
       parameters:
+        - { name: mine, in: query, schema: { type: boolean }, description: "true: only the caller's missions, every state, newest change first; needs a token (contract-change #115, R02). Without it: the public search of R03 (501 until then)." }
         - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Keyword (title and teaser) }
         - { name: category, in: query, schema: { type: string, format: uuid } }
         - { name: availability, in: query, schema: { type: string, enum: [AVAILABLE, FULL, CLOSED] } }

@@ -112,6 +112,27 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-30 13:00 · R02 · feat(missions): pagine delle missioni, mappa ed E2E-02
+- **Cosa:** il frontend di R02.
+  - "Le mie missioni" (`/missions`).
+  - Il modulo per creare e modificare una missione (`/missions/new` e `/missions/:id/edit`): obiettivi aggiungibili, riordinabili e rimovibili; tempo limite in minuti; dimensioni del team; la mappa per scegliere il luogo.
+  - La pagina di dettaglio (`/missions/:id`), con i pulsanti del ciclo di vita che dipendono dallo stato (A-05) e la mappa con il marker.
+  - Due componenti condivisi in `shared/map` (Leaflet + OpenStreetMap): `MapPicker` e `MapView`.
+  - Nel backend, `GET /missions?mine=true`: le missioni dell'utente in ogni stato (contract-change #115).
+  - Il test E2E-02.
+- **Perché:**
+  - **La lista:** l'autore deve ritrovare le sue bozze. La ricerca pubblica (R03) non le mostra mai, per questo serve `mine=true`. La PR va mergiata solo dopo l'accordo sulla #115.
+  - **La mappa (A-22):** si sceglie il punto con un clic. Niente geocoding e niente GPS. Chi usa la tastiera scrive le coordinate nei campi accanto.
+  - **Le risposte:** non tornano mai dal server, quindi in modifica un obiettivo ANSWER si rimanda con il suo id e senza risposta, e mantiene quella salvata.
+  - **I controlli nel browser:** il modulo ripete le regole M1–M3 per dare subito il messaggio, ma l'autorità resta il backend. Gli errori del server (anche `MISSION_LOCKED` e `VERSION_CONFLICT`) compaiono accanto allo stesso campo.
+- **File:** `frontend/src/app/features/missions/`, `frontend/src/app/shared/map/`, `e2e/tests/p1-e2e-02-create-publish-mission.spec.ts`, `backend/src/modules/missions/` (solo `mine=true`).
+- **Come verificare:**
+  - backend `npm test`: 310 verdi;
+  - frontend `npm run lint`, `npm test` (63 verdi) e `npm run build`;
+  - e2e `npx playwright test`: 14 verdi, l'E2E-02 su desktop e su mobile.
+- **Prossimi passi:** accordo sulle #114 e #115; review della #113 e di questa PR; poi R07.
+- **Commit/PR:** da aggiungere
+
 ### 2026-12-30 12:50 · R02-BE · feat(missions): dominio, API REST, API pubblica e missioni demo
 - **Cosa:** il backend delle missioni è completo.
   - Quattro classi di dominio pure: `MissionLifecycle` (A-05), `MissionRules` (M1–M3, O2), `EditPolicy` (A-06) e `VisibilityPolicy` (A-07, A-16).

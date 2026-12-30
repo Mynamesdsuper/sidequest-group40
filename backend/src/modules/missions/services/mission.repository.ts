@@ -78,6 +78,22 @@ export class MissionRepository {
     });
   }
 
+  /** One page of the author's missions, newest change first. `distinct` counts missions, not joined objectives. */
+  async pageByAuthor(
+    authorId: string,
+    limit: number,
+    offset: number,
+  ): Promise<{ rows: Mission[]; count: number }> {
+    return Mission.findAndCountAll({
+      where: { authorId },
+      include: WITH_OBJECTIVES_AND_CATEGORY,
+      order: [['updatedAt', 'DESC']],
+      limit,
+      offset,
+      distinct: true,
+    });
+  }
+
   async publishedIdsOfAuthor(authorId: string): Promise<string[]> {
     const rows = await Mission.findAll({ where: { authorId, status: 'PUBLISHED' }, attributes: ['id'] });
     return rows.map((r) => r.id);

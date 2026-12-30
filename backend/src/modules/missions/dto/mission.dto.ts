@@ -1,3 +1,4 @@
+import { paginationQuery } from '../../../shared/http/pagination';
 import { Validator, v, type Infer } from '../../../shared/validation';
 import type { UserSummary } from '../../users';
 import {
@@ -95,6 +96,13 @@ export type UpdateMissionBody = Partial<Omit<CreateMissionBody, never>> & {
   version: number;
   cleared: Clearable[];
 };
+
+/**
+ * GET /missions. R02 implements only `mine=true` (contract-change #115): the caller's missions, every state. The
+ * public search filters (q, category, availability, mode, participationType, bbox) come with R03.
+ */
+export const searchMissionsQuery = v.object({ mine: v.boolean().optional(), ...paginationQuery });
+export type SearchMissionsQuery = Infer<typeof searchMissionsQuery>;
 
 export const missionIdParams = v.object({ id: v.uuid() });
 export type MissionIdParams = Infer<typeof missionIdParams>;

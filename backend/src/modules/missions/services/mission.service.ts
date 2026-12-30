@@ -3,6 +3,7 @@ import { OptimisticLockError, type Transaction } from 'sequelize';
 import type { Clock } from '../../../shared/clock';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../shared/errors';
 import type { EventBus } from '../../../shared/events';
+import { toLimitOffset, toPage, type Page } from '../../../shared/http/pagination';
 import type { ParticipationQueryPort, Viewer } from '../../../shared/ports';
 import type { UserSummary } from '../../users';
 import type { EditableMission, EditPolicy } from '../domain/edit-policy';
@@ -84,6 +85,19 @@ export class MissionService {
     const missions = await this.d.missions.listByAuthor(authorId);
     const authors = await this.d.authors([authorId]);
     return missions.map((m) => toMissionSummaryDto(m, authors.get(authorId) ?? null, true));
+  }
+
+  /** GET /missions?mine=true (contract-change #115): the caller's missions, every state, exact location. */
+  async listMine(viewer: Viewer, page = 1, pageSize?: number): Promise<Page<MissionSummaryDto>> {
+    const { limit, offset } = toLimitOffset(page, pageSize);
+    const { rows, count } = await this.d.missions.pageByAuthor(viewer.id, limit, offset);
+    const author = (await this.d.authors([viewer.id])).get(viewer.id) ?? null;
+    return toPage(
+      rows.map((m) => toMissionSummaryDto(m, author, true)),
+      count,
+      page,
+      limit,
+    );
   }
 
   /** Public API: the same rule as GET /missions/{id} (A-16). */

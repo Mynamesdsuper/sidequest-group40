@@ -1,7 +1,13 @@
 import type { Request, Response } from 'express';
+import { AppError, UnauthorizedError } from '../../shared/errors';
 import type { Viewer } from '../../shared/ports';
 import { validated } from '../../shared/validation';
-import type { CreateMissionBody, MissionIdParams, UpdateMissionBody } from './dto/mission.dto';
+import type {
+  CreateMissionBody,
+  MissionIdParams,
+  SearchMissionsQuery,
+  UpdateMissionBody,
+} from './dto/mission.dto';
 import type { MissionService } from './services/mission.service';
 
 // Controller of the `missions` module (MVC): reads the request already checked by validate() and the Viewer set
@@ -11,6 +17,15 @@ export class MissionsController {
 
   listCategories = async (_req: Request, res: Response): Promise<void> => {
     res.json(await this.service.listCategories());
+  };
+
+  /** GET /missions. Guests allowed for the search (R03); `mine=true` needs a token (contract-change #115). */
+  search = async (_req: Request, res: Response): Promise<void> => {
+    const query = validated<SearchMissionsQuery>(res, 'query');
+    const viewer = (res.locals.viewer as Viewer | null) ?? null;
+    if (!query.mine) throw new AppError(501, 'NOT_IMPLEMENTED', 'The public search arrives with R03');
+    if (!viewer) throw new UnauthorizedError();
+    res.json(await this.service.listMine(viewer, query.page, query.pageSize));
   };
 
   create = async (_req: Request, res: Response): Promise<void> => {
