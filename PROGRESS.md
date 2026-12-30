@@ -112,7 +112,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
-### 2026-12-30 13:05 · R02-BE · feat(missions): migration, modelli e seed delle categorie
+### 2026-12-30 12:22 · R02-BE · feat(missions): migration, modelli e seed delle categorie
 - **Cosa:** la migration `202612301230-missions-create-missions` crea le quattro tabelle del modulo come nel data model congelato: `Categories`, `Missions`, `Objectives` e `MissionAccesses`, con tutti i CHECK (M1–M5, O2, A-13), le chiavi esterne (RESTRICT, CASCADE solo Objective → Mission) e gli indici. Ci sono anche i modelli Sequelize: `Mission` ha `version: true`, cioè il blocco ottimistico di A-06. Il seed `02-categories` inserisce le sei categorie di A-23 con ID fissi.
 - **Perché:** è la parte che serve a Matteo per iniziare R04 (direttiva #105: PR in bozza entro il 30/12). Creo subito anche `MissionAccesses` (A-16), anche se gli endpoint della lista sono di R07: così il controllo di visibilità delle missioni RESTRICTED funziona già da R02, e `invitations` (R08) trova la tabella pronta.
 - **File:** `backend/src/db/migrations/202612301230-missions-create-missions.ts`, `backend/src/modules/missions/models/`, `backend/src/db/seeds/02-categories.ts`, `backend/tests/integration/missions-table.test.ts`.

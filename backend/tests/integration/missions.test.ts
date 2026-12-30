@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { CATEGORY_IDS } from '../../src/db/seeds/02-categories';
 import { DEMO_USER_IDS } from '../../src/db/seeds/01-users';
+import { DEMO_MISSION_IDS } from '../../src/db/seeds/03-missions';
 import * as missions from '../../src/modules/missions';
 import { MissionAccess, Objective } from '../../src/modules/missions/models';
 import { eventBus } from '../../src/shared/events';
@@ -108,7 +109,7 @@ describe('POST /api/v1/missions', () => {
     const raw = JSON.stringify(res.body);
     expect(raw).not.toContain('answerHash');
     expect(raw).not.toContain('Castel dell Ovo');
-    const row = await Objective.findOne({ where: { position: 2 } });
+    const row = await Objective.findOne({ where: { missionId: res.body.id, position: 2 } });
     expect(await bcrypt.compare('castel dell ovo', row!.answerHash!)).toBe(true);
   });
 
@@ -189,7 +190,7 @@ describe('Lifecycle: publish, close, archive, delete (A-05)', () => {
     const draft = await create();
     await request(app).delete(`/api/v1/missions/${draft.id}`).set(as(BOB)).expect(404);
     await request(app).delete(`/api/v1/missions/${draft.id}`).set(as(ALICE)).expect(204);
-    expect(await Objective.count()).toBe(0);
+    expect(await Objective.count({ where: { missionId: draft.id } })).toBe(0);
     const m = await published();
     const res = await request(app).delete(`/api/v1/missions/${m.id}`).set(as(ALICE)).expect(409);
     expect(res.body.error.code).toBe('INVALID_STATE');
@@ -402,7 +403,11 @@ describe('Suspension of an author (A-04, user.sessions.revoked SUSPENDED)', () =
       .send({ status: 'SUSPENDED' })
       .expect(200);
     ev.off();
-    expect(ev.seen).toEqual([{ missionId: live.id, authorId: DEMO_USER_IDS.alice, by: 'SUSPENSION' }]);
+    // Alice's two seeded PUBLISHED missions are closed too (03-missions); her DRAFT is not.
+    expect(ev.seen).toEqual(
+      expect.arrayContaining([{ missionId: live.id, authorId: DEMO_USER_IDS.alice, by: 'SUSPENSION' }]),
+    );
+    expect(ev.seen).toHaveLength(3);
     expect((await missions.getMissionForParticipation(live.id)).status).toBe('CLOSED');
     expect((await missions.getMissionForParticipation(draft.id)).status).toBe('DRAFT');
   });
@@ -427,7 +432,37 @@ describe('Public API (module-contracts.md, "missions")', () => {
     await published();
     await create({}, BOB);
     const list = await missions.listByAuthor(DEMO_USER_IDS.alice);
-    expect(list.map((m) => m.status).sort()).toEqual(['DRAFT', 'PUBLISHED']);
+    // 2 created here + 3 seeded (03-missions: fountain, secretCastle, draftMural); none of Bob's.
+    expect(list).toHaveLength(5);
+    expect(list.map((m) => m.status).sort()).toEqual([
+      'DRAFT',
+      'DRAFT',
+      'PUBLISHED',
+      'PUBLISHED',
+      'PUBLISHED',
+    ]);
     expect(list[0].location?.approximate).toBe(false);
+  });
+});
+
+describe('Seed 03-missions', () => {
+  const DAVE = { email: 'dave@sidequest.test', password: 'Password123!' };
+
+  test('the demo missions follow the same rules: secret preview, RESTRICTED allow-list, hidden DRAFT', async () => {
+    const M = DEMO_MISSION_IDS;
+    const secret = await request(app).get(`/api/v1/missions/${M.secretCastle}`).expect(200);
+    expect(secret.body).toMatchObject({ preview: true, objectiveCount: 3, totalPoints: 70 });
+    expect(secret.body).not.toHaveProperty('objectives');
+
+    await request(app).get(`/api/v1/missions/${M.privateMuseum}`).set(as(BOB)).expect(404);
+    const dave = await request(app).post('/api/v1/auth/login').send(DAVE).expect(200);
+    await request(app)
+      .get(`/api/v1/missions/${M.privateMuseum}`)
+      .set({ Authorization: `Bearer ${dave.body.token}` })
+      .expect(200);
+
+    await request(app).get(`/api/v1/missions/${M.draftMural}`).expect(404);
+    const fountain = await missions.getMissionForParticipation(M.fountain);
+    expect(await bcrypt.compare('castel dell ovo', fountain.objectives[1].answerHash!)).toBe(true);
   });
 });

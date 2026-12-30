@@ -26,9 +26,11 @@ paths:
       summary: The fixed list of categories (A-23)
       x-owner: P1
       x-requirement: R02
-      x-status: planned
+      x-status: done
       responses:
-        '200': { description: List of categories }
+        '200':
+          description: List of categories, by name
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/MissionsCategory' } } } }
 
   /missions:
     get:
@@ -53,12 +55,16 @@ paths:
     post:
       tags: [Missions]
       summary: Create a DRAFT mission with its objectives
+      description: The author is always the caller (authorId or status in the body are ignored). Objectives may be added later; publishing needs one.
       x-owner: P1
       x-requirement: R02
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/MissionsCreateRequest' } } }
       responses:
-        '201': { description: DRAFT created }
+        '201': { description: DRAFT created, content: { application/json: { schema: { $ref: '#/components/schemas/MissionsMissionDetail' } } } }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
@@ -69,19 +75,24 @@ paths:
       summary: Mission detail; SECRET_TIMED gives the preview without objectives unless author, admin or engaged (A-07)
       x-owner: P1
       x-requirement: R03
-      x-status: planned
+      x-status: done
+      description: Guests allowed (optional token). DRAFT, ARCHIVED and RESTRICTED missions are 404 for whoever may not see them (A-16). Never answerHash.
       responses:
-        '200': { description: Mission detail or secret preview }
+        '200': { description: 'Mission detail, or the secret preview (preview: true, no description, no objectives, location rounded)', content: { application/json: { schema: { $ref: '#/components/schemas/MissionsMissionDetail' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
       tags: [Missions]
       summary: Edit a mission (author); objectives replaced as a whole while editable (A-06)
+      description: Only the fields sent change; null removes a clearable field. After the first acceptance only title, teaser, description and conditions change, capacity only goes up and visibility only widens.
       x-owner: P1
       x-requirement: R02
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/MissionsUpdateRequest' } } }
       responses:
-        '200': { description: Mission updated }
+        '200': { description: Mission updated, content: { application/json: { schema: { $ref: '#/components/schemas/MissionsMissionDetail' } } } }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author, content: *error }
@@ -92,7 +103,7 @@ paths:
       summary: Delete a DRAFT mission (author)
       x-owner: P1
       x-requirement: R02
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
         '204': { description: Deleted }
@@ -108,11 +119,11 @@ paths:
       summary: Publish a DRAFT (author); at least one objective (A-05)
       x-owner: P1
       x-requirement: R02
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: Mission PUBLISHED }
-        '400': { description: The mission has no objectives, content: *error }
+        '200': { description: Mission PUBLISHED, content: { application/json: { schema: { $ref: '#/components/schemas/MissionsMissionDetail' } } } }
+        '400': { description: NO_OBJECTIVES, content: *error }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -125,10 +136,10 @@ paths:
       summary: Close a PUBLISHED mission (author or admin); running participations continue (A-05)
       x-owner: P1
       x-requirement: R02
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: Mission CLOSED }
+        '200': { description: Mission CLOSED, content: { application/json: { schema: { $ref: '#/components/schemas/MissionsMissionDetail' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author nor an admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -141,10 +152,10 @@ paths:
       summary: Archive a mission (author or admin); no ACTIVE or SUBMITTED participation (A-05)
       x-owner: P1
       x-requirement: R02
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: Mission ARCHIVED }
+        '200': { description: Mission ARCHIVED, content: { application/json: { schema: { $ref: '#/components/schemas/MissionsMissionDetail' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author nor an admin, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -157,10 +168,10 @@ paths:
       summary: Duplicate a mission as a new DRAFT (author, A-13)
       x-owner: P1
       x-requirement: R02
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '201': { description: New DRAFT created }
+        '201': { description: New DRAFT created, content: { application/json: { schema: { $ref: '#/components/schemas/MissionsMissionDetail' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -210,3 +221,101 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  schemas:
+    MissionsCategory:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+    MissionsObjectiveInput:
+      type: object
+      required: [title, description, verificationType]
+      properties:
+        id: { type: string, format: uuid, description: 'PATCH only: an existing ANSWER objective sent without answer keeps its answer' }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, minLength: 1, maxLength: 2000 }
+        verificationType: { type: string, enum: [SELF, ANSWER, TEXT_PROOF, IMAGE_PROOF] }
+        answer: { type: string, maxLength: 200, description: 'ANSWER only; stored as a bcrypt hash of the normalized text, never returned' }
+        points: { type: integer, minimum: 0, maximum: 100, default: 10 }
+    MissionsLocationInput:
+      type: object
+      required: [lat, lng]
+      properties:
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        placeName: { type: string, maxLength: 120 }
+    MissionsCreateRequest:
+      type: object
+      required: [title, teaser, description, categoryId, mode]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 100 }
+        teaser: { type: string, minLength: 1, maxLength: 280 }
+        description: { type: string, minLength: 1, maxLength: 5000 }
+        categoryId: { type: string, format: uuid }
+        mode: { type: string, enum: [ORDINARY, SECRET_TIMED] }
+        timeLimitSec: { type: integer, minimum: 60, maximum: 604800, description: Required for SECRET_TIMED }
+        location: { $ref: '#/components/schemas/MissionsLocationInput' }
+        conditions: { type: string, maxLength: 1000 }
+        visibility: { type: string, enum: [PUBLIC, RESTRICTED], default: PUBLIC }
+        participationType: { type: string, enum: [INDIVIDUAL, TEAM], default: INDIVIDUAL }
+        minTeamSize: { type: integer, minimum: 1, maximum: 6, description: TEAM only }
+        maxTeamSize: { type: integer, minimum: 1, maximum: 6, description: TEAM only }
+        minContributors: { type: integer, minimum: 1, maximum: 6, description: TEAM only }
+        maxParticipants: { type: integer, minimum: 1, description: Omitted means unlimited }
+        maxAttempts: { type: integer, minimum: 1, maximum: 3, default: 1 }
+        objectives: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/MissionsObjectiveInput' } }
+    MissionsUpdateRequest:
+      allOf:
+        - { $ref: '#/components/schemas/MissionsCreateRequest' }
+        - type: object
+          required: [version]
+          properties:
+            version: { type: integer, description: 'The version read (optimistic lock, A-06): 409 VERSION_CONFLICT if stale' }
+      description: 'Every field of MissionsCreateRequest is optional here; null clears timeLimitSec, location, conditions, team sizes and maxParticipants.'
+    MissionsObjective:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        position: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        verificationType: { type: string, enum: [SELF, ANSWER, TEXT_PROOF, IMAGE_PROOF] }
+        points: { type: integer }
+    MissionsMissionDetail:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        teaser: { type: string }
+        category: { $ref: '#/components/schemas/MissionsCategory' }
+        mode: { type: string, enum: [ORDINARY, SECRET_TIMED] }
+        status: { type: string, enum: [DRAFT, PUBLISHED, CLOSED, ARCHIVED] }
+        visibility: { type: string, enum: [PUBLIC, RESTRICTED] }
+        participationType: { type: string, enum: [INDIVIDUAL, TEAM] }
+        timeLimitSec: { type: integer, nullable: true }
+        objectiveCount: { type: integer }
+        totalPoints: { type: integer }
+        location:
+          type: object
+          nullable: true
+          properties:
+            lat: { type: number }
+            lng: { type: number }
+            placeName: { type: string, nullable: true }
+            approximate: { type: boolean, description: 'true: rounded to 2 decimals (secret preview, A-07)' }
+        author: { $ref: '#/components/schemas/UsersSummary' }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        preview: { type: boolean, description: 'true: SECRET_TIMED before acceptance, no description and no objectives (A-07)' }
+        conditions: { type: string, nullable: true }
+        minTeamSize: { type: integer, nullable: true }
+        maxTeamSize: { type: integer, nullable: true }
+        minContributors: { type: integer, nullable: true }
+        maxParticipants: { type: integer, nullable: true }
+        maxAttempts: { type: integer }
+        description: { type: string, description: Absent in the preview }
+        objectives: { type: array, items: { $ref: '#/components/schemas/MissionsObjective' }, description: Absent in the preview }
+        version: { type: integer, description: Only for the author and admins }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }

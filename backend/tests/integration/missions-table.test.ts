@@ -94,7 +94,7 @@ describe('Missions table', () => {
       minContributors: 2,
     });
     await Mission.create({ ...base, mode: 'SECRET_TIMED', timeLimitSec: 3600, lat: 40.85, lng: 14.27 });
-    expect(await Mission.count()).toBe(2);
+    expect(await Mission.count({ where: { title: base.title } })).toBe(2);
   });
 
   test('refuses an unknown author or category (foreign keys)', async () => {
@@ -134,7 +134,7 @@ describe('Objectives table', () => {
     const m = await Mission.create(base);
     await Objective.create(objective(m.id));
     await m.destroy();
-    expect(await Objective.count()).toBe(0);
+    expect(await Objective.count({ where: { missionId: m.id } })).toBe(0);
   });
 });
 
