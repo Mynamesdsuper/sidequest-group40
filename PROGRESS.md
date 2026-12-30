@@ -112,13 +112,31 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-30 12:50 · R02-BE · feat(missions): dominio, API REST, API pubblica e missioni demo
+- **Cosa:** il backend delle missioni è completo.
+  - Quattro classi di dominio pure: `MissionLifecycle` (A-05), `MissionRules` (M1–M3, O2), `EditPolicy` (A-06) e `VisibilityPolicy` (A-07, A-16).
+  - `MissionRepository` e `MissionService`.
+  - Nove endpoint: categorie, creazione, dettaglio, modifica, cancellazione, pubblicazione, chiusura, archiviazione e duplicazione.
+  - L'API pubblica per gli altri moduli: `getMissionForParticipation`, `canView`, `listByAuthor` e `normalizeAnswer`.
+  - Il seed `03-missions`: sei missioni demo di ogni tipo; quella di Alice ha l'ID già usato da `07-notifications`.
+- **Perché:**
+  - **Permessi:** sono controllati nel service, sempre nell'ordine "la vedi?" (se no 404, A-16) e poi "puoi farlo?" (se no 403).
+  - **Segreti (A-07, O2):** nessun DTO copia `answerHash`. L'anteprima di una missione SECRET_TIMED non ha descrizione né obiettivi, e la posizione è arrotondata a circa 1 km.
+  - **Modifiche (A-06):** il PATCH richiede la `version` letta, e la riga viene bloccata (FOR UPDATE) così un'accettazione non si infila tra il controllo e la scrittura.
+  - **Sospensione (A-04):** il modulo ascolta `user.sessions.revoked` e, con `SUSPENDED`, chiude le missioni pubblicate dell'autore.
+  - **Archiviazione:** il controllo "nessuno sta ancora giocando" non ha ancora un metodo nella porta di Matteo. C'è una strategia sostituibile (default "nessuno") e serve una contract-change con R04.
+- **File:** `backend/src/modules/missions/` (domain, dto, services, controller, routes, index, OpenAPI, README), `backend/src/db/seeds/03-missions.ts`, `backend/tests/unit/missions-domain.test.ts`, `backend/tests/integration/missions.test.ts`.
+- **Come verificare:** `cd backend && npm test`: 308 verdi (33 unit e 28 di integrazione nuovi, più i 24 delle tabelle), tre esecuzioni di fila; `/api/docs` mostra i percorsi di R02 come `done`.
+- **Prossimi passi:** togliere la bozza dalla #113 per la review di Matteo; contract-change per il controllo dell'archiviazione e per la lista "Le mie missioni"; poi il frontend di R02 e l'E2E-02.
+- **Commit/PR:** d21b7e4 · b54c263 · #113
+
 ### 2026-12-30 12:22 · R02-BE · feat(missions): migration, modelli e seed delle categorie
 - **Cosa:** la migration `202612301230-missions-create-missions` crea le quattro tabelle del modulo come nel data model congelato: `Categories`, `Missions`, `Objectives` e `MissionAccesses`, con tutti i CHECK (M1–M5, O2, A-13), le chiavi esterne (RESTRICT, CASCADE solo Objective → Mission) e gli indici. Ci sono anche i modelli Sequelize: `Mission` ha `version: true`, cioè il blocco ottimistico di A-06. Il seed `02-categories` inserisce le sei categorie di A-23 con ID fissi.
 - **Perché:** è la parte che serve a Matteo per iniziare R04 (direttiva #105: PR in bozza entro il 30/12). Creo subito anche `MissionAccesses` (A-16), anche se gli endpoint della lista sono di R07: così il controllo di visibilità delle missioni RESTRICTED funziona già da R02, e `invitations` (R08) trova la tabella pronta.
 - **File:** `backend/src/db/migrations/202612301230-missions-create-missions.ts`, `backend/src/modules/missions/models/`, `backend/src/db/seeds/02-categories.ts`, `backend/tests/integration/missions-table.test.ts`.
 - **Come verificare:** `cd backend && npm test`: 247 verdi, di cui 24 nuovi. Verificano che il database rifiuti ogni combinazione vietata, anche se un service dimenticasse un controllo.
 - **Prossimi passi:** classi di dominio (ciclo di vita, regole di modifica), service, API REST e DTO, seed delle missioni demo.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** a738901 · #113
 
 ### 2026-12-23 09:36 · R02-BE · chore: conflitti risolti e risposte a #102, #104, #105
 - **Cosa:** risolti i conflitti in `PROGRESS.md` della #102 e di questo branch, nati dopo il merge della #101: ho tenuto tutte le voci, in ordine di ora. Applicata sulla #102 la nota di Domenico (i commenti delle due funzioni account dicono che pubblicano l'evento) e chiesto di riapprovarla. Risposto alla direttiva #105 (confermato il 28/12 per R02-BE, la #103 va bene) e alla contract-change #104 (d'accordo).
