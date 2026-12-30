@@ -131,7 +131,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
   - frontend `npm run lint`, `npm test` (63 verdi) e `npm run build`;
   - e2e `npx playwright test`: 14 verdi, l'E2E-02 su desktop e su mobile.
 - **Prossimi passi:** accordo sulle #114 e #115; review della #113 e di questa PR; poi R07.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** 862cd53 · #116
 
 ### 2026-12-30 12:50 · R02-BE · feat(missions): dominio, API REST, API pubblica e missioni demo
 - **Cosa:** il backend delle missioni è completo.
