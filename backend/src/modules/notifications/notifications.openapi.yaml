@@ -1,8 +1,97 @@
 # OpenAPI fragment of the `notifications` module, merged at boot into /api/docs (shared/openapi/merge.ts).
-# Every path: x-owner, x-requirement, x-status (planned -> done). Paths are filled in S0-API.
+# Every path: x-owner, x-requirement, x-status (planned -> done). Surface frozen by S0-API
+# (docs/design/module-contracts.md, "notifications").
 x-module: notifications
 x-owner: P2
 tags:
   - name: Notifications
-    description: Notification persistence and REST, the Socket.IO gateway with the JWT handshake; binds the real NotifierPort and RealtimePort.
-paths: {}
+    description: >-
+      The caller's own notifications (A-15): list, mark one or all as read. Every route works only on the caller's
+      notifications; another user's notification answers 404 (A-16). New ones are pushed live as
+      `notification:new` (docs/api/realtime-events.md).
+
+x-templates:
+  auth: &auth [{ bearerAuth: [] }]
+
+paths:
+  /me/notifications:
+    get:
+      tags: [Notifications]
+      summary: Own notifications, newest first, with the number of unread ones
+      x-owner: P2
+      x-requirement: R06
+      x-status: done
+      security: *auth
+      parameters:
+        - { name: unread, in: query, schema: { type: boolean }, description: 'true = only the unread ones' }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Page of notifications; unreadCount counts all the unread ones, not only this page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, pageSize, total, unreadCount]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/NotificationsNotification' } }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+                  total: { type: integer }
+                  unreadCount: { type: integer }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      summary: Mark one own notification as read
+      x-owner: P2
+      x-requirement: R06
+      x-status: done
+      security: *auth
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Marked as read }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Mark every own unread notification as read
+      x-owner: P2
+      x-requirement: R06
+      x-status: done
+      security: *auth
+      responses:
+        '204': { description: All marked as read }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  schemas:
+    NotificationsNotification:
+      type: object
+      required: [id, type, payload, readAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        type:
+          type: string
+          enum:
+            - mission.accepted
+            - participation.status.changed
+            - proof.reviewed
+            - invitation.received
+            - invitation.responded
+            - invitation.revoked
+            - waitlist.offered
+            - waitlist.offer.expired
+            - team.invitation.received
+            - team.member.joined
+            - team.member.left
+        payload: { type: object, description: 'Depends on type: docs/api/realtime-events.md §4' }
+        readAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }

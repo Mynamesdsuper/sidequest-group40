@@ -13,6 +13,7 @@ Rules:
 | Event | Payload | Producer | Main subscribers |
 |---|---|---|---|
 | `user.registered` | `{ userId }` | auth (P1) | none yet |
+| `user.sessions.revoked` | `{ userId, reason: LOGOUT \| PASSWORD_CHANGED \| SUSPENDED }` | users (P1), after each `tokenVersion` increment (contract-change #98) | notifications: disconnect the user's sockets (R06A); missions: on `SUSPENDED`, close the user's PUBLISHED missions with `mission.closed` `by: SUSPENSION` (A-04, R02) |
 | `mission.published` | `{ missionId, authorId }` | missions (P1) | none yet |
 | `mission.updated` | `{ missionId, authorId }` | missions (P1) | none yet |
 | `mission.closed` | `{ missionId, authorId, by: AUTHOR \| ADMIN \| SUSPENSION }` | missions (P1) | participations: cancel WAITING/OFFERED waitlist entries (R09) |
@@ -37,7 +38,7 @@ Rules:
 
 Transport: Socket.IO 4 on the same HTTP server as the REST API (ADR 0004).
 
-**Handshake.** The client sends the JWT in `auth.token`. The server checks it like `requireAuth` (signature, expiry, `tokenVersion`, not suspended); on failure the connection is refused with `connect_error` message `UNAUTHORIZED`. Logout (A-02) disconnects the user's sockets. The `notifications` module owns the gateway (R06A) and binds `RealtimePort`.
+**Handshake.** The client sends the JWT in `auth.token`. The server checks it with `auth.authenticateToken(token)`, the same rule as `requireAuth` (signature, expiry, `tokenVersion`, not suspended); on failure the connection is refused with `connect_error` message `UNAUTHORIZED`. Logout, password change and suspension (A-02, A-04) disconnect the user's sockets: `notifications` subscribes to `user.sessions.revoked` (contract-change #98). The `notifications` module owns the gateway (R06A) and binds `RealtimePort`.
 
 **Rooms.**
 | Room | Joined | Used for |

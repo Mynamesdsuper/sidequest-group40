@@ -1,0 +1,374 @@
+' Class diagrams of SideQuest (DOC-DESIGN-DRAFT, owner P3).
+' Draft in PlantUML, to be redrawn in Visual Paradigm for the INGSW PDF (DOC-ARCH).
+' Two diagrams: (1) the domain model, from docs/design/data-model.md (FROZEN by S0-DATAMODEL);
+' (2) the design classes, from the code on develop and in PR #88 (R10). Classes marked <<planned>> are
+' specified in docs/tecweb/e2e-catalogue.md (UT-1, UT-2) and not built yet: DOC-ARCH checks them against the code.
+
+@startuml domain-model
+' (1) Domain model: entities, main attributes, associations with multiplicities.
+' Identifiers, createdAt/updatedAt and version columns are left out; foreign keys are shown as associations.
+
+hide circle
+hide empty methods
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "users / missions (P1)" {
+  class User {
+    email
+    nickname
+    fullName [0..1]
+    role : UserRole
+    status : UserStatus
+    tokenVersion : int
+  }
+  class Category {
+    name
+  }
+  class Mission {
+    title
+    teaser
+    description
+    mode : MissionMode
+    timeLimitSec [0..1]
+    lat, lng [0..1]
+    status : MissionStatus
+    visibility : Visibility
+    participationType : ParticipationType
+    minTeamSize, maxTeamSize, minContributors [0..1]
+    maxParticipants [0..1]
+    maxAttempts : int
+    publishedAt [0..1]
+  }
+  class Objective {
+    position : int
+    title
+    description
+    verificationType : VerificationType
+    answerHash [0..1]
+    points : int
+  }
+  class MissionAccess {
+    source : AccessSource
+    grantedAt
+  }
+}
+
+package "participations / notifications (P2)" {
+  class Participation {
+    participantType : ParticipantType
+    status : ParticipationStatus
+    acceptedAt
+    deadlineAt [0..1]
+    endedAt [0..1]
+    attemptNo : int
+  }
+  class ObjectiveProgress {
+    status : ProgressStatus
+    wrongAnswers : int
+    submittedAt [0..1]
+    reviewedAt [0..1]
+    rejectionReason [0..1]
+  }
+  class Proof <<append-only>> {
+    type : TEXT | IMAGE
+    text [0..1]
+    filePath [0..1]
+    mimeType [0..1]
+    sizeBytes [0..1]
+    receivedAt
+  }
+  class PointsLedger <<append-only>> {
+    points : int
+    reason
+  }
+  class WaitlistEntry {
+    participantType : ParticipantType
+    status : WaitlistStatus
+    offerExpiresAt [0..1]
+  }
+  class Notification {
+    type
+    payload : json
+    readAt [0..1]
+  }
+}
+
+package "invitations / teams (P3)" {
+  class MissionInvitation {
+    status : InvitationStatus
+    respondedAt [0..1]
+  }
+  class Team {
+    name
+    disbandedAt [0..1]
+  }
+  class TeamMembership {
+    role : TeamRole
+    joinedAt
+    leftAt [0..1]
+  }
+  class TeamInvitation {
+    status : InvitationStatus
+    respondedAt [0..1]
+  }
+  class TeamProgressEvent <<append-only>> {
+    seq : int
+    type
+    payload : json
+  }
+}
+
+User "1" -- "0..*" Mission : authors >
+Category "1" -- "0..*" Mission : classifies >
+Mission "1" *-- "0..*" Objective : has >
+Mission "1" -- "0..*" MissionAccess
+User "1" -- "0..*" MissionAccess : allowed in >
+
+Mission "1" -- "0..*" Participation : taken in >
+User "0..1" -- "0..*" Participation : takes (USER) >
+Team "0..1" -- "0..*" Participation : takes (TEAM) >
+User "1" -- "0..*" Participation : accepted by <
+Participation "1" *-- "1..*" ObjectiveProgress : tracks >
+Objective "1" -- "0..*" ObjectiveProgress : progress of <
+User "0..1" -- "0..*" ObjectiveProgress : contributor <
+ObjectiveProgress "1" -- "0..*" Proof : supported by >
+Participation "1" -- "0..*" PointsLedger : awards >
+User "1" -- "0..*" PointsLedger : earns >
+Mission "1" -- "0..*" WaitlistEntry : queues >
+User "0..1" -- "0..*" WaitlistEntry : waits (USER) >
+Team "0..1" -- "0..*" WaitlistEntry : waits (TEAM) >
+User "1" -- "0..*" Notification : receives >
+
+Mission "1" -- "0..*" MissionInvitation : invites to <
+User "1" -- "0..*" MissionInvitation : invitee <
+Team "1" -- "1..*" TeamMembership : has >
+User "1" -- "0..*" TeamMembership : joins >
+Team "1" -- "0..*" TeamInvitation : invites to <
+User "1" -- "0..*" TeamInvitation : invitee <
+Participation "1" -- "0..*" TeamProgressEvent : logs >
+
+note bottom of Participation
+  USER xor TEAM: exactly one of user and team (CHECK).
+  A-20: not individually and through a team, nor through two teams
+  (checked in the service under the mission lock).
+end note
+note bottom of TeamMembership
+  At most 6 active members (A-19), one active TEAM_ADMIN.
+  Leaving sets leftAt; rejoining adds a new row (TM1).
+end note
+
+enum MissionStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+enum ParticipationStatus {
+  ACTIVE
+  SUBMITTED
+  COMPLETED
+  FAILED
+  ABANDONED
+  EXPIRED
+}
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REVOKED
+}
+enum TeamRole {
+  TEAM_ADMIN
+  MEMBER
+}
+@enduml
+
+@startuml design-classes
+' (2) Design classes: the layers of a module (service -> domain, service -> Repository) and the ports.
+' Shown for the modules built so far (auth, users: R01; teams: R10, PR #88) and the two planned domain
+' classes documented with unit tests in the INGSW document.
+
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "shared" {
+  interface Clock {
+    + now() : Date
+  }
+  class SystemClock
+  class OffsetClock
+  Clock <|.. SystemClock
+  Clock <|.. OffsetClock
+
+  class EventBus <<Observer>> {
+    + publish(event, payload) : Promise<void>
+    + subscribe(event, handler) : unsubscribe
+  }
+  class "ports/registry" as PortRegistry <<utility>> {
+    + bindPort(name, implementation) : void
+    + getPort(name) : Port
+  }
+  note bottom of PortRegistry : Dependency Injection: the owner binds\nthe real Strategy, the others call getPort.
+  interface TeamMembershipPort <<Strategy>> {
+    + isMember(teamId, userId) : Promise<boolean>
+    + isAdmin(teamId, userId) : Promise<boolean>
+    + membersOf(teamId) : Promise<string[]>
+    + teamsOf(userId) : Promise<string[]>
+  }
+  abstract class AppError {
+    + status : int
+    + code : string
+    + details
+  }
+  AppError <|-- ValidationError
+  AppError <|-- NotFoundError
+  AppError <|-- ForbiddenError
+  AppError <|-- ConflictError
+}
+
+package "auth (P1)" {
+  class AuthService {
+    + register(input) : SessionDto
+    + login(input) : SessionDto
+    + logout(viewer) : void
+    + changePassword(viewer, input) : void
+  }
+  class Authenticator {
+    + requireAuth : RequestHandler
+    + optionalAuth : RequestHandler
+    + requireRole(role) : RequestHandler
+  }
+  class TokenService {
+    + issue(subject) : string
+    + verify(token) : TokenClaims
+  }
+  interface PasswordHasher <<Strategy>> {
+    + hash(plain) : Promise<string>
+    + verify(plain, hash) : Promise<boolean>
+  }
+  class BcryptPasswordHasher
+  class PasswordPolicy {
+    + check(password) : string[]
+    + isValid(password) : boolean
+  }
+  interface AccountStore
+  interface AuthStateReader
+  PasswordHasher <|.. BcryptPasswordHasher
+  AuthService --> TokenService
+  AuthService --> PasswordHasher
+  AuthService --> PasswordPolicy
+  AuthService --> AccountStore
+  Authenticator --> TokenService
+  Authenticator --> AuthStateReader
+  TokenService --> Clock
+}
+
+package "users (P1)" {
+  class UserService {
+    + getMe(viewer) : PrivateProfileDto
+    + updateMe(viewer, input) : PrivateProfileDto
+    + getProfile(id, viewer) : PublicProfileDto
+    + findByNickname(nickname) : UserSummary
+    + getSummaries(ids) : Map<string, UserSummary>
+    + setStatus(viewer, id, status) : AdminUserDto
+    + setRole(viewer, id, role) : AdminUserDto
+  }
+  class UserRepository <<Repository>> {
+    + createAccount(input) : AuthUser
+    + findAuthByEmail(email) : AuthCredentials
+    + getAuthState(id) : AuthState
+    + incrementTokenVersion(id) : void
+    + updateProfile(id, changes) : User
+  }
+  class ProfilePolicy {
+    + check(input) : ProfileCheck
+  }
+  UserService --> UserRepository
+  UserService --> ProfilePolicy
+}
+class "users/index.ts" as UsersApi <<public API>>
+AccountStore <|.. UsersApi
+AuthStateReader <|.. UsersApi
+UsersApi --> UserService
+UsersApi --> UserRepository
+
+package "teams (P3)" {
+  class TeamService {
+    + create(viewer, name) : TeamDto
+    + listMine(viewer) : MyTeamDto[]
+    + get(viewer, teamId) : TeamDto
+    + rename(viewer, teamId, name) : TeamDto
+    + leave(viewer, teamId) : void
+    + removeMember(viewer, teamId, userId) : void
+    + transferAdmin(viewer, teamId, userId) : TransferResult
+  }
+  class TeamInvitationService {
+    + invite(viewer, teamId, nickname) : TeamInvitationDto
+    + accept(viewer, invitationId) : TeamInvitationDto
+    + decline(viewer, invitationId) : TeamInvitationDto
+    + revoke(viewer, invitationId) : TeamInvitationDto
+  }
+  class TeamRepository <<Repository>> {
+    + transaction(work) : T
+    + findActiveTeam(id, t?) : Team
+    + activeMembers(teamId, t?) : RosterMember[]
+    + isActiveMember(teamId, userId, role?) : boolean
+    + activeTeamIdsOf(userId) : string[]
+    + moveFromPending(id, to, respondedAt, t?) : boolean
+  }
+  class "membership (teams/index.ts)" as Membership <<adapter>>
+  interface UserDirectory {
+    + findByNickname(nickname) : UserSummary
+    + getSummaries(ids) : Map<string, UserSummary>
+  }
+  class TeamRoster {
+    - members : RosterMember[]
+    + size : int
+    + has(userId) : boolean
+    + isAdmin(userId) : boolean
+    + assertCanJoin(userId) : void
+    + leave(userId) : LEFT | DISBANDED
+    + assertCanRemove(adminId, userId) : void
+    + assertCanTransferTo(userId) : void
+  }
+  class TeamName {
+    + {static} MIN = 3
+    + {static} MAX = 30
+    + {static} parse(raw) : TeamNameResult
+  }
+  class TeamInvitationState {
+    + {static} canMove(from, to) : boolean
+    + {static} onInvite(existing) : CREATE | REOPEN
+  }
+  class TeamProgressReducer <<planned R11>> {
+    + apply(state : TeamProgressState, update : ProgressUpdate) : ApplyResult
+  }
+  TeamService --> TeamRepository
+  TeamService ..> TeamRoster : creates
+  TeamService ..> TeamName
+  TeamInvitationService --> TeamRepository
+  TeamInvitationService ..> TeamRoster : creates
+  TeamInvitationService ..> TeamInvitationState
+}
+TeamService --> Clock
+TeamInvitationService --> Clock
+TeamService ..> EventBus : publish after commit
+TeamInvitationService ..> EventBus : publish after commit
+TeamService --> UserDirectory
+TeamInvitationService --> UserDirectory
+UserDirectory <|.. UsersApi
+TeamMembershipPort <|.. Membership
+Membership --> TeamRepository
+PortRegistry ..> Membership : bindPort('teamMembership')
+TeamRoster ..> ConflictError : throws
+TeamRoster ..> NotFoundError : throws
+
+package "participations (P2)" {
+  class TimerPolicy <<planned R04>> {
+    + evaluate(participation, now : Date) : TimerState
+  }
+}
+@enduml

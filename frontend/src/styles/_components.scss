@@ -1,4 +1,4 @@
-// Shared button and card classes (used with plain <button>/<a> and <article> elements).
+// Shared button, badge and card classes (used with plain <button>/<a>, <span> and <article> elements).
 .btn {
   display: inline-flex;
   align-items: center;
@@ -6,19 +6,32 @@
   gap: var(--space-2);
   min-height: 2.75rem; // touch target
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--color-surface-2);
+    color: var(--color-text);
+    text-decoration: none;
   }
 
-  &:disabled {
-    opacity: 0.6;
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled,
+  &[aria-busy='true'] {
+    opacity: 0.55;
     cursor: not-allowed;
   }
 }
@@ -28,16 +41,59 @@
   background: var(--color-primary);
   color: var(--color-primary-contrast);
 
-  &:hover {
-    background: var(--color-primary);
-    filter: brightness(1.1);
+  &:hover:not(:disabled) {
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-hover);
+    color: var(--color-primary-contrast);
   }
 }
 
 .btn-danger {
   border-color: var(--color-danger);
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-danger-contrast);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-danger-contrast);
+    filter: brightness(0.92);
+  }
+}
+
+// Small status label: neutral by default; the accent (vermilion) is kept for secret missions and timers.
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge-primary {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.badge-accent {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.badge-success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.badge-danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 // Cards adapt to the width of their container (container queries), not of the viewport.
@@ -48,7 +104,7 @@
 .card {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4);
+  padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);

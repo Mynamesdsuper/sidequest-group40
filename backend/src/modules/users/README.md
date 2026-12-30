@@ -21,7 +21,7 @@ Own profile, public profile (A-03) and admin user management (A-04).
 ## Public API (`index.ts`)
 `getPublicProfile(id)` (404 if unknown, never email or full name), `findByNickname(nickname)` (case-insensitive, `UserSummary | null`), `getSummaries(ids)` (`Map<id, UserSummary>`, unknown ids left out). `UserSummary = { id, nickname, avatarUrl }`. Contract: `docs/design/module-contracts.md`.
 
-Used only by `auth` (contract-change #83): `createAccount`, `findAuthByEmail`, `getAuthState`, `incrementTokenVersion`, `getPasswordHash`, `updatePasswordHash`. They return plain objects, never the Sequelize model, so the password hash cannot leak into a response.
+Used only by `auth` (contract-change #83): `createAccount`, `findAuthByEmail`, `getAuthState`, `incrementTokenVersion`, `getPasswordHash`, `updatePasswordHash`. They return plain objects, never the Sequelize model, so the password hash cannot leak into a response. **Warning:** `findAuthByEmail` and `getPasswordHash` return password hashes, so only `auth` may import them (module-contracts.md, `users`).
 
 ## Design
 - `domain/ProfilePolicy`: the profile editing rules (nickname format, http(s) avatar, `""` → null). Pure, unit-tested.

@@ -1,7 +1,8 @@
 import type { Sequelize } from 'sequelize';
+import { Notification } from './notification.model';
+export { Notification } from './notification.model';
 
-// Sequelize models of the `notifications` module, registered by shared/db/models.ts.
-// TODO(R06A, P2): Model.init(...) here, then the associations in associate().
-export function initModels(_sequelize: Sequelize): void {}
-
+export function initModels(sequelize: Sequelize): void {
+  Notification.initModel(sequelize);
+}
 export function associate(): void {}
