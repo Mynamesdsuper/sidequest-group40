@@ -131,7 +131,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
   - **Dopo il FREEZE (4/2):** confrontare stati, casi d'uso e colonna "Verified by" con il codice consegnato.
   - **Visual Paradigm:** ridisegnare le viste ed esportarle.
   - **Fine:** chiudere la #31.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** 437400d · #119
 
 ### 2026-12-30 12:50 · R02-BE · feat(missions): dominio, API REST, API pubblica e missioni demo
 - **Cosa:** il backend delle missioni è completo.
