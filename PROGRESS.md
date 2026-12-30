@@ -112,6 +112,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-30 13:28 · R01 · fix(users): sospensione con un solo UPDATE, evento pubblicato una volta
+- **Cosa:** `UserRepository.setStatus` sospende con un solo `UPDATE … SET status = 'SUSPENDED', tokenVersion = tokenVersion + 1 WHERE id = ? AND status <> 'SUSPENDED'`. Solo la richiesta che cambia davvero la riga pubblica `user.sessions.revoked`.
+- **Perché:** l'aveva segnalato Domenico nella review della #101, e l'avevo promesso nella #105. Il codice di prima leggeva lo stato, controllava e poi scriveva: con due sospensioni nello stesso istante entrambe leggevano ACTIVE, quindi `tokenVersion` saliva di 2 e l'evento partiva due volte. Ora decide il database, perché l'`UPDATE` condizionato cambia la riga una volta sola.
+- **File:** `backend/src/modules/users/services/user.repository.ts`, `backend/tests/integration/session-revocation.test.ts`.
+- **Come verificare:** `npm test`: 309 verdi. Il test nuovo lancia 5 sospensioni in parallelo e si aspetta 1 evento e `tokenVersion + 1`. Con il codice vecchio fallisce 3 volte su 3.
+- **Prossimi passi:** nessuno.
+- **Commit/PR:** da aggiungere
+
 ### 2026-12-30 12:50 · R02-BE · feat(missions): dominio, API REST, API pubblica e missioni demo
 - **Cosa:** il backend delle missioni è completo.
   - Quattro classi di dominio pure: `MissionLifecycle` (A-05), `MissionRules` (M1–M3, O2), `EditPolicy` (A-06) e `VisibilityPolicy` (A-07, A-16).
