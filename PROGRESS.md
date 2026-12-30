@@ -511,6 +511,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P3 – Domenico Panaro
 
+### 2026-12-30 14:05 · COORD · R02-BE mergiata, review dopo il merge della #113, contract-change #110 chiusa, barra 19/52
+- **Cosa:** Vincenzo ha risposto il 30/12 al controllo sulla #105 e ha chiuso la direttiva: la PR #113 (R02-BE) è stata approvata e mergiata da Matteo alle 13:12 (`8f735e1`) e ha chiuso la #95; la parte 2 di R02 è in bozza nella #116. Ho fatto la review della #113 dopo il merge (commento `issuecomment-8220958246`). Chiusa la contract-change #110: sono d'accordo tutti e tre e la correzione è entrata con la #111 (`b1fa5d4`). Barra del README aggiornata con `npm run progress`: 19/52 task (37%), 4/15 requisiti.
+- **Perché:** la review controlla gli invarianti di sicurezza del modulo `missions`. Va bene: `answerHash` non è mai in un DTO, l'ora viene da `clock.now()`, l'autorizzazione è nel service (404 prima di 403), `authorId` viene sempre dal viewer, `EditPolicy` segue A-06. Problema trovato: nella preview di una missione SECRET_TIMED `toLocationDto` arrotonda lat/lng ma restituisce `placeName` esatto (per esempio "Piazza del Plebiscito"), quindi la posizione si capisce lo stesso, contro A-07; il test della preview non lo vede perché `toMatchObject` controlla solo lat, lng e `approximate`. Il codice è di Vincenzo: gli ho chiesto una PR `fix/R02-BE-preview-place-name` con `placeName: null` nella preview e il test. La review è arrivata dopo il merge perché la PR è stata approvata 5 minuti dopo essere passata a "ready": la regola CODEOWNERS (Matteo per `missions`) era rispettata, la mia review non era obbligatoria.
+- **File:** `README.md` (barra), `PROGRESS.md`; su GitHub #113 e #110.
+- **Come verificare:** `gh pr view 113 --comments`; `gh issue view 110`; `npm run deps -- R02-BE` (DONE); `npm run progress -- --print`.
+- **Prossimi passi:** controllare la PR di correzione di Vincenzo. R07 (Vincenzo) e R04 (Matteo) ora possono partire; il mio R08 aspetta R07.
+- **Commit/PR:** questo commit.
+
 ### 2026-12-29 20:42 · DOC-DESIGN-DRAFT · DONE: bozze di design mergiate (#90)
 - **Cosa:** la PR #90 è stata mergiata il 27/12 (approvata da Matteo e Vincenzo, `6c75c20`) e ha chiuso la #17. Nel repository ci sono il diagramma dei componenti (`docs/uml/components.puml`), il modello di dominio e le classi di design (`docs/uml/domain-class.puml`), i capitoli `class-diagram.md` e `persistence.md` e i PNG in `docs/ingsw/img/`. Barra del README aggiornata con `npm run progress` (17/52 task).
 - **Perché:** l'Appendice C chiede diagramma delle classi di design e modello di persistenza; averli in bozza adesso, mentre i moduli si scrivono, permette di confrontarli con il codice a ogni PR invece di ricostruirli alla fine. Il ridisegno in Visual Paradigm resta in DOC-ARCH (#39), come annotato nella #17.
