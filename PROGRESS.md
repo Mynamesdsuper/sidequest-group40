@@ -112,6 +112,31 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-30 13:24 · R07 · feat(missions): visibilità ristretta, lista di accesso ed E2E-04
+- **Cosa:**
+  - **Backend:** `MissionAccessService`, collegato come `MissionAccessPort` in `register()`, e i tre endpoint dell'autore: `GET`, `POST` e `DELETE /missions/{id}/access`. Codici `MISSION_NOT_RESTRICTED` e `ALREADY_GRANTED`; eventi `mission.access.granted` e `revoked`.
+  - **Frontend:**
+    - il pannello "Who can see it" nel dettaglio, solo per l'autore di una missione RESTRICTED;
+    - la pagina "Mission not found" per il 404;
+    - la correzione di un bug di R02: dopo "Duplicate" la pagina mostrava ancora la missione vecchia.
+  - **Test e documenti:** E2E-04 ed E2E-02b; la tracciabilità `docs/ingsw/05-traceability/P1.md` (R01, R02, R07); la tabella del README (R01, R02 e R07 "done").
+- **Perché:**
+  - **A-16:** chi non è nella lista riceve **404** da ogni endpoint, con lo stesso corpo di una missione che non esiste, così non capisce che esiste.
+  - **Il modello dei dati** vuole che le righe di accesso si scrivano solo con `grant` e `revoke` della porta. Per questo anche gli endpoint dell'autore passano da lì, e gli eventi partono da un solo punto, solo quando una riga cambia davvero.
+  - **MA1:** togliere l'accesso MANUAL lascia quello di un invito (INVITE).
+  - **La porta** serve a Domenico per R08 (`getPort('missionAccess')`).
+  - **Il bug di "Duplicate":** Angular riusa lo stesso componente quando cambia solo l'id, quindi `ngOnInit` non ripartiva. Ora il caricamento segue l'id con un `effect`.
+- **File:** `backend/src/modules/missions/` (`services/mission-access.service.ts`, repository, dto, controller, routes, `index.ts`, OpenAPI, README), `backend/tests/integration/mission-access.test.ts`, `frontend/src/app/features/missions/` (`mission-access-panel.ts`, dettaglio), `e2e/tests/p1-e2e-04-restricted-mission.spec.ts`, `docs/ingsw/05-traceability/P1.md`, `README.md`.
+- **Come verificare:**
+  - backend `npm test`: 327 verdi (17 nuovi);
+  - frontend `npm run lint`, `npm test` (65) e `npm run build`;
+  - e2e `npx playwright test`: 18 verdi.
+  - Il test di "Duplicate" fallisce senza la correzione e passa con la correzione.
+- **Prossimi passi:**
+  - **Ricerca e mappa (R03):** devono applicare la stessa regola. L'E2E-04 verrà esteso lì.
+  - **Merge:** dopo la #116.
+- **Commit/PR:** 5e838fc · #117
+
 ### 2026-12-30 13:09 · R02 · fix(missions): marker della mappa visibile, E2E-02 più severo, screenshot
 - **Cosa:** il marker di Leaflet era un'immagine rotta, si vedeva solo il testo "Marker". Ora `fixDefaultIcon` imposta `L.Icon.Default.imagePath` a `/assets/leaflet/`. L'E2E-02 controlla che l'immagine del marker sia caricata davvero (`naturalWidth > 0`). Aggiunti gli screenshot delle tre pagine a 1280 e 360 px in `docs/tecweb/img/`, per la PR.
 - **Perché:** quando `imagePath` non è impostato, Leaflet lo ricava dal suo CSS, che la build sposta: il percorso indovinato è sbagliato. Il test di prima contava solo l'elemento `<img>`, che esiste anche quando l'immagine è rotta, quindi non poteva accorgersene. L'errore si è visto negli screenshot. Prima della correzione l'E2E nuovo fallisce, dopo passa.

@@ -8,6 +8,7 @@ import {
   type NonAttribute,
   type Sequelize,
 } from 'sequelize';
+import type { AccessSource } from '../../../shared/ports';
 
 // Allowed values, shared by the models, the validation rules, the domain classes and the tests. The database
 // checks the same values with CHECK constraints (migration 202612301230-missions-create-missions).
@@ -26,7 +27,7 @@ export type ParticipationType = (typeof PARTICIPATION_TYPES)[number];
 export const VERIFICATION_TYPES = ['SELF', 'ANSWER', 'TEXT_PROOF', 'IMAGE_PROOF'] as const;
 export type VerificationType = (typeof VERIFICATION_TYPES)[number];
 
-export const ACCESS_SOURCES = ['MANUAL', 'INVITE'] as const;
+export const ACCESS_SOURCES = ['MANUAL', 'INVITE'] as const satisfies readonly AccessSource[];
 
 /** A fixed, seeded category (A-23). */
 export class Category extends Model<InferAttributes<Category>, InferCreationAttributes<Category>> {
@@ -157,7 +158,7 @@ export class MissionAccess extends Model<
 > {
   declare missionId: string;
   declare userId: string;
-  declare source: (typeof ACCESS_SOURCES)[number];
+  declare source: AccessSource;
   declare grantedAt: Date;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;

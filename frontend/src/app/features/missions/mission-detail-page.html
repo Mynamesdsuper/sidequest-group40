@@ -1,4 +1,12 @@
-@if (loadError()) {
+@if (notFound()) {
+  <app-empty-state
+    title="Mission not found"
+    message="This mission does not exist, or you are not allowed to see it."
+    data-testid="mission-not-found"
+  >
+    <a class="btn" routerLink="/missions">Back to my missions</a>
+  </app-empty-state>
+} @else if (loadError()) {
   <app-page-header title="Mission" />
   <app-error-banner [message]="loadError()!" [retryable]="true" (retry)="load()" />
   <p><a routerLink="/missions">Back to my missions</a></p>
@@ -98,6 +106,10 @@
         </ol>
       }
     </section>
+
+    @if (showsAccess()) {
+      <app-mission-access-panel [missionId]="m.id" />
+    }
 
     <p><a routerLink="/missions">Back to my missions</a></p>
   </div>

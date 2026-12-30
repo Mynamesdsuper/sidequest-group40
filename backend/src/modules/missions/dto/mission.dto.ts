@@ -1,5 +1,6 @@
 import { paginationQuery } from '../../../shared/http/pagination';
 import { Validator, v, type Infer } from '../../../shared/validation';
+import type { AccessSource } from '../../../shared/ports';
 import type { UserSummary } from '../../users';
 import {
   MISSION_MODES,
@@ -8,6 +9,7 @@ import {
   VERIFICATION_TYPES,
   type Category,
   type Mission,
+  type MissionAccess,
   type MissionMode,
   type MissionStatus,
   type MissionVisibility,
@@ -106,6 +108,25 @@ export type SearchMissionsQuery = Infer<typeof searchMissionsQuery>;
 
 export const missionIdParams = v.object({ id: v.uuid() });
 export type MissionIdParams = Infer<typeof missionIdParams>;
+
+// --- Allow-list (R07) ---------------------------------------------------------------------------------------
+
+export const accessUserParams = v.object({ id: v.uuid(), userId: v.uuid() });
+export type AccessUserParams = Infer<typeof accessUserParams>;
+
+export const grantAccessBody = v.object({ nickname: v.string({ min: 1, max: 30 }) });
+export type GrantAccessBody = Infer<typeof grantAccessBody>;
+
+/** One row of GET /missions/{id}/access: who, and why (MANUAL by the author, INVITE by an accepted invitation). */
+export interface AccessEntryDto {
+  user: UserSummary;
+  source: AccessSource;
+  grantedAt: string;
+}
+
+export function toAccessEntryDto(row: MissionAccess, user: UserSummary): AccessEntryDto {
+  return { user, source: row.source, grantedAt: row.grantedAt.toISOString() };
+}
 
 // --- Response DTOs ------------------------------------------------------------------------------------------
 // Each mapper copies only the allowed fields. `answerHash` is never copied by any of them (O2), and the

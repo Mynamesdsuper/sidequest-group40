@@ -90,3 +90,14 @@ test('E2E-02: create a secret timed mission, pick the place on the map, publish 
     await guest.dispose();
   });
 });
+
+// Regression (found in R07): after Duplicate the router reuses the detail page for the new id, and the page used
+// to keep showing the original mission.
+test('E2E-02b: Duplicate opens the new draft', async ({ page }) => {
+  await loginAs(page, users.alice);
+  await page.goto('/missions/00000000-0000-4000-8000-000000000201'); // seed: the fountain, PUBLISHED
+  await expect(page.getByTestId('mission-status')).toHaveText('Published');
+  await page.getByRole('button', { name: 'Duplicate' }).click();
+  await expect(page).not.toHaveURL(/000000000201$/);
+  await expect(page.getByTestId('mission-status')).toHaveText('Draft');
+});

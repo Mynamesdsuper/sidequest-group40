@@ -107,6 +107,11 @@ export class MissionService {
     return this.d.visibility.canSee(mission, viewer, await this.factsAbout(mission, viewer));
   }
 
+  /** For the allow-list (R07): 404 if the viewer cannot see the mission, 403 if not its author. */
+  requireAuthor(viewer: Viewer, missionId: string): Promise<Mission> {
+    return this.authorized(missionId, viewer, 'AUTHOR');
+  }
+
   /** Public API (decision 1): the caller's transaction and row lock, objectives with answerHash. Server only. */
   async getForParticipation(
     missionId: string,

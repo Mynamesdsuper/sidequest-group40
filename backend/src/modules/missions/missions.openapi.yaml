@@ -184,10 +184,14 @@ paths:
       summary: Allow-list of a RESTRICTED mission with the source of each grant (author, R07)
       x-owner: P1
       x-requirement: R07
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '200': { description: 'List of { user, source }' }
+        '200':
+          description: The allow-list, oldest grant first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MissionsAccessEntry' } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author, content: *error }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -196,11 +200,24 @@ paths:
       summary: Grant MANUAL access to a user by nickname (author, R07)
       x-owner: P1
       x-requirement: R07
-      x-status: planned
+      x-status: done
       security: *auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nickname]
+              properties:
+                nickname: { type: string, minLength: 1, maxLength: 30 }
       responses:
-        '201': { description: Access granted }
-        '400': { $ref: '#/components/responses/ValidationError' }
+        '201':
+          description: Access granted (publishes mission.access.granted)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MissionsAccessEntry' }
+        '400': { description: 'VALIDATION_ERROR (also when the nickname is the author)', content: *error }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author, content: *error }
         '404': { description: Mission or user not found, content: *error }
@@ -215,16 +232,22 @@ paths:
       summary: Remove the MANUAL grant of a user; an INVITE grant stays (author, R07, MA1)
       x-owner: P1
       x-requirement: R07
-      x-status: planned
+      x-status: done
       security: *auth
       responses:
-        '204': { description: Access removed }
+        '204': { description: Access removed (publishes mission.access.revoked) }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Not the author, content: *error }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '404': { description: 'Mission not visible, or no MANUAL grant for this user', content: *error }
 
 components:
   schemas:
+    MissionsAccessEntry:
+      type: object
+      properties:
+        user: { $ref: '#/components/schemas/UsersSummary' }
+        source: { type: string, enum: [MANUAL, INVITE], description: 'MANUAL by the author, INVITE by an accepted invitation (R08)' }
+        grantedAt: { type: string, format: date-time }
     MissionsCategory:
       type: object
       properties:

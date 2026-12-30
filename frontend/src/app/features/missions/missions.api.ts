@@ -97,6 +97,13 @@ export interface MissionInput {
   objectives: ObjectiveInput[];
 }
 
+/** One row of the allow-list of a RESTRICTED mission (R07). INVITE rows come from accepted invitations (R08). */
+export interface AccessEntry {
+  user: { id: string; nickname: string; avatarUrl: string | null };
+  source: 'MANUAL' | 'INVITE';
+  grantedAt: string;
+}
+
 /** REST calls of the mission pages (module `missions` of the backend, R02). */
 @Injectable({ providedIn: 'root' })
 export class MissionsApi {
@@ -138,6 +145,27 @@ export class MissionsApi {
   /** Lifecycle actions (A-05); duplicate answers with the new DRAFT. */
   act(id: string, action: 'publish' | 'close' | 'archive' | 'duplicate'): Observable<MissionDetail> {
     return this.http.post<MissionDetail>(apiUrl(`missions/${encodeURIComponent(id)}/${action}`), {});
+  }
+
+  // --- Allow-list (R07), author only ---------------------------------------------------------------------
+
+  access(id: string): Observable<AccessEntry[]> {
+    return this.http.get<AccessEntry[]>(apiUrl(`missions/${encodeURIComponent(id)}/access`));
+  }
+
+  /** The panel shows the error next to the nickname field, so no toast. */
+  grantAccess(id: string, nickname: string): Observable<AccessEntry> {
+    return this.http.post<AccessEntry>(
+      apiUrl(`missions/${encodeURIComponent(id)}/access`),
+      { nickname },
+      { context: quiet() },
+    );
+  }
+
+  revokeAccess(id: string, userId: string): Observable<void> {
+    return this.http.delete<void>(
+      apiUrl(`missions/${encodeURIComponent(id)}/access/${encodeURIComponent(userId)}`),
+    );
   }
 }
 
