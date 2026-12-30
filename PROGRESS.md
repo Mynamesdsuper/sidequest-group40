@@ -135,7 +135,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Prossimi passi:**
   - **Ricerca e mappa (R03):** devono applicare la stessa regola. L'E2E-04 verrà esteso lì.
   - **Merge:** dopo la #116.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** 5e838fc · #117
 
 ### 2026-12-30 13:09 · R02 · fix(missions): marker della mappa visibile, E2E-02 più severo, screenshot
 - **Cosa:** il marker di Leaflet era un'immagine rotta, si vedeva solo il testo "Marker". Ora `fixDefaultIcon` imposta `L.Icon.Default.imagePath` a `/assets/leaflet/`. L'E2E-02 controlla che l'immagine del marker sia caricata davvero (`naturalWidth > 0`). Aggiunti gli screenshot delle tre pagine a 1280 e 360 px in `docs/tecweb/img/`, per la PR.
