@@ -140,15 +140,24 @@ export class UserRepository {
   /**
    * Suspension also increments tokenVersion in the same UPDATE, so the user is logged out everywhere at
    * once (A-02, A-04). Reactivation does not: the user simply logs in again.
+   *
+   * The suspension is one conditional UPDATE (`… WHERE status <> 'SUSPENDED'`), not "read, check, write": if two
+   * admins suspend the same user at the same moment, the database lets only one of them change the row, so only
+   * that request reports `sessionsRevoked` and the event is published once.
    */
   async setStatus(id: string, status: UserStatus): Promise<{ user: User; sessionsRevoked: boolean } | null> {
+    let sessionsRevoked = false;
+    if (status === 'SUSPENDED') {
+      const [count] = await User.update(
+        { status, tokenVersion: plusOne() },
+        { where: { id, status: { [Op.ne]: 'SUSPENDED' } } },
+      );
+      sessionsRevoked = count > 0;
+    } else {
+      await User.update({ status }, { where: { id } });
+    }
     const user = await User.findByPk(id);
-    if (!user) return null;
-    const changes: Partial<Pick<User, 'status' | 'tokenVersion'>> = { status };
-    // Suspending an account that is already suspended changes nothing, so nothing is revoked twice.
-    const sessionsRevoked = status === 'SUSPENDED' && user.status !== 'SUSPENDED';
-    if (sessionsRevoked) changes.tokenVersion = user.tokenVersion + 1;
-    return { user: await user.update(changes), sessionsRevoked };
+    return user ? { user, sessionsRevoked } : null;
   }
 
   async setRole(id: string, role: UserRole): Promise<User | null> {
