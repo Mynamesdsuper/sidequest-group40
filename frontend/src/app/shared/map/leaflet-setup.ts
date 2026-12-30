@@ -11,16 +11,20 @@ export const OSM_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 let iconsFixed = false;
 
+/** Where angular.json copies the Leaflet marker images (node_modules/leaflet/dist/images). */
+export const LEAFLET_IMAGES = '/assets/leaflet/';
+
 /**
- * Leaflet looks for its marker images next to its CSS, which the build moves; angular.json copies them to
- * assets/leaflet, so the default icon points there.
+ * Leaflet puts `imagePath` in front of every icon file name, and when it is unset it guesses it from its CSS, which
+ * the build has moved: the guess is wrong and the marker is a broken image. Setting it once avoids the guess.
  */
 export function fixDefaultIcon(): void {
   if (iconsFixed) return;
+  L.Icon.Default.imagePath = LEAFLET_IMAGES;
   L.Icon.Default.mergeOptions({
-    iconUrl: 'assets/leaflet/marker-icon.png',
-    iconRetinaUrl: 'assets/leaflet/marker-icon-2x.png',
-    shadowUrl: 'assets/leaflet/marker-shadow.png',
+    iconUrl: 'marker-icon.png',
+    iconRetinaUrl: 'marker-icon-2x.png',
+    shadowUrl: 'marker-shadow.png',
   });
   iconsFixed = true;
 }

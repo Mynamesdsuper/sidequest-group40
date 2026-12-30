@@ -112,6 +112,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-30 13:20 · R02 · fix(missions): marker della mappa visibile, E2E-02 più severo, screenshot
+- **Cosa:** il marker di Leaflet era un'immagine rotta, si vedeva solo il testo "Marker". Ora `fixDefaultIcon` imposta `L.Icon.Default.imagePath` a `/assets/leaflet/`. L'E2E-02 controlla che l'immagine del marker sia caricata davvero (`naturalWidth > 0`). Aggiunti gli screenshot delle tre pagine a 1280 e 360 px in `docs/tecweb/img/`, per la PR.
+- **Perché:** quando `imagePath` non è impostato, Leaflet lo ricava dal suo CSS, che la build sposta: il percorso indovinato è sbagliato. Il test di prima contava solo l'elemento `<img>`, che esiste anche quando l'immagine è rotta, quindi non poteva accorgersene. L'errore si è visto negli screenshot. Prima della correzione l'E2E nuovo fallisce, dopo passa.
+- **File:** `frontend/src/app/shared/map/leaflet-setup.ts`, `e2e/tests/p1-e2e-02-create-publish-mission.spec.ts`, `docs/tecweb/img/r02-*.png`.
+- **Come verificare:** `cd e2e && npx playwright test`: 14 verdi. Aprire `/missions/new` e cliccare sulla mappa: compare il segnaposto blu.
+- **Prossimi passi:** nessuno.
+- **Commit/PR:** #116
+
 ### 2026-12-30 13:00 · R02 · feat(missions): pagine delle missioni, mappa ed E2E-02
 - **Cosa:** il frontend di R02.
   - "Le mie missioni" (`/missions`).

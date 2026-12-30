@@ -1,10 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { apiContext } from '../fixtures/api';
 import { loginAs } from '../fixtures/auth';
 import { users } from '../fixtures/users';
 
 // E2E-02 (P1, R02, docs/tecweb/e2e-catalogue.md): the author creates a SECRET_TIMED mission, picks a location on
 // the map, publishes it; the marker appears on the map. A guest then gets only the secret preview (A-07).
+
+/** The marker is drawn and its image really loaded (a broken icon would still be an <img>). */
+async function expectOneLoadedMarker(map: Locator): Promise<void> {
+  const icon = map.locator('img.leaflet-marker-icon');
+  await expect(icon).toHaveCount(1);
+  await expect
+    .poll(() => icon.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+}
 
 test('E2E-02: create a secret timed mission, pick the place on the map, publish it; the marker is on the map', async ({
   page,
@@ -46,7 +55,7 @@ test('E2E-02: create a secret timed mission, pick the place on the map, publish 
     await map.click({ position: { x: 120, y: 90 } });
     await expect(page.getByLabel('Latitude')).not.toHaveValue('');
     await expect(page.getByLabel('Longitude')).not.toHaveValue('');
-    await expect(map.locator('.leaflet-marker-icon')).toHaveCount(1);
+    await expectOneLoadedMarker(map);
     await page.getByLabel('Place name').fill('Lungomare');
   });
 
@@ -63,7 +72,7 @@ test('E2E-02: create a secret timed mission, pick the place on the map, publish 
     await expect(page.getByTestId('mission-status')).toHaveText('Published');
     const map = page.getByTestId('map-view');
     await map.scrollIntoViewIfNeeded();
-    await expect(map.locator('.leaflet-marker-icon')).toHaveCount(1);
+    await expectOneLoadedMarker(map);
     await expect(page.getByText('Lungomare')).toBeVisible();
   });
 
