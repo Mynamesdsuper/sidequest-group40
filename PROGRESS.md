@@ -235,6 +235,150 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P2 – Matteo Marino
 
+### 2026-12-27 23:16 · R06A · PR #111 aperta, direttive chiuse
+- **Cosa:** aperta la PR #111 di R06A verso `develop` (`Closes #13`), revisori P3 e P1 da CODEOWNERS; chiusa la direttiva #106 (la #92 era già chiusa).
+- **Perché:** la PR era promessa per il 27/12 nella #92 e nella #106. Prima dell'apertura: backend 223 test, frontend 51 test, lint e build verdi, e prova manuale nel browser (campanella, pagina, notifica in tempo reale da alice a bob tramite un invito a un team).
+- **File:** nessuno nuovo.
+- **Come verificare:** https://github.com/Mynamesdsuper/sidequest-group40/pull/111
+- **Prossimi passi:** rispondere alla revisione e far diventare verde la CI; dopo il merge, voce "DONE"; poi R04 (dal 30/12, quando R02-BE è mergiato).
+- **Commit/PR:** #111.
+
+### 2026-12-27 23:04 · R06A · fix(shared): Socket.IO agganciato dopo Express (contract-change #110)
+- **Cosa:** in `server.ts` Socket.IO si aggancia al server HTTP **dopo** Express (`io.attach(httpServer)`); `createSocketServer` crea il server senza agganciarlo.
+- **Perché:** provando R06A nel browser, la prima connessione del `RealtimeService` mandava in crash il backend (`ERR_HTTP_HEADERS_SENT`): Socket.IO, agganciato prima, non conosceva Express, così entrambi rispondevano alla richiesta `/socket.io/`. Bug dello scaffold mai emerso perché nessun client si collegava prima di R06A, e i test non avviano un server HTTP vero. File condivisi: contract-change #110 per P3, correzione inclusa nella PR di R06A come commit separato.
+- **File:** `backend/src/server.ts`, `backend/src/shared/realtime/socket-server.ts`.
+- **Come verificare:** `npm run dev` in `backend`, poi `curl "http://localhost:3000/socket.io/?EIO=4&transport=polling"` risponde `0{"sid":...}` e il processo resta acceso; login nel browser funzionante.
+- **Prossimi passi:** prova manuale completa nel browser, poi la PR di R06A.
+- **Commit/PR:** `3bcea2a`.
+
+### 2026-12-27 22:52 · R06A · docs(notifications): README del modulo e riga di tracciabilità
+- **Cosa:** aggiornato il README del modulo (stato, eventi ascoltati, struttura) e creata la riga di R06A in `docs/ingsw/05-traceability/P2.md` (requisito → casi d'uso → componenti → test). Formattato `notification-subscribers.ts`.
+- **Perché:** voci della Definition of Done prima della PR. La tabella di tracciabilità è la base del documento INGSW (DOC-TRACE). Controlli completi: backend 223 test verdi, frontend 51 test verdi, lint e build ok.
+- **File:** `backend/src/modules/notifications/README.md`, `docs/ingsw/05-traceability/P2.md`.
+- **Come verificare:** lettura dei due file; `npm test` in `backend` e in `frontend`.
+- **Prossimi passi:** aprire la PR di R06A e chiudere le direttive #92 e #106.
+- **Commit/PR:** `7889bd2`.
+
+### 2026-12-27 22:45 · R06A · feat(notifications): pagina /notifications
+- **Cosa:** la pagina `/notifications` sostituisce il segnaposto: elenco delle notifiche più recenti, non lette in grassetto, clic che segna come letta e apre la pagina collegata, pulsante "Mark all as read", stato vuoto; `describe(n)` dà testo e link per ognuno degli 11 tipi. Chiude il passo 5 di R06A.
+- **Perché:** i payload contengono solo ID (A-07), quindi i testi sono generici e il link porta dove si vedono i dettagli. L'invito a un team porta a `/teams` e non alla pagina del team, perché chi non è membro riceverebbe "non trovato". I link puntano per ora alle pagine elenco (`shortcut:`): le pagine di dettaglio arrivano con R02, R04 e R09. La cronologia completa con paginazione è di R06B. I tre casi dei team in `describe` li ho scritti io.
+- **File:** `frontend/src/app/features/notifications/notifications-page.ts`, `notification-text.ts`, `notification-text.spec.ts`, `notifications.routes.ts`.
+- **Come verificare:** in `frontend`, `npm test` (51 verdi), `npx ng build`; `npm start`, login come bob, aprire la campanella.
+- **Prossimi passi:** controlli completi e PR di R06A; chiudere le direttive #92 e #106.
+- **Commit/PR:** `7f25437`.
+
+### 2026-12-27 22:31 · R06A · feat(notifications): campanella nella barra in alto
+- **Cosa:** componente `NotificationBell`: link a `/notifications` con icona SVG e pallino rosso con le non lette (vuoto a 0, "9+" oltre 9), visibile solo da loggati; messo nello spazio `topbar-actions` di `shell.html` tramite `public-api.ts`.
+- **Perché:** il numero legge `NotificationsStore.unreadCount`, quindi si aggiorna da solo quando arriva `notification:new` o si segna una notifica come letta. Il numero sul pallino è `aria-hidden` e l'`aria-label` del link dice "Notifications, N unread" per gli screen reader. Solo variabili di stile condivise (`_tokens.scss`), nessuna libreria (ADR 0006). `shell.html` e `shell.ts` sono condivisi: la modifica è di due righe nello spazio che la specifica dello scaffold riserva a P2, da segnalare nella PR. La regola del pallino (`badge`) l'ho scritta io.
+- **File:** `frontend/src/app/features/notifications/notification-bell.ts`, `notification-bell.spec.ts`, `public-api.ts`; `frontend/src/app/core/layout/shell.html`, `shell.ts`.
+- **Come verificare:** in `frontend`, `npm test` (47 verdi); `npm start`, login come bob: la campanella mostra 1.
+- **Prossimi passi:** la pagina `/notifications` (elenco, testo per tipo, segna come letta, segna tutte); poi la PR.
+- **Commit/PR:** `55ccaf9`.
+
+### 2026-12-27 22:19 · R06A · feat(notifications): stato condiviso delle notifiche nel frontend
+- **Cosa:** `NotificationsStore` (Singleton di Angular) con i signal `items` e `unreadCount`: carica la prima pagina al login, svuota tutto al logout, mette in cima ogni `notification:new` arrivato dal socket e lo conta come non letto; `markRead` e `markAllRead` aggiornano lo stato solo dopo la risposta del server.
+- **Perché:** la campanella e la pagina leggono gli stessi dati, così segnare una notifica come letta nella pagina fa calare subito il pallino. I signal si aggiornano sostituendo l'array (`[nuova, ...list]`, `list.map`), mai modificandolo, altrimenti Angular non vede il cambiamento. Una notifica già letta non genera chiamate e non porta il contatore sotto zero. `received` e `markRead` li ho scritti io.
+- **File:** `frontend/src/app/features/notifications/notifications.store.ts`, `notifications.store.spec.ts`.
+- **Come verificare:** in `frontend`, `npx ng test --watch=false --include src/app/features/notifications/notifications.store.spec.ts` (5 test).
+- **Prossimi passi:** la campanella nello spazio `topbar-actions` e la pagina `/notifications`; poi la PR.
+- **Commit/PR:** `ae772cc`.
+
+### 2026-12-25 19:32 · R06A · feat(notifications): chiamate REST delle notifiche nel frontend
+- **Cosa:** `NotificationsApi` con `list` (`GET me/notifications`, filtri `unread`, `page`, `pageSize` solo se dati), `markRead(id)` e `markAllRead()` (`POST`, risposta 204); i tipi `NotificationType`, `AppNotification` e `NotificationPage`, uguali al DTO del backend.
+- **Perché:** gli indirizzi delle rotte stanno in un posto solo e i componenti (campanella e pagina) chiamano solo i metodi, come un Repository lato frontend. Il token lo aggiunge l'`authInterceptor`. Il tipo si chiama `AppNotification` perché `Notification` è già un'API del browser. `markRead` e `markAllRead` li ho scritti io.
+- **File:** `frontend/src/app/features/notifications/notifications.api.ts`, `notifications.api.spec.ts`.
+- **Come verificare:** in `frontend`, `npx ng test --watch=false --include src/app/features/notifications/notifications.api.spec.ts` (3 test).
+- **Prossimi passi:** stato condiviso delle notifiche (elenco, contatore, ascolto di `notification:new`), campanella e pagina.
+- **Commit/PR:** `d36c258`.
+
+### 2026-12-25 19:10 · R06A · feat(realtime): RealtimeService del frontend con socket.io-client
+- **Cosa:** il `RealtimeService` del frontend non è più uno stub: un solo socket per tutta l'app, che si collega con il JWT in `auth.token` quando l'utente è loggato e si stacca al logout; `on<T>(evento)` restituisce un Observable dei payload e toglie il listener quando ci si disiscrive. Primo pezzo del passo 5 di R06A.
+- **Perché:** il servizio segue da solo la sessione con un `effect` sul signal `AuthService.token`, così nessun altro file (né `core/auth` né il layout) deve ricordarsi di chiamare `connect` o `disconnect`. Il socket si crea con `autoConnect: false` tramite `SOCKET_FACTORY`, che nei test è sostituito da un socket finto (Dependency Injection). La regola dell'`effect` (collegati se c'è il token, altrimenti staccati) l'ho scritta io.
+- **File:** `frontend/src/app/core/realtime/realtime.service.ts`, `frontend/src/app/core/realtime/realtime.service.spec.ts`.
+- **Come verificare:** in `frontend`, `npx ng test --watch=false --include src/app/core/realtime/realtime.service.spec.ts` (4 test).
+- **Prossimi passi:** API REST delle notifiche nel frontend, la campanella nello spazio `topbar-actions` e la pagina delle notifiche.
+- **Commit/PR:** `2481ef4`.
+
+### 2026-12-25 18:38 · R06A · feat(notifications): subscriber degli eventi di dominio (seconda parte)
+- **Cosa:** completati i subscriber: `participation.status.changed` (con lo stato nuovo, a ogni destinatario del partecipante), `waitlist.offered` e `waitlist.offer.expired` (per un team solo all'admin), `team.member.joined` (agli altri membri, non a chi è entrato), `team.member.left` (ai membri rimasti, e alla persona rimossa se `by = ADMIN`). Chiude il passo 4 di R06A: tutti gli 11 tipi di `realtime-events.md` §4 hanno il loro evento.
+- **Perché:** i destinatari seguono la tabella §4. Per la lista d'attesa di un team avvisa solo l'admin perché è lui che conferma il posto. Gli eventi di team sono pubblicati dopo il commit, quindi `membersOf` contiene già il nuovo membro (che va escluso) e non contiene più chi è uscito. Ogni `notify` è atteso con `await`, così un errore di salvataggio arriva al log del bus. Il caso `participation.status.changed` l'ho scritto io.
+- **File:** `backend/src/modules/notifications/services/notification-subscribers.ts`, `backend/tests/unit/notifications-subscribers.test.ts`.
+- **Come verificare:** in `backend`, `npx jest --selectProjects unit notifications-subscribers` (11 test).
+- **Prossimi passi:** passo 5, il frontend: `RealtimeService`, la campanella in `topbar-actions` e la pagina delle notifiche; poi la PR di R06A.
+- **Commit/PR:** `c916134`.
+
+### 2026-12-25 18:13 · R06A · feat(notifications): subscriber degli eventi di dominio (prima parte)
+- **Cosa:** la classe `NotificationSubscribers` (Observer) trasforma gli eventi degli altri moduli in notifiche: `participation.accepted` → `mission.accepted` all'autore, `participation.objective.reviewed` → `proof.reviewed` al partecipante (per un team, a ogni membro attuale), `invitation.created/responded/revoked` → `invitation.received/responded/revoked`, `team.invitation.created` → `team.invitation.received`. `recipientsOf(participant)` risolve i destinatari: l'utente, oppure i membri attuali del team con `TeamMembershipPort.membersOf` (decisione 5b).
+- **Perché:** passo 4 di R06A (`realtime-events.md` §1 e §4). I moduli non si importano a vicenda: pubblicano eventi e `notifications` ascolta. I membri di un team si leggono al momento della consegna, così chi è uscito dal team non riceve più notifiche. `recipientsOf` e il caso `proof.reviewed` li ho scritti io.
+- **File:** `backend/src/modules/notifications/services/notification-subscribers.ts`, `backend/src/modules/notifications/index.ts`, `backend/tests/unit/notifications-subscribers.test.ts`.
+- **Come verificare:** in `backend`, `npx jest --selectProjects unit notifications-subscribers` (6 test).
+- **Prossimi passi:** seconda parte del passo 4: `participation.status.changed`, `waitlist.offered`, `waitlist.offer.expired` (per un team, all'admin), `team.member.joined` e `team.member.left`; poi il frontend (passo 5).
+- **Commit/PR:** `f232628`.
+
+### 2026-12-23 13:37 · R06A · feat(notifications): NotifierPort vero, salvataggio e invio di notification:new
+- **Cosa:** il `NotifierPort` vero (`bindPort('notifier', ...)`): `notify(userId, type, payload)` salva la notifica e la invia subito con `notification:new` a tutte le schede dell'utente, con lo stesso oggetto di `GET /me/notifications`. Chiude il passo 3 di R06A.
+- **Perché:** gli altri moduli avvisano gli utenti solo tramite il port (Strategy), senza conoscere `notifications`. Prima si salva e poi si invia: il database è la fonte di verità, così non esistono notifiche "fantasma" che spariscono ricaricando la pagina, e l'`id` (generato dal database) è già noto al frontend. Il `RealtimePort` è letto a ogni chiamata, perché quello vero esiste solo con il server Socket.IO. Il metodo `notify` l'ho scritto io.
+- **File:** `backend/src/modules/notifications/services/notification.service.ts`, `services/notification.repository.ts`, `index.ts`, `backend/tests/integration/notifications-notifier.test.ts`.
+- **Come verificare:** in `backend`, `npm run test:integration -- notifications-notifier` (3 test, incluso "se il salvataggio fallisce non si invia niente"); `npm test` (212 verdi).
+- **Prossimi passi:** passo 4, i subscriber che trasformano gli eventi di dominio in notifiche; poi il frontend (passo 5).
+- **Commit/PR:** `3d390ab`.
+
+### 2026-12-23 13:24 · R06A · direttiva #106: risposte alle contract-change e conferma delle date
+- **Cosa:** commentata la direttiva #106 (date del nuovo piano #103 accettate, PR di R06A confermata per il 27/12, stato dei lavori); approvati il campo `reason` di `user.sessions.revoked` (#98), `ParticipationQueryPort.totalPoints` (#100) e lo stile comune UI-STYLE (#104).
+- **Perché:** la direttiva chiedeva le risposte entro il 24/12. Su #100: `participations` implementerà `totalPoints` con R05B, restituendo 0 per ogni utente senza punti. Su #104: chiesto di tenere in `shell.html` lo spazio `topbar-actions`, dove andrà la campanella del passo 5. Le PR #101 e #102 erano già state revisionate e mergiate il 22/12.
+- **File:** nessuno (commenti su #98, #100, #104, #106).
+- **Come verificare:** https://github.com/Mynamesdsuper/sidequest-group40/issues/106
+- **Prossimi passi:** `NotifierPort`, subscriber, frontend; chiudere #92 e #106 quando la PR di R06A è aperta.
+- **Commit/PR:** #106.
+
+### 2026-12-23 13:17 · R06A · feat(notifications): gateway Socket.IO con handshake JWT e RealtimePort
+- **Cosa:** aggiunto il gateway Socket.IO: l'handshake controlla il JWT in `auth.token` con `auth.authenticateToken` (#98, PR #101) e rifiuta con `UNAUTHORIZED`; ogni connessione entra nella stanza `user:<id>`; il `RealtimePort` vero (`emitToUser`, `emitToRoom`, `joinRoom`, `leaveRoom`) sostituisce quello muto; all'evento `user.sessions.revoked` si chiudono tutti i socket dell'utente. Portato `develop` nel branch per avere `authenticateToken`.
+- **Perché:** passo 3 di R06A (`realtime-events.md` §2). Il token si controlla con la stessa funzione di `requireAuth`, così HTTP e socket hanno una sola regola. Il messaggio di rifiuto è sempre `UNAUTHORIZED`: non dice se il token è scaduto, falso o dell'utente sospeso. La chiusura al logout applica A-02 e A-04 anche ai socket (Observer sul bus degli eventi). Handshake e chiusura dei socket scritti da me.
+- **File:** `backend/src/modules/notifications/services/socket-gateway.ts`, `backend/src/modules/notifications/index.ts`, `backend/tests/unit/notifications-gateway.test.ts`.
+- **Come verificare:** in `backend`, `npx jest --selectProjects unit notifications-gateway` (5 test dell'handshake); `npm test` (209 verdi).
+- **Prossimi passi:** `NotifierPort` (salvare la notifica e inviare `notification:new`), poi i subscriber degli eventi (passo 4) e il frontend (passo 5). La chiusura dei socket non ha un test automatico: va provata con il frontend.
+- **Commit/PR:** `397897b`.
+
+### 2026-12-21 22:42 · R06A · decisione: contract-change #98 per il gateway Socket.IO
+- **Cosa:** aperta la contract-change #98 verso `auth` (P1): una funzione pubblica `authenticateToken(token)` e un evento `user.sessions.revoked` (logout, cambio password, sospensione).
+- **Perché:** il gateway deve controllare il token dell'handshake come `requireAuth` e chiudere i socket al logout (`realtime-events.md`, Handshake; A-02, A-04). Oggi il controllo è privato in `Authenticator.viewerFor`: copiarlo creerebbe due versioni di una regola di sicurezza, importarlo violerebbe i confini tra moduli.
+- **File:** nessuno (issue #98).
+- **Come verificare:** https://github.com/Mynamesdsuper/sidequest-group40/issues/98
+- **Prossimi passi:** in attesa dell'ok di P1 e P3; intanto il gateway si scrive con una funzione provvisoria al posto di `authenticateToken`.
+- **Commit/PR:** #98.
+
+### 2026-12-21 22:29 · R06A · feat(notifications): API REST delle notifiche
+- **Cosa:** aggiunte le tre rotte `GET /me/notifications` (pagina + `unreadCount`, filtro `?unread=`), `POST /me/notifications/{id}/read` e `POST /me/notifications/read-all`, con repository, servizio, DTO, controller, frammento OpenAPI e 8 test di integrazione.
+- **Perché:** passo 2 di R06A, secondo il contratto in `module-contracts.md` ("notifications"). Ogni query del repository filtra per `userId` del token: la notifica di un altro utente risponde 404 e non viene toccata (A-16, test negativo). L'ora di lettura viene dal `Clock` (ADR 0003), iniettato nel servizio da `index.ts` (Dependency Injection). Ogni elemento contiene anche `readAt`, che non è nella forma di `notification:new` in `realtime-events.md`: serve per mostrare le notifiche lette, va segnalato nella PR.
+- **File:** `backend/src/modules/notifications/` (`index.ts`, `notifications.routes.ts`, `notifications.controller.ts`, `notifications.openapi.yaml`, `dto/notification.dto.ts`, `services/notification.repository.ts`, `services/notification.service.ts`), `backend/tests/integration/notifications.test.ts`.
+- **Come verificare:** in `backend`, `npm run test:integration -- notifications` (12 test verdi, tabella compresa); `npm test` (165 verdi); `npm run dev` e aprire `/api/docs`, sezione Notifications.
+- **Prossimi passi:** passo 3, gateway Socket.IO con handshake JWT e `NotifierPort`/`RealtimePort` (serve la contract-change per `authenticateToken` in `auth`).
+- **Commit/PR:** `4d5ab92`.
+
+### 2026-12-21 20:42 · R06A · feat(notifications): modello registrato, dati demo e test della tabella
+- **Cosa:** registrato il modello `Notification` in `models/index.ts`, aggiunte 3 notifiche demo (ad Alice e Bob, una già letta) nel seed `07-notifications` e 4 test di integrazione sulla tabella.
+- **Perché:** chiude il passo 1 (database) di R06A. I dati demo fanno vedere qualcosa nella campanella senza preparare nulla a mano; il seed usa ID fissi e `ON CONFLICT DO NOTHING`, perché i seed ripartono a ogni reset. I test dimostrano che il `CHECK` sui tipi (A-15) e la foreign key verso `Users` rifiutano i dati sbagliati anche se un servizio dimentica un controllo. Gli ID delle missioni nel payload sono provvisori: le missioni demo arriveranno con R02.
+- **File:** `backend/src/modules/notifications/models/index.ts`, `backend/src/db/seeds/07-notifications.ts`, `backend/tests/integration/notifications-table.test.ts`.
+- **Come verificare:** in `backend`, `npm run test:integration -- notifications-table` (4 test verdi); `npm test` (157 test verdi).
+- **Prossimi passi:** passo 2, API REST (`GET /me/notifications`, segna come letta una o tutte).
+- **Commit/PR:** `61a4338`.
+
+### 2026-12-20 19:36 · R06A · feat(notifications): tabella e modello Notifications
+- **Cosa:** creata la migrazione della tabella `Notifications` (7 colonne, `CHECK` sugli 11 tipi, due indici) e il modello Sequelize `Notification`.
+- **Perché:** è la base di R06A: le notifiche vanno salvate per poterle consultare dopo (A-15). Il `CHECK` rifiuta i tipi non previsti dal contratto; l'indice parziale sulle non lette rende veloce il conteggio della campanella. Tutto in una transazione, così non resta una tabella a metà.
+- **File:** `backend/src/db/migrations/202612201000-notifications-create-notifications.ts`, `backend/src/modules/notifications/models/notification.model.ts`.
+- **Come verificare:** `docker compose up -d db`, poi in `backend` `npm run db:migrate` e `npm run typecheck`.
+- **Prossimi passi:** registrare il modello in `models/index.ts`, dati demo e test dei vincoli; poi le API REST.
+- **Commit/PR:** `e988806`.
+
+### 2026-12-20 19:35 · DOC-UC01-DRAFT · DONE: bozza di UC-01 e mockup mergiati in develop
+- **Cosa:** la PR #87 (caso d'uso UC-01 e 8 wireframe) è stata approvata e mergiata in `develop`.
+- **Perché:** chiude DOC-UC01-DRAFT entro la scadenza del 20/12.
+- **File:** nessuno di nuovo (solo questa voce).
+- **Come verificare:** `npm run deps -- --mine P2` mostra DOC-UC01-DRAFT tra i DONE.
+- **Prossimi passi:** DOC-UC01 sostituirà i wireframe con gli screenshot dell'app.
+- **Commit/PR:** #87 (`717a68d`).
+
 ### 2026-12-19 18:49 · DOC-UC01-DRAFT · docs(ingsw): bozza di UC-01 in stile Cockburn e mockup low-fi
 - **Cosa:** scritto il caso d'uso UC-01 "Accept and complete a secret timed mission" (scenario principale di 12 passi, estensioni, garanzie minime e di successo) e 8 wireframe low-fi delle schermate, collegati ai passi.
 - **Perché:** l'Appendice C chiede un caso d'uso Cockburn strutturato, diverso da login e registrazione, con i mockup. UC-01 copre il cuore di R04 e R05. Le regole vengono da A-07…A-15 e A-25; le estensioni corrispondono alle transizioni del diagramma di stato di Participation. Posti liberi e tentativi non sono precondizioni perché possono cambiare mentre l'utente legge: il sistema li controlla all'accettazione. I wireframe sono in PlantUML Salt, così non serve un nuovo strumento. Scelte di interfaccia introdotte qui, da realizzare in R04/R05: conferma prima di accettare e numero di tentativi rimasti dopo una risposta sbagliata.
