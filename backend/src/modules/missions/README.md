@@ -46,7 +46,7 @@ Contract: `docs/design/module-contracts.md`, "missions".
 
 ## Secret objectives (A-07, O2)
 - `answerHash` is copied by **no** DTO mapper.
-- A SECRET_TIMED mission seen before acceptance is a **preview**: no description, no objectives, location rounded to 2 decimals (about 1 km).
+- A SECRET_TIMED mission seen before acceptance is a **preview**: no description, no objectives, location rounded to 2 decimals (about 1 km) and **no place name**, which would give the exact spot away.
 - The author, admins and engaged users (`ParticipationQueryPort.isUserEngaged`) get the full detail.
 - Answers are stored only as bcrypt of the normalized text.
 

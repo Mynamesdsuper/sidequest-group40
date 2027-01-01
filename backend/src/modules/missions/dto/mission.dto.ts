@@ -181,12 +181,16 @@ export const toObjectiveDto = (o: Objective): ObjectiveDto => ({
   points: o.points,
 });
 
+/**
+ * `approximate` (secret preview, A-07): the position is rounded to about 1 km and the place name is left out, because
+ * a name such as "Piazza del Plebiscito" would give away the exact spot that the rounding hides.
+ */
 function toLocationDto(m: Mission, approximate: boolean): LocationDto | null {
   if (m.lat === null || m.lng === null) return null;
   return {
     lat: approximate ? round(m.lat) : m.lat,
     lng: approximate ? round(m.lng) : m.lng,
-    placeName: m.placeName,
+    placeName: approximate ? null : m.placeName,
     approximate,
   };
 }

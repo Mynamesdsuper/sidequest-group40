@@ -112,6 +112,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2027-01-01 19:43 · R02-BE · fix(missions): l'anteprima segreta non manda più il nome del luogo (A-07)
+- **Cosa:** `toLocationDto` restituisce `placeName: null` quando la posizione è approssimata, cioè nell'anteprima di una missione SECRET_TIMED. Aggiornati OpenAPI e README del modulo.
+- **Perché:** l'aveva trovato Domenico nella review dopo il merge della #113. Le coordinate erano arrotondate a circa 1 km, ma il nome esatto del luogo (per esempio "Piazza del Plebiscito") annullava l'arrotondamento, contro A-07. Il test controllava solo `lat`, `lng` e `approximate`, quindi non poteva accorgersene.
+- **File:** `backend/src/modules/missions/dto/mission.dto.ts`, `missions.openapi.yaml`, `README.md`, `backend/tests/integration/missions.test.ts`.
+- **Come verificare:** `npm test`: 309 verdi. I due controlli nuovi (`placeName: null`, e nessun "Piazza del Plebiscito" nel JSON grezzo) falliscono con il codice vecchio e passano con quello nuovo.
+- **Prossimi passi:** nessuno.
+- **Commit/PR:** 8d5d84e · #121
+
 ### 2026-12-30 13:28 · R01 · fix(users): sospensione con un solo UPDATE, evento pubblicato una volta
 - **Cosa:** `UserRepository.setStatus` sospende con un solo `UPDATE … SET status = 'SUSPENDED', tokenVersion = tokenVersion + 1 WHERE id = ? AND status <> 'SUSPENDED'`. Solo la richiesta che cambia davvero la riga pubblica `user.sessions.revoked`.
 - **Perché:** l'aveva segnalato Domenico nella review della #101, e l'avevo promesso nella #105. Il codice di prima leggeva lo stato, controllava e poi scriveva: con due sospensioni nello stesso istante entrambe leggevano ACTIVE, quindi `tokenVersion` saliva di 2 e l'evento partiva due volte. Ora decide il database, perché l'`UPDATE` condizionato cambia la riga una volta sola.

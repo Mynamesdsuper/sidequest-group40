@@ -236,11 +236,13 @@ describe('GET /api/v1/missions/{id} (A-07, A-16)', () => {
         objectiveCount: 2,
         totalPoints: 30,
         timeLimitSec: 1800,
-        location: { lat: 40.85, lng: 14.27, approximate: true },
+        location: { lat: 40.85, lng: 14.27, placeName: null, approximate: true },
       });
       expect(res.body).not.toHaveProperty('objectives');
       expect(res.body).not.toHaveProperty('description');
       const raw = JSON.stringify(res.body);
+      // the place name would give away the exact spot that the rounding hides (A-07)
+      expect(raw).not.toContain('Piazza del Plebiscito');
       expect(raw).not.toContain('Reach the square');
       expect(raw).not.toContain('Name the castle');
     }
@@ -452,6 +454,7 @@ describe('Seed 03-missions', () => {
     const M = DEMO_MISSION_IDS;
     const secret = await request(app).get(`/api/v1/missions/${M.secretCastle}`).expect(200);
     expect(secret.body).toMatchObject({ preview: true, objectiveCount: 3, totalPoints: 70 });
+    expect(secret.body.location).toMatchObject({ placeName: null, approximate: true });
     expect(secret.body).not.toHaveProperty('objectives');
 
     await request(app).get(`/api/v1/missions/${M.privateMuseum}`).set(as(BOB)).expect(404);
