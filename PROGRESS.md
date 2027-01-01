@@ -112,6 +112,27 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2026-12-30 13:39 · DOC-SRS · docs(srs): bozza completa dei capitoli SRS e del diagramma dei casi d'uso
+- **Cosa:** i cinque capitoli SRS di `docs/ingsw/01-srs/`:
+  - `glossary.md`: i termini del dominio, divisi per area;
+  - `actors-and-use-cases.md`: 9 attori e **60 casi d'uso** di R01–R12, con ID per requisito e stato (done o planned);
+  - `personas.md`: 4 personas, i cui scenari rimandano ai casi d'uso;
+  - `nfr-and-domain.md`: 26 requisiti non funzionali con un criterio verificabile, e 15 regole di dominio;
+  - `assumptions.md`: come abbiamo risolto le 8 ambiguità del brief, con le alternative considerate.
+  Più il diagramma dei casi d'uso in PlantUML (`docs/uml/use-cases.puml`), diviso in 5 viste, e i PNG in `docs/ingsw/img/`.
+- **Perché:**
+  - **Prima del previsto (1/2):** è l'unico mio compito sbloccato mentre le PR di R02 e R07 aspettano la review. I requisiti già consegnati (R01, R02, R07) sono freschi, e gli altri vengono dai contratti congelati.
+  - **5 viste:** un solo diagramma con 60 casi d'uso, generato da PlantUML, veniva tagliato a 4096 px e non si leggeva.
+  - **ID per requisito (R01.1, …):** il nome UC-01 è già il caso d'uso Cockburn di Matteo.
+  - **Valori dei NFR presi dal codice:** bcrypt 10, token di 2 h, rate limit 10/15 min e 20/h, pagine da 100.
+- **File:** `docs/ingsw/01-srs/{glossary,actors-and-use-cases,personas,nfr-and-domain,assumptions}.md`, `docs/uml/use-cases.puml`, `docs/ingsw/img/use-cases-*.png`.
+- **Come verificare:** aprire i capitoli su GitHub. La sintassi passa `java -jar plantuml.jar -checkonly docs/uml/use-cases.puml` (PlantUML 1.2026.10), e i PNG si rigenerano con `-tpng -o ../ingsw/img`.
+- **Prossimi passi:**
+  - **Dopo il FREEZE (4/2):** confrontare stati, casi d'uso e colonna "Verified by" con il codice consegnato.
+  - **Visual Paradigm:** ridisegnare le viste ed esportarle.
+  - **Fine:** chiudere la #31.
+- **Commit/PR:** 437400d · #119
+
 ### 2026-12-30 13:28 · R01 · fix(users): sospensione con un solo UPDATE, evento pubblicato una volta
 - **Cosa:** `UserRepository.setStatus` sospende con un solo `UPDATE … SET status = 'SUSPENDED', tokenVersion = tokenVersion + 1 WHERE id = ? AND status <> 'SUSPENDED'`. Solo la richiesta che cambia davvero la riga pubblica `user.sessions.revoked`.
 - **Perché:** l'aveva segnalato Domenico nella review della #101, e l'avevo promesso nella #105. Il codice di prima leggeva lo stato, controllava e poi scriveva: con due sospensioni nello stesso istante entrambe leggevano ACTIVE, quindi `tokenVersion` saliva di 2 e l'evento partiva due volte. Ora decide il database, perché l'`UPDATE` condizionato cambia la riga una volta sola.

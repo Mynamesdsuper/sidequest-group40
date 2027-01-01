@@ -1,0 +1,246 @@
+' Use case diagram of SideQuest: all the use cases of R01-R12 (task DOC-SRS, owner P1), in five views.
+' One diagram with 60 use cases cannot be read, so it is split: view 0 shows the actors, views 1-4 the use cases.
+' Together they cover every use case of docs/ingsw/01-srs/actors-and-use-cases.md (same IDs and names). A use case
+' that links two views (for example R07.2, granted by an accepted invitation) is drawn in both.
+' Draft in PlantUML: redrawn in Visual Paradigm and exported to docs/ingsw/img/use-cases-<n>.png.
+
+@startuml use-cases-0-actors
+title View 0 – Actors and their generalizations
+left to right direction
+skinparam actorStyle awesome
+actor Guest
+actor User
+actor Author
+actor Participant
+actor Invitee
+actor Admin
+actor "Team member" as Member
+actor "Team admin" as TeamAdmin
+actor "Server clock" as Clock <<system>>
+User --|> Guest
+Author --|> User
+Participant --|> User
+Invitee --|> User
+Admin --|> User
+Member --|> User
+TeamAdmin --|> Member
+note right of Clock
+  Time on the server: starts
+  R04.3 and R09.5 by itself.
+end note
+@enduml
+
+@startuml use-cases-1-accounts-missions
+title View 1 – Accounts (R01), missions (R02), restricted visibility (R07)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+actor Guest
+actor User
+actor Author
+actor Admin
+rectangle SideQuest {
+  package "R01 Accounts" {
+    usecase "R01.1 Sign up" as R01_1
+    usecase "R01.2 Log in" as R01_2
+    usecase "R01.3 Log out" as R01_3
+    usecase "R01.4 Edit own profile" as R01_4
+    usecase "R01.5 Change password" as R01_5
+    usecase "R01.6 View a public profile" as R01_6
+    usecase "R01.7 Search users" as R01_7
+    usecase "R01.8 Suspend or reactivate a user" as R01_8
+    usecase "R01.9 Promote or demote an admin" as R01_9
+  }
+  package "R02 Missions" {
+    usecase "R02.1 Create a mission" as R02_1
+    usecase "R02.2 Choose the place on the map" as R02_2
+    usecase "R02.3 Edit a mission" as R02_3
+    usecase "R02.4 Publish a mission" as R02_4
+    usecase "R02.5 Delete a draft" as R02_5
+    usecase "R02.6 Close a mission" as R02_6
+    usecase "R02.7 Archive a mission" as R02_7
+    usecase "R02.8 Duplicate a mission" as R02_8
+    usecase "R02.9 View my missions" as R02_9
+  }
+  package "R07 Restricted visibility" {
+    usecase "R07.1 Restrict a mission" as R07_1
+    usecase "R07.2 Manage the allow-list" as R07_2
+    usecase "R07.3 Open a restricted mission" as R07_3
+  }
+}
+Guest --> R01_1
+Guest --> R01_2
+Guest --> R01_6
+User --> R01_3
+User --> R01_4
+User --> R01_5
+User --> R02_1
+User --> R07_3
+Admin --> R01_7
+Admin --> R01_8
+Admin --> R01_9
+Admin --> R02_6
+Admin --> R02_7
+Author --> R02_3
+Author --> R02_4
+Author --> R02_5
+Author --> R02_6
+Author --> R02_7
+Author --> R02_8
+Author --> R02_9
+Author --> R07_1
+Author --> R07_2
+R02_2 .> R02_1 : <<extend>>\n[the mission has a place]
+R02_2 .> R02_3 : <<extend>>\n[the mission has a place]
+R01_8 .> R02_6 : <<include>>\n[the user's published missions]
+@enduml
+
+@startuml use-cases-2-play
+title View 2 – Exploration (R03), acceptance and timer (R04), progress (R05), capacity and waitlist (R09)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+actor Guest
+actor Participant
+actor Author
+actor "Server clock" as Clock <<system>>
+rectangle SideQuest {
+  package "R03 Exploration" {
+    usecase "R03.1 Explore missions in a list" as R03_1
+    usecase "R03.2 Explore missions on the map" as R03_2
+    usecase "R03.3 Search and filter missions" as R03_3
+    usecase "R03.4 View a mission" as R03_4
+  }
+  package "R04 Acceptance and timer" {
+    usecase "R04.1 Accept a mission" as R04_1
+    usecase "R04.2 Follow the remaining time" as R04_2
+    usecase "R04.3 Expire a participation" as R04_3
+  }
+  package "R05 Progress and proofs" {
+    usecase "R05.1 Mark an objective as done" as R05_1
+    usecase "R05.2 Answer an objective" as R05_2
+    usecase "R05.3 Send a proof" as R05_3
+    usecase "R05.4 Review a proof" as R05_4
+    usecase "R05.5 Abandon a participation" as R05_5
+    usecase "R05.6 Complete a mission" as R05_6
+  }
+  package "R09 Capacity and waitlist" {
+    usecase "R09.1 Set the capacity" as R09_1
+    usecase "R09.2 Join the waitlist" as R09_2
+    usecase "R09.3 Leave the waitlist" as R09_3
+    usecase "R09.4 Claim an offer" as R09_4
+    usecase "R09.5 Expire an offer" as R09_5
+  }
+}
+Guest --> R03_1
+Guest --> R03_2
+Guest --> R03_3
+Guest --> R03_4
+Participant --> R04_1
+Participant --> R04_2
+Participant --> R05_1
+Participant --> R05_2
+Participant --> R05_3
+Participant --> R05_5
+Participant --> R09_2
+Participant --> R09_3
+Participant --> R09_4
+Author --> R05_4
+Author --> R09_1
+R04_3 <-- Clock
+R09_5 <-- Clock
+R03_3 .> R03_1 : <<extend>>\n[filters set]
+R03_3 .> R03_2 : <<extend>>\n[filters set]
+R09_2 .> R04_1 : <<extend>>\n[mission full]
+R09_4 .> R04_1 : <<include>>
+R05_6 .> R05_1 : <<extend>>\n[every objective approved]
+R05_6 .> R05_2 : <<extend>>\n[every objective approved]
+R05_6 .> R05_4 : <<extend>>\n[every objective approved]
+@enduml
+
+@startuml use-cases-3-personal-invitations
+title View 3 – Personal area and notifications (R06), invitations (R08)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+actor User
+actor Author
+actor Invitee
+rectangle SideQuest {
+  package "R06 Personal area" {
+    usecase "R06.1 View the personal dashboard" as R06_1
+    usecase "R06.2 Receive a live notification" as R06_2
+    usecase "R06.3 Read and mark notifications" as R06_3
+  }
+  package "R08 Invitations" {
+    usecase "R08.1 Invite a user to a mission" as R08_1
+    usecase "R08.2 See the invitations status" as R08_2
+    usecase "R08.3 Revoke an invitation" as R08_3
+    usecase "R08.4 Accept or decline an invitation" as R08_4
+  }
+  package "R07 (view 1)" {
+    usecase "R07.2 Manage the allow-list" as R07_2
+  }
+}
+User --> R06_1
+User --> R06_2
+User --> R06_3
+Author --> R08_1
+Author --> R08_2
+Author --> R08_3
+Invitee --> R08_4
+R08_4 .> R07_2 : <<include>>\n[accept: grant access]
+R08_3 .> R07_2 : <<include>>\n[remove the access]
+@enduml
+
+@startuml use-cases-4-teams
+title View 4 – Teams (R10), team participation (R11), live cooperation (R12)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+actor User
+actor Invitee
+actor "Team member" as Member
+actor "Team admin" as TeamAdmin
+rectangle SideQuest {
+  package "R10 Teams" {
+    usecase "R10.1 Create a team" as R10_1
+    usecase "R10.2 Rename a team" as R10_2
+    usecase "R10.3 Invite a member" as R10_3
+    usecase "R10.4 Accept or decline a team invitation" as R10_4
+    usecase "R10.5 Leave a team" as R10_5
+    usecase "R10.6 Remove a member" as R10_6
+    usecase "R10.7 Hand over the admin role" as R10_7
+  }
+  package "R11 Team participation" {
+    usecase "R11.1 Accept a mission for the team" as R11_1
+    usecase "R11.2 Contribute to a team objective" as R11_2
+    usecase "R11.3 Join the waitlist for the team" as R11_3
+    usecase "R11.4 Abandon the team participation" as R11_4
+  }
+  package "R12 Live cooperation" {
+    usecase "R12.1 Follow the team progress live" as R12_1
+    usecase "R12.2 See who is online" as R12_2
+    usecase "R12.3 Resume after a reconnection" as R12_3
+  }
+  package "R05 (view 2)" {
+    usecase "R05.6 Complete a mission" as R05_6
+  }
+}
+User --> R10_1
+Invitee --> R10_4
+Member --> R10_5
+Member --> R11_2
+Member --> R12_1
+Member --> R12_2
+TeamAdmin --> R10_2
+TeamAdmin --> R10_3
+TeamAdmin --> R10_6
+TeamAdmin --> R10_7
+TeamAdmin --> R11_1
+TeamAdmin --> R11_3
+TeamAdmin --> R11_4
+R11_3 .> R11_1 : <<extend>>\n[mission full]
+R05_6 .> R11_2 : <<extend>>\n[every objective approved,\nenough contributors]
+R12_1 .> R12_3 : <<include>>
+@enduml
