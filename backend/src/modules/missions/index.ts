@@ -13,6 +13,7 @@ import type { MissionInternal, MissionSummaryDto } from './dto/mission.dto';
 import { MissionsController } from './missions.controller';
 import { createMissionsRouter } from './missions.routes';
 import * as models from './models';
+import { MissionAccessService } from './services/mission-access.service';
 import { MissionRepository } from './services/mission.repository';
 import { MissionService } from './services/mission.service';
 
@@ -21,8 +22,9 @@ import { MissionService } from './services/mission.service';
 
 // The objects of the module, wired by hand (Dependency Injection). The service is built at load time, like the
 // one of `users`, so the public functions below work before register() (other modules may call them early).
+const repository = new MissionRepository();
 const service = new MissionService({
-  missions: new MissionRepository(),
+  missions: repository,
   lifecycle: new MissionLifecycle(),
   rules: new MissionRules(),
   editPolicy: new EditPolicy(),
@@ -32,14 +34,26 @@ const service = new MissionService({
   participations: () => getPort('participationQuery'),
   authors: (ids) => users.getSummaries(ids),
 });
+const access = new MissionAccessService({
+  missions: repository,
+  events: eventBus,
+  clock,
+  requireAuthor: (viewer, id) => service.requireAuthor(viewer, id),
+  canView: (viewer, id) => service.canView(viewer, id),
+  findUser: (nickname) => users.findByNickname(nickname),
+  summaries: (ids) => users.getSummaries(ids),
+});
 
 function register(ctx: ModuleContext): void {
   ctx.router.use(
-    createMissionsRouter(new MissionsController(service), {
+    createMissionsRouter(new MissionsController(service, access), {
       requireAuth: auth.requireAuth,
       optionalAuth: auth.optionalAuth,
     }),
   );
+
+  // R07: the allow-list is the MissionAccessPort; `invitations` (R08) grants INVITE access through it.
+  ctx.ports.bindPort('missionAccess', access);
 
   // A-04: a suspended author's PUBLISHED missions are closed (Observer, contract-change #98).
   ctx.bus.subscribe('user.sessions.revoked', async ({ userId, reason }) => {

@@ -112,6 +112,27 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2027-01-01 19:57 · R02, R07 · fix(missions): correzioni della review di Matteo sulla #116
+- **Cosa:**
+  - **Bug da 500 di R07:** cancellare una bozza RESTRICTED con qualcuno nella lista di accesso dava 500, perché la chiave esterna `MissionAccesses → Missions` è RESTRICT. Ora `remove` cancella prima le righe di accesso, nella stessa transazione. C'è un test di integrazione che prima falliva con 500.
+  - **`PROGRESS.md`:** rimesse le tre voci di P3 (29/12 20:40, 20:41, 20:42) che un mio merge precedente aveva perso. Nel nuovo merge di `develop` ho tenuto tutte le voci di entrambe le parti, controllando titolo per titolo.
+  - **Gli 8 punti minori:**
+    1. i campi del team si disattivano quando il tipo non è TEAM;
+    2. le categorie mostrano un errore con Retry;
+    3. un nome del luogo senza punto chiede il punto;
+    4. il pannello degli accessi ha uno stato di errore e non aggiunge finché la lista non c'è;
+    5. il messaggio dopo "Remove" tiene conto dell'invito (MA1) e la lista si ricarica dal server;
+    6. "Le mie missioni" ha "Show more";
+    7. la mappa normalizza la longitudine con `wrap()`;
+    8. il dettaglio annulla la richiesta precedente.
+- **Perché:**
+  - **Il 500:** il bug l'avevo introdotto in R07 non pensando alle bozze RESTRICTED.
+  - **Le voci di P3:** nel merge del 30/12 avevo tenuto "la mia versione" di `PROGRESS.md` perché il file sembrava uguale. Non lo era: il controllo andava fatto voce per voce.
+- **File:** `backend/src/modules/missions/services/`, `backend/tests/integration/mission-access.test.ts`, `frontend/src/app/features/missions/`, `frontend/src/app/shared/map/map-picker.ts`, `PROGRESS.md`.
+- **Come verificare:** backend `npm test` (329 verdi); frontend `npm run lint`, `npm test` (69 verdi, 4 nuovi) e `npm run build`; e2e `npx playwright test` (18 verdi).
+- **Prossimi passi:** nuova review di Matteo; il merge solo dopo il sì di Domenico sulla #115.
+- **Commit/PR:** #116
+
 ### 2026-12-30 13:28 · R01 · fix(users): sospensione con un solo UPDATE, evento pubblicato una volta
 - **Cosa:** `UserRepository.setStatus` sospende con un solo `UPDATE … SET status = 'SUSPENDED', tokenVersion = tokenVersion + 1 WHERE id = ? AND status <> 'SUSPENDED'`. Solo la richiesta che cambia davvero la riga pubblica `user.sessions.revoked`.
 - **Perché:** l'aveva segnalato Domenico nella review della #101, e l'avevo promesso nella #105. Il codice di prima leggeva lo stato, controllava e poi scriveva: con due sospensioni nello stesso istante entrambe leggevano ACTIVE, quindi `tokenVersion` saliva di 2 e l'evento partiva due volte. Ora decide il database, perché l'`UPDATE` condizionato cambia la riga una volta sola.
@@ -119,6 +140,60 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Come verificare:** `npm test`: 309 verdi. Il test nuovo lancia 5 sospensioni in parallelo e si aspetta 1 evento e `tokenVersion + 1`. Con il codice vecchio fallisce 3 volte su 3.
 - **Prossimi passi:** nessuno.
 - **Commit/PR:** 68bba7f · #118
+
+### 2026-12-30 13:24 · R07 · feat(missions): visibilità ristretta, lista di accesso ed E2E-04
+- **Cosa:**
+  - **Backend:** `MissionAccessService`, collegato come `MissionAccessPort` in `register()`, e i tre endpoint dell'autore: `GET`, `POST` e `DELETE /missions/{id}/access`. Codici `MISSION_NOT_RESTRICTED` e `ALREADY_GRANTED`; eventi `mission.access.granted` e `revoked`.
+  - **Frontend:**
+    - il pannello "Who can see it" nel dettaglio, solo per l'autore di una missione RESTRICTED;
+    - la pagina "Mission not found" per il 404;
+    - la correzione di un bug di R02: dopo "Duplicate" la pagina mostrava ancora la missione vecchia.
+  - **Test e documenti:** E2E-04 ed E2E-02b; la tracciabilità `docs/ingsw/05-traceability/P1.md` (R01, R02, R07); la tabella del README (R01, R02 e R07 "done").
+- **Perché:**
+  - **A-16:** chi non è nella lista riceve **404** da ogni endpoint, con lo stesso corpo di una missione che non esiste, così non capisce che esiste.
+  - **Il modello dei dati** vuole che le righe di accesso si scrivano solo con `grant` e `revoke` della porta. Per questo anche gli endpoint dell'autore passano da lì, e gli eventi partono da un solo punto, solo quando una riga cambia davvero.
+  - **MA1:** togliere l'accesso MANUAL lascia quello di un invito (INVITE).
+  - **La porta** serve a Domenico per R08 (`getPort('missionAccess')`).
+  - **Il bug di "Duplicate":** Angular riusa lo stesso componente quando cambia solo l'id, quindi `ngOnInit` non ripartiva. Ora il caricamento segue l'id con un `effect`.
+- **File:** `backend/src/modules/missions/` (`services/mission-access.service.ts`, repository, dto, controller, routes, `index.ts`, OpenAPI, README), `backend/tests/integration/mission-access.test.ts`, `frontend/src/app/features/missions/` (`mission-access-panel.ts`, dettaglio), `e2e/tests/p1-e2e-04-restricted-mission.spec.ts`, `docs/ingsw/05-traceability/P1.md`, `README.md`.
+- **Come verificare:**
+  - backend `npm test`: 327 verdi (17 nuovi);
+  - frontend `npm run lint`, `npm test` (65) e `npm run build`;
+  - e2e `npx playwright test`: 18 verdi.
+  - Il test di "Duplicate" fallisce senza la correzione e passa con la correzione.
+- **Prossimi passi:**
+  - **Ricerca e mappa (R03):** devono applicare la stessa regola. L'E2E-04 verrà esteso lì.
+  - **Merge:** dopo la #116.
+- **Commit/PR:** 5e838fc · #117
+
+### 2026-12-30 13:09 · R02 · fix(missions): marker della mappa visibile, E2E-02 più severo, screenshot
+- **Cosa:** il marker di Leaflet era un'immagine rotta, si vedeva solo il testo "Marker". Ora `fixDefaultIcon` imposta `L.Icon.Default.imagePath` a `/assets/leaflet/`. L'E2E-02 controlla che l'immagine del marker sia caricata davvero (`naturalWidth > 0`). Aggiunti gli screenshot delle tre pagine a 1280 e 360 px in `docs/tecweb/img/`, per la PR.
+- **Perché:** quando `imagePath` non è impostato, Leaflet lo ricava dal suo CSS, che la build sposta: il percorso indovinato è sbagliato. Il test di prima contava solo l'elemento `<img>`, che esiste anche quando l'immagine è rotta, quindi non poteva accorgersene. L'errore si è visto negli screenshot. Prima della correzione l'E2E nuovo fallisce, dopo passa.
+- **File:** `frontend/src/app/shared/map/leaflet-setup.ts`, `e2e/tests/p1-e2e-02-create-publish-mission.spec.ts`, `docs/tecweb/img/r02-*.png`.
+- **Come verificare:** `cd e2e && npx playwright test`: 14 verdi. Aprire `/missions/new` e cliccare sulla mappa: compare il segnaposto blu.
+- **Prossimi passi:** nessuno.
+- **Commit/PR:** 2fba882 · #116
+
+### 2026-12-30 13:00 · R02 · feat(missions): pagine delle missioni, mappa ed E2E-02
+- **Cosa:** il frontend di R02.
+  - "Le mie missioni" (`/missions`).
+  - Il modulo per creare e modificare una missione (`/missions/new` e `/missions/:id/edit`): obiettivi aggiungibili, riordinabili e rimovibili; tempo limite in minuti; dimensioni del team; la mappa per scegliere il luogo.
+  - La pagina di dettaglio (`/missions/:id`), con i pulsanti del ciclo di vita che dipendono dallo stato (A-05) e la mappa con il marker.
+  - Due componenti condivisi in `shared/map` (Leaflet + OpenStreetMap): `MapPicker` e `MapView`.
+  - Nel backend, `GET /missions?mine=true`: le missioni dell'utente in ogni stato (contract-change #115).
+  - Il test E2E-02.
+- **Perché:**
+  - **La lista:** l'autore deve ritrovare le sue bozze. La ricerca pubblica (R03) non le mostra mai, per questo serve `mine=true`. La PR va mergiata solo dopo l'accordo sulla #115.
+  - **La mappa (A-22):** si sceglie il punto con un clic. Niente geocoding e niente GPS. Chi usa la tastiera scrive le coordinate nei campi accanto.
+  - **Le risposte:** non tornano mai dal server, quindi in modifica un obiettivo ANSWER si rimanda con il suo id e senza risposta, e mantiene quella salvata.
+  - **I controlli nel browser:** il modulo ripete le regole M1–M3 per dare subito il messaggio, ma l'autorità resta il backend. Gli errori del server (anche `MISSION_LOCKED` e `VERSION_CONFLICT`) compaiono accanto allo stesso campo.
+- **File:** `frontend/src/app/features/missions/`, `frontend/src/app/shared/map/`, `e2e/tests/p1-e2e-02-create-publish-mission.spec.ts`, `backend/src/modules/missions/` (solo `mine=true`).
+- **Come verificare:**
+  - backend `npm test`: 310 verdi;
+  - frontend `npm run lint`, `npm test` (63 verdi) e `npm run build`;
+  - e2e `npx playwright test`: 14 verdi, l'E2E-02 su desktop e su mobile.
+- **Prossimi passi:** accordo sulle #114 e #115; review della #113 e di questa PR; poi R07.
+- **Commit/PR:** 862cd53 · #116
 
 ### 2026-12-30 12:50 · R02-BE · feat(missions): dominio, API REST, API pubblica e missioni demo
 - **Cosa:** il backend delle missioni è completo.

@@ -1,0 +1,375 @@
+<app-page-header
+  [title]="editing() ? 'Edit mission' : 'New mission'"
+  [subtitle]="
+    editing()
+      ? 'Changes are saved on the mission; players see them at once.'
+      : 'It starts as a draft: only you see it until you publish it.'
+  "
+>
+  <a class="btn" [routerLink]="editing() ? ['/missions', id()] : ['/missions']">Cancel</a>
+</app-page-header>
+
+@if (loadError()) {
+  <app-error-banner [message]="loadError()!" [retryable]="true" (retry)="load()" />
+} @else if (loading()) {
+  <app-loading-spinner label="Loading the mission…" />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate aria-label="Mission">
+    @if (mission()?.status === 'PUBLISHED') {
+      <p class="card text-muted" role="note">
+        This mission is published. Once somebody accepts it, only the title, teaser, description and
+        conditions can change; the capacity can only grow and the visibility can only become public (A-06).
+      </p>
+    }
+    @if (formError()) {
+      <app-error-banner [message]="formError()!" />
+    }
+
+    <fieldset>
+      <legend>Presentation</legend>
+      <app-form-field label="Title" fieldId="mission-title" [error]="error('title')">
+        <input
+          id="mission-title"
+          formControlName="title"
+          maxlength="100"
+          aria-describedby="mission-title-error"
+        />
+      </app-form-field>
+      <app-form-field
+        label="Teaser"
+        fieldId="mission-teaser"
+        hint="One line, shown in lists and in the secret preview."
+        [error]="error('teaser')"
+      >
+        <input
+          id="mission-teaser"
+          formControlName="teaser"
+          maxlength="280"
+          aria-describedby="mission-teaser-hint mission-teaser-error"
+        />
+      </app-form-field>
+      <app-form-field
+        label="Description"
+        fieldId="mission-description"
+        hint="Hidden in the preview of a secret mission."
+        [error]="error('description')"
+      >
+        <textarea
+          id="mission-description"
+          formControlName="description"
+          rows="5"
+          maxlength="5000"
+          aria-describedby="mission-description-hint mission-description-error"
+        ></textarea>
+      </app-form-field>
+      @if (categoriesError()) {
+        <p class="error" role="alert">
+          The categories could not be loaded.
+          <button type="button" class="btn" (click)="loadCategories()">Retry</button>
+        </p>
+      }
+      <app-form-field label="Category" fieldId="mission-category" [error]="error('categoryId')">
+        <select id="mission-category" formControlName="categoryId" aria-describedby="mission-category-error">
+          <option value="" disabled>Choose a category</option>
+          @for (c of categories(); track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </app-form-field>
+    </fieldset>
+
+    <fieldset>
+      <legend>Mode</legend>
+      <div class="radios" role="radiogroup" aria-label="Mode">
+        <label><input type="radio" formControlName="mode" value="ORDINARY" /> Ordinary</label>
+        <label><input type="radio" formControlName="mode" value="SECRET_TIMED" /> Secret and timed</label>
+      </div>
+      <p class="text-muted">
+        A secret mission shows its objectives only after a player accepts it, and the timer starts then
+        (A-07).
+      </p>
+      <app-form-field
+        label="Time limit (minutes)"
+        fieldId="mission-time"
+        [hint]="isSecret() ? 'Required for a secret mission.' : 'Optional: empty means no limit.'"
+        [error]="error('timeLimitSec') ?? error('timeLimitMin')"
+      >
+        <input
+          id="mission-time"
+          type="number"
+          min="1"
+          max="10080"
+          formControlName="timeLimitMin"
+          aria-describedby="mission-time-hint mission-time-error"
+        />
+      </app-form-field>
+    </fieldset>
+
+    <fieldset>
+      <legend>Place (optional)</legend>
+      <p class="text-muted">Click on the map to choose the place, or type the coordinates.</p>
+      <app-map-picker [value]="point()" (picked)="pick($event)" />
+      <div class="row">
+        <app-form-field label="Latitude" fieldId="mission-lat" [error]="error('location') ?? error('lat')">
+          <input
+            id="mission-lat"
+            type="number"
+            step="any"
+            formControlName="lat"
+            aria-describedby="mission-lat-error"
+          />
+        </app-form-field>
+        <app-form-field label="Longitude" fieldId="mission-lng" [error]="error('lng')">
+          <input
+            id="mission-lng"
+            type="number"
+            step="any"
+            formControlName="lng"
+            aria-describedby="mission-lng-error"
+          />
+        </app-form-field>
+      </div>
+      <app-form-field label="Place name" fieldId="mission-place" [error]="error('placeName')">
+        <input
+          id="mission-place"
+          formControlName="placeName"
+          maxlength="120"
+          aria-describedby="mission-place-error"
+        />
+      </app-form-field>
+      @if (point()) {
+        <div><button class="btn" type="button" (click)="clearLocation()">Remove the place</button></div>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Who can play</legend>
+      <div class="row">
+        <app-form-field label="Visibility" fieldId="mission-visibility" [error]="error('visibility')">
+          <select
+            id="mission-visibility"
+            formControlName="visibility"
+            aria-describedby="mission-visibility-error"
+          >
+            <option value="PUBLIC">Public</option>
+            <option value="RESTRICTED">Restricted (only invited users)</option>
+          </select>
+        </app-form-field>
+        <app-form-field label="Played by" fieldId="mission-type" [error]="error('participationType')">
+          <select id="mission-type" formControlName="participationType" aria-describedby="mission-type-error">
+            <option value="INDIVIDUAL">Single players</option>
+            <option value="TEAM">Teams</option>
+          </select>
+        </app-form-field>
+      </div>
+      @if (isTeam()) {
+        <div class="row">
+          <app-form-field label="Min team size" fieldId="mission-min-team" [error]="error('minTeamSize')">
+            <input
+              id="mission-min-team"
+              type="number"
+              min="1"
+              max="6"
+              formControlName="minTeamSize"
+              aria-describedby="mission-min-team-error"
+            />
+          </app-form-field>
+          <app-form-field label="Max team size" fieldId="mission-max-team" [error]="error('maxTeamSize')">
+            <input
+              id="mission-max-team"
+              type="number"
+              min="1"
+              max="6"
+              formControlName="maxTeamSize"
+              aria-describedby="mission-max-team-error"
+            />
+          </app-form-field>
+          <app-form-field
+            label="Min contributors"
+            fieldId="mission-contributors"
+            hint="Members who must complete objectives."
+            [error]="error('minContributors')"
+          >
+            <input
+              id="mission-contributors"
+              type="number"
+              min="1"
+              max="6"
+              formControlName="minContributors"
+              aria-describedby="mission-contributors-hint mission-contributors-error"
+            />
+          </app-form-field>
+        </div>
+      }
+      <div class="row">
+        <app-form-field
+          label="Max participants"
+          fieldId="mission-capacity"
+          [hint]="isTeam() ? 'Counts teams. Empty: unlimited.' : 'Empty: unlimited.'"
+          [error]="error('maxParticipants')"
+        >
+          <input
+            id="mission-capacity"
+            type="number"
+            min="1"
+            formControlName="maxParticipants"
+            aria-describedby="mission-capacity-hint mission-capacity-error"
+          />
+        </app-form-field>
+        <app-form-field
+          label="Attempts per player"
+          fieldId="mission-attempts"
+          hint="From 1 to 3."
+          [error]="error('maxAttempts')"
+        >
+          <input
+            id="mission-attempts"
+            type="number"
+            min="1"
+            max="3"
+            formControlName="maxAttempts"
+            aria-describedby="mission-attempts-hint mission-attempts-error"
+          />
+        </app-form-field>
+      </div>
+      <app-form-field
+        label="Conditions"
+        fieldId="mission-conditions"
+        hint="Optional: what players need to know before accepting."
+        [error]="error('conditions')"
+      >
+        <textarea
+          id="mission-conditions"
+          formControlName="conditions"
+          rows="2"
+          maxlength="1000"
+          aria-describedby="mission-conditions-hint mission-conditions-error"
+        ></textarea>
+      </app-form-field>
+    </fieldset>
+
+    <fieldset formArrayName="objectives">
+      <legend>Objectives ({{ objectives.length }})</legend>
+      @if (error('objectives')) {
+        <p class="error" role="alert">{{ error('objectives') }}</p>
+      }
+      <p class="text-muted">
+        At least one is needed to publish. Answers are stored encrypted and never shown again.
+      </p>
+      @for (group of objectives.controls; track group; let i = $index) {
+        <div class="card stack objective" [formGroupName]="i">
+          <div class="cluster">
+            <strong>Objective {{ i + 1 }}</strong>
+            <button
+              class="btn"
+              type="button"
+              (click)="moveObjective(i, -1)"
+              [disabled]="i === 0"
+              [attr.aria-label]="'Move objective ' + (i + 1) + ' up'"
+            >
+              ↑
+            </button>
+            <button
+              class="btn"
+              type="button"
+              (click)="moveObjective(i, 1)"
+              [disabled]="i === objectives.length - 1"
+              [attr.aria-label]="'Move objective ' + (i + 1) + ' down'"
+            >
+              ↓
+            </button>
+            <button
+              class="btn btn-danger"
+              type="button"
+              (click)="removeObjective(i)"
+              [attr.aria-label]="'Remove objective ' + (i + 1)"
+            >
+              Remove
+            </button>
+          </div>
+          <app-form-field
+            label="Title"
+            [fieldId]="'objective-title-' + i"
+            [error]="objectiveError(i, 'title')"
+          >
+            <input [id]="'objective-title-' + i" formControlName="title" maxlength="120" />
+          </app-form-field>
+          <app-form-field
+            label="Description"
+            [fieldId]="'objective-description-' + i"
+            [error]="objectiveError(i, 'description')"
+          >
+            <textarea
+              [id]="'objective-description-' + i"
+              formControlName="description"
+              rows="2"
+              maxlength="2000"
+            ></textarea>
+          </app-form-field>
+          <div class="row">
+            <app-form-field
+              label="How it is checked"
+              [fieldId]="'objective-type-' + i"
+              [error]="objectiveError(i, 'verificationType')"
+            >
+              <select [id]="'objective-type-' + i" formControlName="verificationType">
+                <option value="SELF">The player confirms</option>
+                <option value="ANSWER">A typed answer</option>
+                <option value="TEXT_PROOF">A text the author reviews</option>
+                <option value="IMAGE_PROOF">A photo the author reviews</option>
+              </select>
+            </app-form-field>
+            <app-form-field
+              label="Points"
+              [fieldId]="'objective-points-' + i"
+              [error]="objectiveError(i, 'points')"
+            >
+              <input
+                [id]="'objective-points-' + i"
+                type="number"
+                min="0"
+                max="100"
+                formControlName="points"
+              />
+            </app-form-field>
+          </div>
+          @if (group.controls.verificationType.value === 'ANSWER') {
+            <app-form-field
+              label="Answer"
+              [fieldId]="'objective-answer-' + i"
+              [hint]="
+                group.controls.hasStoredAnswer.value
+                  ? 'Leave empty to keep the current answer.'
+                  : 'Case and extra spaces do not matter.'
+              "
+              [error]="objectiveError(i, 'answer')"
+            >
+              <input
+                [id]="'objective-answer-' + i"
+                formControlName="answer"
+                maxlength="200"
+                autocomplete="off"
+              />
+            </app-form-field>
+          }
+        </div>
+      }
+      <div>
+        <button
+          class="btn"
+          type="button"
+          (click)="addObjective()"
+          [disabled]="objectives.length >= maxObjectives"
+        >
+          Add objective
+        </button>
+      </div>
+    </fieldset>
+
+    <div class="cluster">
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Create draft' }}
+      </button>
+    </div>
+  </form>
+}

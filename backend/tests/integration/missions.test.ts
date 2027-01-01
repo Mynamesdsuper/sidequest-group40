@@ -413,6 +413,28 @@ describe('Suspension of an author (A-04, user.sessions.revoked SUSPENDED)', () =
   });
 });
 
+describe('GET /api/v1/missions?mine=true (contract-change #115)', () => {
+  test("200: a page of the caller's missions in every state, without other authors' missions", async () => {
+    await create();
+    await published();
+    await create({}, BOB);
+    const res = await request(app).get('/api/v1/missions?mine=true&pageSize=2').set(as(ALICE)).expect(200);
+    // 2 created here + 3 seeded for alice (03-missions); the page holds 2.
+    expect(res.body).toMatchObject({ page: 1, pageSize: 2, total: 5 });
+    expect(res.body.items).toHaveLength(2);
+    expect(res.body.items.every((m: { author: { id: string } }) => m.author.id === DEMO_USER_IDS.alice)).toBe(
+      true,
+    );
+    expect(JSON.stringify(res.body)).not.toContain('answerHash');
+  });
+
+  test('401 without a token; 501 for the public search until R03', async () => {
+    await request(app).get('/api/v1/missions?mine=true').expect(401);
+    const res = await request(app).get('/api/v1/missions').expect(501);
+    expect(res.body.error.code).toBe('NOT_IMPLEMENTED');
+  });
+});
+
 describe('Public API (module-contracts.md, "missions")', () => {
   test('getMissionForParticipation: objectives in order, with answerHash (server only); 404 when missing', async () => {
     const m = await published();

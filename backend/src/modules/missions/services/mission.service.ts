@@ -3,6 +3,7 @@ import { OptimisticLockError, type Transaction } from 'sequelize';
 import type { Clock } from '../../../shared/clock';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../shared/errors';
 import type { EventBus } from '../../../shared/events';
+import { toLimitOffset, toPage, type Page } from '../../../shared/http/pagination';
 import type { ParticipationQueryPort, Viewer } from '../../../shared/ports';
 import type { UserSummary } from '../../users';
 import type { EditableMission, EditPolicy } from '../domain/edit-policy';
@@ -86,11 +87,29 @@ export class MissionService {
     return missions.map((m) => toMissionSummaryDto(m, authors.get(authorId) ?? null, true));
   }
 
+  /** GET /missions?mine=true (contract-change #115): the caller's missions, every state, exact location. */
+  async listMine(viewer: Viewer, page = 1, pageSize?: number): Promise<Page<MissionSummaryDto>> {
+    const { limit, offset } = toLimitOffset(page, pageSize);
+    const { rows, count } = await this.d.missions.pageByAuthor(viewer.id, limit, offset);
+    const author = (await this.d.authors([viewer.id])).get(viewer.id) ?? null;
+    return toPage(
+      rows.map((m) => toMissionSummaryDto(m, author, true)),
+      count,
+      page,
+      limit,
+    );
+  }
+
   /** Public API: the same rule as GET /missions/{id} (A-16). */
   async canView(viewer: Viewer | null, missionId: string): Promise<boolean> {
     const mission = await this.d.missions.findById(missionId);
     if (!mission) return false;
     return this.d.visibility.canSee(mission, viewer, await this.factsAbout(mission, viewer));
+  }
+
+  /** For the allow-list (R07): 404 if the viewer cannot see the mission, 403 if not its author. */
+  requireAuthor(viewer: Viewer, missionId: string): Promise<Mission> {
+    return this.authorized(missionId, viewer, 'AUTHOR');
   }
 
   /** Public API (decision 1): the caller's transaction and row lock, objectives with answerHash. Server only. */
@@ -192,6 +211,7 @@ export class MissionService {
       const mission = await this.authorized(id, viewer, 'AUTHOR', { transaction, lock: true });
       if (!this.d.lifecycle.canDelete(mission.status))
         throw new ConflictError('Only a DRAFT mission can be deleted', 'INVALID_STATE');
+      await this.d.missions.removeAllGrants(mission.id, transaction); // RESTRICTED drafts may have an allow-list
       await mission.destroy({ transaction }); // the objectives go with it (ON DELETE CASCADE)
     });
   }
