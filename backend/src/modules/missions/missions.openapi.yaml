@@ -303,8 +303,8 @@ components:
           properties:
             lat: { type: number }
             lng: { type: number }
-            placeName: { type: string, nullable: true }
-            approximate: { type: boolean, description: 'true: rounded to 2 decimals (secret preview, A-07)' }
+            placeName: { type: string, nullable: true, description: 'Always null when approximate is true (A-07)' }
+            approximate: { type: boolean, description: 'true: rounded to 2 decimals and no place name (secret preview, A-07)' }
         author: { $ref: '#/components/schemas/UsersSummary' }
         publishedAt: { type: string, format: date-time, nullable: true }
         preview: { type: boolean, description: 'true: SECRET_TIMED before acceptance, no description and no objectives (A-07)' }
