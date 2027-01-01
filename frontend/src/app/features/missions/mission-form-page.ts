@@ -19,7 +19,7 @@ import {
   toMissionInput,
   type ObjectiveGroup,
 } from './mission-form';
-import { MissionsApi, type MissionDetail } from './missions.api';
+import { MissionsApi, type Category, type MissionDetail } from './missions.api';
 
 /**
  * Create a DRAFT mission, or edit one (R02, A-06). Route /missions/new, or /missions/:id/edit with the `id` input
@@ -81,7 +81,8 @@ export class MissionFormPage implements OnInit {
   private readonly toasts = inject(ToastService);
   private readonly fb = inject(NonNullableFormBuilder);
 
-  protected readonly categories = toSignal(this.api.categories(), { initialValue: [] });
+  protected readonly categories = signal<Category[]>([]);
+  protected readonly categoriesError = signal(false);
   protected readonly form = buildMissionForm(this.fb);
   protected readonly maxObjectives = MAX_OBJECTIVES;
 
@@ -103,7 +104,17 @@ export class MissionFormPage implements OnInit {
   protected readonly isTeam = computed(() => this.value().participationType === 'TEAM');
 
   ngOnInit(): void {
+    this.loadCategories();
     if (this.editing()) this.load();
+  }
+
+  /** A failed request shows a message with Retry, instead of an error thrown in the template (review of #116). */
+  protected loadCategories(): void {
+    this.categoriesError.set(false);
+    this.api.categories().subscribe({
+      next: (list) => this.categories.set(list),
+      error: () => this.categoriesError.set(true),
+    });
   }
 
   protected get objectives(): FormArray<ObjectiveGroup> {

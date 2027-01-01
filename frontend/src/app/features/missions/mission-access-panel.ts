@@ -16,6 +16,14 @@ export function grantErrorMessage(err: unknown): string {
   return 'The access could not be granted.';
 }
 
+/** The toast after removing a MANUAL grant: true also when an INVITE grant of the same user remains (MA1). */
+export function revokedMessage(nickname: string, before: AccessEntry[]): string {
+  const invited = before.some((e) => e.user.nickname === nickname && e.source === 'INVITE');
+  return invited
+    ? `You removed ${nickname}. They can still see the mission through their invitation.`
+    : `${nickname} can no longer see the mission.`;
+}
+
 /**
  * "Who can see it" (R07, A-16): the allow-list of a RESTRICTED mission, shown to its author only. MANUAL grants are
  * added by nickname and can be removed; INVITE grants come from accepted invitations (R08) and stay (MA1).
@@ -31,7 +39,12 @@ export function grantErrorMessage(err: unknown): string {
         "not found".
       </p>
 
-      @if (entries() === null) {
+      @if (loadFailed()) {
+        <p class="error" role="alert">
+          The list could not be loaded.
+          <button type="button" class="btn" (click)="reload()">Retry</button>
+        </p>
+      } @else if (entries() === null) {
         <p class="text-muted">Loading…</p>
       } @else if (!entries()!.length) {
         <p class="text-muted">Nobody yet.</p>
@@ -63,7 +76,13 @@ export function grantErrorMessage(err: unknown): string {
         <app-form-field label="Nickname" fieldId="access-nickname" [error]="error()">
           <input id="access-nickname" formControlName="nickname" autocomplete="off" />
         </app-form-field>
-        <button type="submit" class="btn btn-primary" [disabled]="busy() || form.invalid">Add</button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="busy() || form.invalid || entries() === null"
+        >
+          Add
+        </button>
       </form>
     </section>
   `,
@@ -85,6 +104,9 @@ export function grantErrorMessage(err: unknown): string {
     .row .badge {
       margin-inline-start: var(--space-2);
     }
+    .error {
+      color: var(--color-danger);
+    }
     .add {
       display: flex;
       flex-wrap: wrap;
@@ -103,6 +125,7 @@ export class MissionAccessPanel {
   private readonly toasts = inject(ToastService);
 
   protected readonly entries = signal<AccessEntry[] | null>(null);
+  protected readonly loadFailed = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -118,12 +141,21 @@ export class MissionAccessPanel {
 
   private load(id: string): void {
     this.entries.set(null);
-    this.api.access(id).subscribe({ next: (list) => this.entries.set(list) });
+    this.loadFailed.set(false);
+    this.api.access(id).subscribe({
+      next: (list) => this.entries.set(list),
+      error: () => this.loadFailed.set(true),
+    });
+  }
+
+  protected reload(): void {
+    this.load(this.missionId());
   }
 
   protected add(): void {
     const nickname = this.form.controls.nickname.value.trim();
-    if (!nickname || this.busy()) return;
+    // Without the list loaded, adding would show only the new user as if alone (review of #116).
+    if (!nickname || this.busy() || this.entries() === null) return;
     this.busy.set(true);
     this.error.set(null);
     this.api.grantAccess(this.missionId(), nickname).subscribe({
@@ -146,8 +178,9 @@ export class MissionAccessPanel {
     this.api.revokeAccess(this.missionId(), entry.user.id).subscribe({
       next: () => {
         this.busy.set(false);
-        this.entries.update((list) => (list ?? []).filter((e) => e !== entry));
-        this.toasts.success(`${entry.user.nickname} can no longer see the mission.`);
+        // MA1: an INVITE grant of the same user stays, so say only what changed and show the list of the server.
+        this.toasts.success(revokedMessage(entry.user.nickname, this.entries() ?? []));
+        this.reload();
       },
       error: () => this.busy.set(false), // the error interceptor shows the message
     });

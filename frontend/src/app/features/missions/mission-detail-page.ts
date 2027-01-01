@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import type { Subscription } from 'rxjs';
 import { AuthService } from '../../core/auth';
 import { MapView, type MapMarker } from '../../shared/map';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog';
@@ -141,11 +142,15 @@ export class MissionDetailPage {
     });
   }
 
+  /** The request in flight: a new id cancels it, so a slow answer cannot show another mission (review of #116). */
+  private request?: Subscription;
+
   protected load(id = this.id()): void {
+    this.request?.unsubscribe();
     this.mission.set(null);
     this.loadError.set(null);
     this.notFound.set(false);
-    this.api.get(id).subscribe({
+    this.request = this.api.get(id).subscribe({
       next: (m) => this.mission.set(m),
       error: (err: unknown) => {
         if (err instanceof HttpErrorResponse && err.status === 404) this.notFound.set(true);

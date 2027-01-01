@@ -112,6 +112,27 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 
 ## P1 – Vincenzo Pio Lubrano
 
+### 2027-01-01 19:57 · R02, R07 · fix(missions): correzioni della review di Matteo sulla #116
+- **Cosa:**
+  - **Bug da 500 di R07:** cancellare una bozza RESTRICTED con qualcuno nella lista di accesso dava 500, perché la chiave esterna `MissionAccesses → Missions` è RESTRICT. Ora `remove` cancella prima le righe di accesso, nella stessa transazione. C'è un test di integrazione che prima falliva con 500.
+  - **`PROGRESS.md`:** rimesse le tre voci di P3 (29/12 20:40, 20:41, 20:42) che un mio merge precedente aveva perso. Nel nuovo merge di `develop` ho tenuto tutte le voci di entrambe le parti, controllando titolo per titolo.
+  - **Gli 8 punti minori:**
+    1. i campi del team si disattivano quando il tipo non è TEAM;
+    2. le categorie mostrano un errore con Retry;
+    3. un nome del luogo senza punto chiede il punto;
+    4. il pannello degli accessi ha uno stato di errore e non aggiunge finché la lista non c'è;
+    5. il messaggio dopo "Remove" tiene conto dell'invito (MA1) e la lista si ricarica dal server;
+    6. "Le mie missioni" ha "Show more";
+    7. la mappa normalizza la longitudine con `wrap()`;
+    8. il dettaglio annulla la richiesta precedente.
+- **Perché:**
+  - **Il 500:** il bug l'avevo introdotto in R07 non pensando alle bozze RESTRICTED.
+  - **Le voci di P3:** nel merge del 30/12 avevo tenuto "la mia versione" di `PROGRESS.md` perché il file sembrava uguale. Non lo era: il controllo andava fatto voce per voce.
+- **File:** `backend/src/modules/missions/services/`, `backend/tests/integration/mission-access.test.ts`, `frontend/src/app/features/missions/`, `frontend/src/app/shared/map/map-picker.ts`, `PROGRESS.md`.
+- **Come verificare:** backend `npm test` (329 verdi); frontend `npm run lint`, `npm test` (69 verdi, 4 nuovi) e `npm run build`; e2e `npx playwright test` (18 verdi).
+- **Prossimi passi:** nuova review di Matteo; il merge solo dopo il sì di Domenico sulla #115.
+- **Commit/PR:** #116
+
 ### 2026-12-30 13:28 · R01 · fix(users): sospensione con un solo UPDATE, evento pubblicato una volta
 - **Cosa:** `UserRepository.setStatus` sospende con un solo `UPDATE … SET status = 'SUSPENDED', tokenVersion = tokenVersion + 1 WHERE id = ? AND status <> 'SUSPENDED'`. Solo la richiesta che cambia davvero la riga pubblica `user.sessions.revoked`.
 - **Perché:** l'aveva segnalato Domenico nella review della #101, e l'avevo promesso nella #105. Il codice di prima leggeva lo stato, controllava e poi scriveva: con due sospensioni nello stesso istante entrambe leggevano ACTIVE, quindi `tokenVersion` saliva di 2 e l'evento partiva due volte. Ora decide il database, perché l'`UPDATE` condizionato cambia la riga una volta sola.

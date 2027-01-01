@@ -35,7 +35,7 @@ export type ObjectiveGroup = FormGroup<{
 }>;
 
 export function buildMissionForm(fb: NonNullableFormBuilder) {
-  return fb.group(
+  const form = fb.group(
     {
       title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
       teaser: ['', [Validators.required, Validators.maxLength(280)]],
@@ -59,9 +59,28 @@ export function buildMissionForm(fb: NonNullableFormBuilder) {
     },
     { validators: missionRules },
   );
+  syncTeamControls(form);
+  form.controls.participationType.valueChanges.subscribe(() => syncTeamControls(form));
+  return form;
 }
 
 export type MissionForm = ReturnType<typeof buildMissionForm>;
+
+const TEAM_CONTROLS = ['minTeamSize', 'maxTeamSize', 'minContributors'] as const;
+
+/**
+ * The team sizes count only for a TEAM mission: otherwise they are disabled, so a value left there (even an invalid
+ * one) does not keep the form invalid with no field marked (review of #116). `emitEvent: false` avoids a loop.
+ */
+export function syncTeamControls(form: MissionForm): void {
+  const team = form.controls.participationType.value === 'TEAM';
+  for (const name of TEAM_CONTROLS) {
+    const control = form.controls[name];
+    if (team) control.enable({ emitEvent: false });
+    else control.disable({ emitEvent: false });
+  }
+  form.updateValueAndValidity({ emitEvent: false });
+}
 
 export function buildObjective(
   fb: NonNullableFormBuilder,
@@ -96,6 +115,9 @@ function missionRules(control: AbstractControl): ValidationErrors | null {
   if (v.mode === 'SECRET_TIMED' && v.timeLimitMin === null)
     errors['timeLimitSec'] = 'is required for a SECRET_TIMED mission';
   if ((v.lat === null) !== (v.lng === null)) errors['location'] = 'needs both lat and lng';
+  // A place name alone would be dropped when saving: ask for the point instead (review of #116).
+  if (v.lat === null && v.lng === null && v.placeName.trim())
+    errors['placeName'] = 'needs a point: click on the map or type the coordinates';
   if (v.participationType === 'TEAM') {
     const { minTeamSize: min, maxTeamSize: max, minContributors: c } = v;
     if (min === null || max === null || c === null)

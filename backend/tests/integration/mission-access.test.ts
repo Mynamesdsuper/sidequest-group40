@@ -189,6 +189,34 @@ describe('DELETE /api/v1/missions/{id}/access/{userId} (MA1)', () => {
   });
 });
 
+describe('Deleting a RESTRICTED draft with an allow-list (review of #116)', () => {
+  test('204: the grants are deleted with the draft, in the same transaction', async () => {
+    const draft = await request(app)
+      .post('/api/v1/missions')
+      .set(as('alice'))
+      .send({
+        title: 'A private draft',
+        teaser: 'Only for friends',
+        description: 'Still being written.',
+        categoryId: '00000000-0000-4000-8000-0000000000c1',
+        mode: 'ORDINARY',
+        visibility: 'RESTRICTED',
+      })
+      .expect(201);
+    await request(app)
+      .post(`/api/v1/missions/${draft.body.id}/access`)
+      .set(as('alice'))
+      .send({ nickname: 'erin' })
+      .expect(201);
+    await getPort('missionAccess').grant(draft.body.id, DEMO_USER_IDS.dave, 'INVITE');
+
+    await request(app).delete(`/api/v1/missions/${draft.body.id}`).set(as('alice')).expect(204);
+
+    await request(app).get(`/api/v1/missions/${draft.body.id}`).set(as('alice')).expect(404);
+    expect(await MissionAccess.count({ where: { missionId: draft.body.id } })).toBe(0);
+  });
+});
+
 describe('MissionAccessPort, bound by register() (R07)', () => {
   test('canView follows A-16', async () => {
     const port = getPort('missionAccess');

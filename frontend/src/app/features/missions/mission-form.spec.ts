@@ -133,6 +133,28 @@ describe('mission form', () => {
   });
 });
 
+describe('mission form, fixes from the review of #116', () => {
+  it('team sizes left after switching back to single players do not keep the form invalid', () => {
+    const { form } = setup();
+    form.patchValue({ participationType: 'TEAM' });
+    form.patchValue({ minTeamSize: 9 }); // above the maximum of 6
+    expect(form.valid).toBe(false);
+    form.patchValue({ participationType: 'INDIVIDUAL' });
+    expect(form.controls.minTeamSize.disabled).toBe(true);
+    expect(form.valid).toBe(true);
+    form.patchValue({ participationType: 'TEAM' });
+    expect(form.controls.minTeamSize.enabled).toBe(true);
+  });
+
+  it('a place name without a point asks for the point instead of being dropped', () => {
+    const { form } = setup();
+    form.patchValue({ placeName: 'Lungomare' });
+    expect(ruleError(form, 'placeName')).toContain('needs a point');
+    form.patchValue({ lat: 40.83, lng: 14.25 });
+    expect(ruleError(form, 'placeName')).toBeNull();
+  });
+});
+
 describe('mission actions (A-05)', () => {
   it('the author gets the actions of each state', () => {
     expect(availableActions('DRAFT', true)).toEqual(['edit', 'publish', 'duplicate', 'delete']);

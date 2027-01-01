@@ -211,6 +211,7 @@ export class MissionService {
       const mission = await this.authorized(id, viewer, 'AUTHOR', { transaction, lock: true });
       if (!this.d.lifecycle.canDelete(mission.status))
         throw new ConflictError('Only a DRAFT mission can be deleted', 'INVALID_STATE');
+      await this.d.missions.removeAllGrants(mission.id, transaction); // RESTRICTED drafts may have an allow-list
       await mission.destroy({ transaction }); // the objectives go with it (ON DELETE CASCADE)
     });
   }

@@ -47,7 +47,8 @@ export class MapPicker implements OnDestroy {
     // Leaflet needs the element in the DOM with its size: create the map after the first render, in the browser.
     afterNextRender(() => {
       this.map = createMap(this.element().nativeElement);
-      this.map.on('click', (e: L.LeafletMouseEvent) => this.picked.emit(roundPoint(e.latlng)));
+      // wrap(): a click on a repeated copy of the world gives a longitude beyond ±180; bring it back (review of #116).
+      this.map.on('click', (e: L.LeafletMouseEvent) => this.picked.emit(roundPoint(e.latlng.wrap())));
       this.show(this.value(), true);
     });
     effect(() => this.show(this.value(), false));

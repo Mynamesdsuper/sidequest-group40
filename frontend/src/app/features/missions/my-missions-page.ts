@@ -8,6 +8,8 @@ import { PageHeader } from '../../shared/ui/page-header';
 import { statusLabel } from './mission-status';
 import { MissionsApi, type MissionSummary } from './missions.api';
 
+const PAGE_SIZE = 24;
+
 /** "My missions" (R02): every mission of the logged-in author, drafts included (GET /missions?mine=true). */
 @Component({
   selector: 'app-my-missions-page',
@@ -48,6 +50,12 @@ import { MissionsApi, type MissionSummary } from './missions.api';
           </li>
         }
       </ul>
+      @if (missions()!.length < total()) {
+        <p class="more">
+          <span class="text-muted">{{ missions()!.length }} of {{ total() }} missions shown.</span>
+          <button type="button" class="btn" [disabled]="loadingMore()" (click)="loadMore()">Show more</button>
+        </p>
+      }
     }
   `,
   styles: `
@@ -55,6 +63,13 @@ import { MissionsApi, type MissionSummary } from './missions.api';
       list-style: none;
       padding: 0;
       margin: 0;
+    }
+    .more {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
     }
     .title {
       font-size: 1.125rem;
@@ -67,6 +82,9 @@ export class MyMissionsPage implements OnInit {
 
   protected readonly missions = signal<MissionSummary[] | null>(null);
   protected readonly loadError = signal<string | null>(null);
+  protected readonly total = signal(0);
+  protected readonly loadingMore = signal(false);
+  private page = 1;
   protected readonly statusLabel = statusLabel;
 
   ngOnInit(): void {
@@ -75,9 +93,28 @@ export class MyMissionsPage implements OnInit {
 
   protected load(): void {
     this.loadError.set(null);
-    this.api.mine().subscribe({
-      next: (page) => this.missions.set(page.items),
+    this.page = 1;
+    this.api.mine(this.page, PAGE_SIZE).subscribe({
+      next: (page) => {
+        this.missions.set(page.items);
+        this.total.set(page.total);
+      },
       error: () => this.loadError.set('Your missions could not be loaded.'),
+    });
+  }
+
+  /** The next page, appended (review of #116: the list used to stop at the first 50 with no notice). */
+  protected loadMore(): void {
+    if (this.loadingMore()) return;
+    this.loadingMore.set(true);
+    this.api.mine(this.page + 1, PAGE_SIZE).subscribe({
+      next: (page) => {
+        this.page += 1;
+        this.missions.update((list) => [...(list ?? []), ...page.items]);
+        this.total.set(page.total);
+        this.loadingMore.set(false);
+      },
+      error: () => this.loadingMore.set(false), // the error interceptor shows the message
     });
   }
 }

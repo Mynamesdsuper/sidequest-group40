@@ -129,6 +129,14 @@ export class MissionRepository {
     return (await MissionAccess.destroy({ where: { missionId, userId, source } })) > 0;
   }
 
+  /**
+   * Deleting a draft: its allow-list goes with it, in the caller's transaction (the foreign key is ON DELETE RESTRICT,
+   * so the rows must go first). No access event: a draft is seen by nobody but its author, and nobody plays it.
+   */
+  async removeAllGrants(missionId: string, transaction: Transaction): Promise<void> {
+    await MissionAccess.destroy({ where: { missionId }, transaction });
+  }
+
   async exists(missionId: string): Promise<boolean> {
     return (await Mission.count({ where: { id: missionId } })) > 0;
   }

@@ -62,6 +62,12 @@
           aria-describedby="mission-description-hint mission-description-error"
         ></textarea>
       </app-form-field>
+      @if (categoriesError()) {
+        <p class="error" role="alert">
+          The categories could not be loaded.
+          <button type="button" class="btn" (click)="loadCategories()">Retry</button>
+        </p>
+      }
       <app-form-field label="Category" fieldId="mission-category" [error]="error('categoryId')">
         <select id="mission-category" formControlName="categoryId" aria-describedby="mission-category-error">
           <option value="" disabled>Choose a category</option>
