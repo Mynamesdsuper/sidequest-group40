@@ -118,7 +118,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** `backend/src/modules/missions/dto/mission.dto.ts`, `missions.openapi.yaml`, `README.md`, `backend/tests/integration/missions.test.ts`.
 - **Come verificare:** `npm test`: 309 verdi. I due controlli nuovi (`placeName: null`, e nessun "Piazza del Plebiscito" nel JSON grezzo) falliscono con il codice vecchio e passano con quello nuovo.
 - **Prossimi passi:** nessuno.
-- **Commit/PR:** da aggiungere
+- **Commit/PR:** 8d5d84e · #121
 
 ### 2026-12-30 13:28 · R01 · fix(users): sospensione con un solo UPDATE, evento pubblicato una volta
 - **Cosa:** `UserRepository.setStatus` sospende con un solo `UPDATE … SET status = 'SUSPENDED', tokenVersion = tokenVersion + 1 WHERE id = ? AND status <> 'SUSPENDED'`. Solo la richiesta che cambia davvero la riga pubblica `user.sessions.revoked`.
