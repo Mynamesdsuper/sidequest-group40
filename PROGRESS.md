@@ -44,7 +44,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** solo `PROGRESS.md`.
 - **Come verificare:** ripetere i comandi sopra su un clone pulito.
 - **Prossimi passi:** (a) Matteo (`reverinn`) e Vincenzo (`vincenzolubrano05`) devono accettare gli inviti da collaboratore; (b) mandare loro i PDF delle guide; (c) call di kickoff dello Sprint 0 lunedì 23 novembre; (d) P3 inizia SCAFFOLD con lo Starter prompt 1 e poi il 2; (e) SonarCloud più avanti (SONAR-SETUP). Scostamenti: aggiunti `task-details.json` e `scripts/lib.mjs`; PLAN e guide generati da uno script usa-e-getta non versionato; `git push` ha richiesto un credential helper locale perché in cache c'era un secondo account GitHub; l'elemento della board per la issue #24 è collegato ma non compare in `gh project item-list` (un difetto di elencazione, non bloccante).
-- **Commit/PR:** questo commit.
+- **Commit/PR:** #120.
 
 ### 2026-11-17 17:59 · SETUP · chore(github): label, milestone, issue, collaboratori, board
 - **Cosa:** push di `main`, creato `develop` (branch di default), impostazioni del repo (wiki disattivata, squash e merge commit attivi, rebase disattivato, cancellazione automatica dei branch, suggerimento di aggiornare i branch). `create-issues.mjs` ha creato 77 label, 9 milestone e 46 issue (idempotente: una seconda esecuzione non ha creato nulla), invitato i 2 collaboratori, creato la board pubblica del progetto con i campi Owner e Window end, chiuso la issue SETUP e sincronizzato le label di stato.
@@ -111,6 +111,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Commit/PR:** primo commit su `main`.
 
 ## P1 – Vincenzo Pio Lubrano
+
+### 2026-12-30 13:28 · R01 · fix(users): sospensione con un solo UPDATE, evento pubblicato una volta
+- **Cosa:** `UserRepository.setStatus` sospende con un solo `UPDATE … SET status = 'SUSPENDED', tokenVersion = tokenVersion + 1 WHERE id = ? AND status <> 'SUSPENDED'`. Solo la richiesta che cambia davvero la riga pubblica `user.sessions.revoked`.
+- **Perché:** l'aveva segnalato Domenico nella review della #101, e l'avevo promesso nella #105. Il codice di prima leggeva lo stato, controllava e poi scriveva: con due sospensioni nello stesso istante entrambe leggevano ACTIVE, quindi `tokenVersion` saliva di 2 e l'evento partiva due volte. Ora decide il database, perché l'`UPDATE` condizionato cambia la riga una volta sola.
+- **File:** `backend/src/modules/users/services/user.repository.ts`, `backend/tests/integration/session-revocation.test.ts`.
+- **Come verificare:** `npm test`: 309 verdi. Il test nuovo lancia 5 sospensioni in parallelo e si aspetta 1 evento e `tokenVersion + 1`. Con il codice vecchio fallisce 3 volte su 3.
+- **Prossimi passi:** nessuno.
+- **Commit/PR:** 68bba7f · #118
 
 ### 2026-12-30 13:24 · R07 · feat(missions): visibilità ristretta, lista di accesso ed E2E-04
 - **Cosa:**
@@ -564,6 +572,38 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Commit/PR:** da aggiungere.
 
 ## P3 – Domenico Panaro
+
+### 2026-12-30 14:05 · COORD · R02-BE mergiata, review dopo il merge della #113, contract-change #110 chiusa, barra 19/52
+- **Cosa:** Vincenzo ha risposto il 30/12 al controllo sulla #105 e ha chiuso la direttiva: la PR #113 (R02-BE) è stata approvata e mergiata da Matteo alle 13:12 (`8f735e1`) e ha chiuso la #95; la parte 2 di R02 è in bozza nella #116. Ho fatto la review della #113 dopo il merge (commento `issuecomment-8220958246`). Chiusa la contract-change #110: sono d'accordo tutti e tre e la correzione è entrata con la #111 (`b1fa5d4`). Barra del README aggiornata con `npm run progress`: 19/52 task (37%), 4/15 requisiti.
+- **Perché:** la review controlla gli invarianti di sicurezza del modulo `missions`. Va bene: `answerHash` non è mai in un DTO, l'ora viene da `clock.now()`, l'autorizzazione è nel service (404 prima di 403), `authorId` viene sempre dal viewer, `EditPolicy` segue A-06. Problema trovato: nella preview di una missione SECRET_TIMED `toLocationDto` arrotonda lat/lng ma restituisce `placeName` esatto (per esempio "Piazza del Plebiscito"), quindi la posizione si capisce lo stesso, contro A-07; il test della preview non lo vede perché `toMatchObject` controlla solo lat, lng e `approximate`. Il codice è di Vincenzo: gli ho chiesto una PR `fix/R02-BE-preview-place-name` con `placeName: null` nella preview e il test. La review è arrivata dopo il merge perché la PR è stata approvata 5 minuti dopo essere passata a "ready": la regola CODEOWNERS (Matteo per `missions`) era rispettata, la mia review non era obbligatoria.
+- **File:** `README.md` (barra), `PROGRESS.md`; su GitHub #113 e #110.
+- **Come verificare:** `gh pr view 113 --comments`; `gh issue view 110`; `npm run deps -- R02-BE` (DONE); `npm run progress -- --print`.
+- **Prossimi passi:** controllare la PR di correzione di Vincenzo. R07 (Vincenzo) e R04 (Matteo) ora possono partire; il mio R08 aspetta R07.
+- **Commit/PR:** questo commit.
+
+### 2026-12-29 20:42 · DOC-DESIGN-DRAFT · DONE: bozze di design mergiate (#90)
+- **Cosa:** la PR #90 è stata mergiata il 27/12 (approvata da Matteo e Vincenzo, `6c75c20`) e ha chiuso la #17. Nel repository ci sono il diagramma dei componenti (`docs/uml/components.puml`), il modello di dominio e le classi di design (`docs/uml/domain-class.puml`), i capitoli `class-diagram.md` e `persistence.md` e i PNG in `docs/ingsw/img/`. Barra del README aggiornata con `npm run progress` (17/52 task).
+- **Perché:** l'Appendice C chiede diagramma delle classi di design e modello di persistenza; averli in bozza adesso, mentre i moduli si scrivono, permette di confrontarli con il codice a ogni PR invece di ricostruirli alla fine. Il ridisegno in Visual Paradigm resta in DOC-ARCH (#39), come annotato nella #17.
+- **File:** `README.md` (barra), `PROGRESS.md`; i file della bozza sono arrivati con la #90.
+- **Come verificare:** `npm run deps -- DOC-DESIGN-DRAFT` (DONE); `npm run progress -- --print`; aprire i tre capitoli in `docs/ingsw/02-design/`.
+- **Prossimi passi:** DOC-ARCH dopo il freeze: ridisegno in Visual Paradigm, diagrammi di sequenza, sezioni "To complete in DOC-ARCH" dei tre capitoli.
+- **Commit/PR:** #90 (`6c75c20`); questa voce nella #112.
+
+### 2026-12-29 20:41 · UI-STYLE · DONE: stile comune e menu che segue la sessione (#109)
+- **Cosa:** la PR #109 è stata mergiata da Matteo il 29/12 (`80c4e82`) dopo la sua nuova approvazione; ha chiuso la #108. Prima del merge era servito un altro merge di `develop` nel branch (`386618b`, conflitto solo in `PROGRESS.md` dopo #107 e #90; nessun file di codice cambiato su `develop`).
+- **Perché:** chiude il task aggiunto dalla ripianificazione (#103) con l'accordo di tutti sulla contract-change #104. Da qui le pagine nuove (R02, R04, R06A, R08) usano i token e le classi comuni di `frontend/src/styles/`, documentati in `docs/design/ui-style.md`.
+- **File:** nessuno in più; il lavoro è nella #109.
+- **Come verificare:** `npm run deps -- UI-STYLE` (DONE); su `develop` `cd frontend && npm test && npm run build`, `cd e2e && npx playwright test`.
+- **Prossimi passi:** chiudere la contract-change #104 (il codice è mergiato). Dopo il merge della #111 (R06A): la campanella usa una classe locale `.badge` che si somma a quella globale (osservazione nella review della #111), da sistemare con Matteo se lui non la cambia.
+- **Commit/PR:** #109 (`80c4e82`).
+
+### 2026-12-29 20:40 · COORD · review di R06A, contract-change #110, controllo su R02-BE, direttive #91 e #92 chiuse
+- **Cosa:** 26/12: commento sulla #104 che rimanda alla #109; chiuse le direttive #91 e #92 (R02 e R06A erano partiti, le date nuove sono in #105 e #106). 29/12: d'accordo sulla contract-change #110 di Matteo (Socket.IO agganciato dopo Express) e approvata la PR #111 di R06A con quattro osservazioni non bloccanti; commento sulla #105 a Vincenzo perché la PR di R02-BE, prevista per il 28/12, non c'è (risposta entro il 30/12 alle 21:00).
+- **Perché:** la #110 corregge un errore dello scaffold (mio): `engine.io` `attach()` copia gli handler `request` presenti in quel momento, Express aggiunto dopo riceveva anche `/socket.io/` e la doppia risposta (`ERR_HTTP_HEADERS_SENT`) chiudeva il processo alla prima connessione. Verificato nel codice di `engine.io` 6.6.11 e `socket.io` 4.8.4: le opzioni CORS restano e `io.close()` chiude ancora il server HTTP. R02-BE aveva un giorno di margine, ora usato: blocca R07 e R04, che è sul percorso critico verso il freeze del 4/02.
+- **File:** `PROGRESS.md`; su GitHub #104, #91, #92, #105, #110, #111.
+- **Come verificare:** `gh issue view 110 --comments`; `gh pr view 111 --comments`; `gh issue view 105 --comments`; `npm run directive -- --list`.
+- **Prossimi passi:** il 30/12 sera controllare la risposta di Vincenzo; senza risposta, ripianificare R04 e R07 o prendere una parte di R02-BE. La #111 si mergia dopo l'accordo di Vincenzo sulla #110.
+- **Commit/PR:** #112.
 
 ### 2026-12-26 21:27 · UI-STYLE · rebase su develop, issue #108 e allineamento di GitHub alla ripianificazione
 - **Cosa:** branch di UI-STYLE ribasato su `develop` (dopo #101, #102, #103), voce del 21/12 corretta (E2E 12/12). Su GitHub, dopo il merge della #103: `npm run issues:sync` ha creato la issue #108 di UI-STYLE (stato `ready` con il workflow `deps-labeler`), scadenze delle milestone M3–M7 aggiornate (29/12, 10/01, 22/01, 04/02, 05/03) e riga "Window" aggiornata nelle 23 issue dei task spostati.

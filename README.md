@@ -7,13 +7,13 @@ SideQuest is a web app where users create and play missions (ordinary or secret-
 > **Status: requirements in development.** Scaffold (backend, frontend, E2E tests, Docker, CI) and Sprint 0 are done: data model, REST contracts, domain events and assumptions A-01..A-26 are frozen, and SonarCloud analyses every push to `develop` ([dashboard](https://sonarcloud.io/summary/overall?id=Mynamesdsuper_sidequest-group40&branch=develop)). Requirements R01–R12 are being built following `docs/plan/PLAN.md`; live task status: `npm run deps -- --all`.
 
 <!-- progress:start -->
-**Progress on 2026-12-29** (closed task issues; rebuild with `npm run progress`):
+**Progress on 2026-12-30** (closed task issues; rebuild with `npm run progress`):
 
 ```text
-Plan tasks      ██████████░░░░░░░░░░░░░░░░░░░░  33%  (17/52)
-Requirements    ████░░░░░░░░░░░░░░░░░░░░░░░░░░  13%  (2/15)
-  P1 tasks      █████░░░░░░░░░░░░░░░░░░░░░░░░░  15%  (2/13)
-  P2 tasks      █████████░░░░░░░░░░░░░░░░░░░░░  29%  (4/14)
+Plan tasks      ███████████░░░░░░░░░░░░░░░░░░░  37%  (19/52)
+Requirements    ████████░░░░░░░░░░░░░░░░░░░░░░  27%  (4/15)
+  P1 tasks      ███████░░░░░░░░░░░░░░░░░░░░░░░  23%  (3/13)
+  P2 tasks      ███████████░░░░░░░░░░░░░░░░░░░  36%  (5/14)
   P3 tasks      █████████████░░░░░░░░░░░░░░░░░  44%  (11/25)
 ```
 <!-- progress:end -->
