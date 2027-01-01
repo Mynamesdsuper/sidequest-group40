@@ -116,6 +116,24 @@ describe('domain event user.sessions.revoked', () => {
     expect(await revokedDuring(() => setStatus('ACTIVE'))).toEqual([]);
   });
 
+  test('concurrent suspensions of the same user: one event and one tokenVersion increment (one UPDATE)', async () => {
+    const adminToken = await login(ADMIN);
+    const before = (await User.findByPk(DEMO_USER_IDS.alice))!.tokenVersion;
+    const suspend = () =>
+      request(app)
+        .patch(`/api/v1/users/${DEMO_USER_IDS.alice}/status`)
+        .set(bearer(adminToken))
+        .send({ status: 'SUSPENDED' })
+        .expect(200);
+
+    const events = await revokedDuring(() => Promise.all([1, 2, 3, 4, 5].map(suspend)));
+
+    expect(events).toEqual([{ userId: DEMO_USER_IDS.alice, reason: 'SUSPENDED' }]);
+    const after = (await User.findByPk(DEMO_USER_IDS.alice))!;
+    expect(after.status).toBe('SUSPENDED');
+    expect(after.tokenVersion).toBe(before + 1);
+  });
+
   test('nothing for a role change (the role is read from the database at every request)', async () => {
     const adminToken = await login(ADMIN);
     const events = await revokedDuring(() =>

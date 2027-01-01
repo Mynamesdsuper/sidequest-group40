@@ -44,7 +44,7 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **File:** solo `PROGRESS.md`.
 - **Come verificare:** ripetere i comandi sopra su un clone pulito.
 - **Prossimi passi:** (a) Matteo (`reverinn`) e Vincenzo (`vincenzolubrano05`) devono accettare gli inviti da collaboratore; (b) mandare loro i PDF delle guide; (c) call di kickoff dello Sprint 0 lunedì 23 novembre; (d) P3 inizia SCAFFOLD con lo Starter prompt 1 e poi il 2; (e) SonarCloud più avanti (SONAR-SETUP). Scostamenti: aggiunti `task-details.json` e `scripts/lib.mjs`; PLAN e guide generati da uno script usa-e-getta non versionato; `git push` ha richiesto un credential helper locale perché in cache c'era un secondo account GitHub; l'elemento della board per la issue #24 è collegato ma non compare in `gh project item-list` (un difetto di elencazione, non bloccante).
-- **Commit/PR:** questo commit.
+- **Commit/PR:** #120.
 
 ### 2026-11-17 17:59 · SETUP · chore(github): label, milestone, issue, collaboratori, board
 - **Cosa:** push di `main`, creato `develop` (branch di default), impostazioni del repo (wiki disattivata, squash e merge commit attivi, rebase disattivato, cancellazione automatica dei branch, suggerimento di aggiornare i branch). `create-issues.mjs` ha creato 77 label, 9 milestone e 46 issue (idempotente: una seconda esecuzione non ha creato nulla), invitato i 2 collaboratori, creato la board pubblica del progetto con i campi Owner e Window end, chiuso la issue SETUP e sincronizzato le label di stato.
@@ -132,6 +132,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
   - **Visual Paradigm:** ridisegnare le viste ed esportarle.
   - **Fine:** chiudere la #31.
 - **Commit/PR:** 437400d · #119
+
+### 2026-12-30 13:28 · R01 · fix(users): sospensione con un solo UPDATE, evento pubblicato una volta
+- **Cosa:** `UserRepository.setStatus` sospende con un solo `UPDATE … SET status = 'SUSPENDED', tokenVersion = tokenVersion + 1 WHERE id = ? AND status <> 'SUSPENDED'`. Solo la richiesta che cambia davvero la riga pubblica `user.sessions.revoked`.
+- **Perché:** l'aveva segnalato Domenico nella review della #101, e l'avevo promesso nella #105. Il codice di prima leggeva lo stato, controllava e poi scriveva: con due sospensioni nello stesso istante entrambe leggevano ACTIVE, quindi `tokenVersion` saliva di 2 e l'evento partiva due volte. Ora decide il database, perché l'`UPDATE` condizionato cambia la riga una volta sola.
+- **File:** `backend/src/modules/users/services/user.repository.ts`, `backend/tests/integration/session-revocation.test.ts`.
+- **Come verificare:** `npm test`: 309 verdi. Il test nuovo lancia 5 sospensioni in parallelo e si aspetta 1 evento e `tokenVersion + 1`. Con il codice vecchio fallisce 3 volte su 3.
+- **Prossimi passi:** nessuno.
+- **Commit/PR:** 68bba7f · #118
 
 ### 2026-12-30 12:50 · R02-BE · feat(missions): dominio, API REST, API pubblica e missioni demo
 - **Cosa:** il backend delle missioni è completo.
@@ -531,6 +539,14 @@ Ogni titolo di voce ha data **e ora** (`AAAA-MM-GG HH:MM`): il PDF della storia 
 - **Commit/PR:** da aggiungere.
 
 ## P3 – Domenico Panaro
+
+### 2026-12-30 14:05 · COORD · R02-BE mergiata, review dopo il merge della #113, contract-change #110 chiusa, barra 19/52
+- **Cosa:** Vincenzo ha risposto il 30/12 al controllo sulla #105 e ha chiuso la direttiva: la PR #113 (R02-BE) è stata approvata e mergiata da Matteo alle 13:12 (`8f735e1`) e ha chiuso la #95; la parte 2 di R02 è in bozza nella #116. Ho fatto la review della #113 dopo il merge (commento `issuecomment-8220958246`). Chiusa la contract-change #110: sono d'accordo tutti e tre e la correzione è entrata con la #111 (`b1fa5d4`). Barra del README aggiornata con `npm run progress`: 19/52 task (37%), 4/15 requisiti.
+- **Perché:** la review controlla gli invarianti di sicurezza del modulo `missions`. Va bene: `answerHash` non è mai in un DTO, l'ora viene da `clock.now()`, l'autorizzazione è nel service (404 prima di 403), `authorId` viene sempre dal viewer, `EditPolicy` segue A-06. Problema trovato: nella preview di una missione SECRET_TIMED `toLocationDto` arrotonda lat/lng ma restituisce `placeName` esatto (per esempio "Piazza del Plebiscito"), quindi la posizione si capisce lo stesso, contro A-07; il test della preview non lo vede perché `toMatchObject` controlla solo lat, lng e `approximate`. Il codice è di Vincenzo: gli ho chiesto una PR `fix/R02-BE-preview-place-name` con `placeName: null` nella preview e il test. La review è arrivata dopo il merge perché la PR è stata approvata 5 minuti dopo essere passata a "ready": la regola CODEOWNERS (Matteo per `missions`) era rispettata, la mia review non era obbligatoria.
+- **File:** `README.md` (barra), `PROGRESS.md`; su GitHub #113 e #110.
+- **Come verificare:** `gh pr view 113 --comments`; `gh issue view 110`; `npm run deps -- R02-BE` (DONE); `npm run progress -- --print`.
+- **Prossimi passi:** controllare la PR di correzione di Vincenzo. R07 (Vincenzo) e R04 (Matteo) ora possono partire; il mio R08 aspetta R07.
+- **Commit/PR:** questo commit.
 
 ### 2026-12-29 20:42 · DOC-DESIGN-DRAFT · DONE: bozze di design mergiate (#90)
 - **Cosa:** la PR #90 è stata mergiata il 27/12 (approvata da Matteo e Vincenzo, `6c75c20`) e ha chiuso la #17. Nel repository ci sono il diagramma dei componenti (`docs/uml/components.puml`), il modello di dominio e le classi di design (`docs/uml/domain-class.puml`), i capitoli `class-diagram.md` e `persistence.md` e i PNG in `docs/ingsw/img/`. Barra del README aggiornata con `npm run progress` (17/52 task).
